@@ -51,7 +51,7 @@ button, input, textarea, select { font: inherit; }
 .top { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .top .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 700; }
-.mark { width: 30px; height: 30px; border-radius: 9px; background: var(--navy); display: grid; place-items: center; }
+.mark { width: 32px; height: 32px; display: block; flex: none; }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 .nav a { text-decoration: none; color: var(--ink-soft); font-weight: 600; padding: 6px 12px; border-radius: var(--r-pill); font-size: 0.92rem; }
 .nav a:hover, .nav a.on { background: var(--signal-tint); color: var(--ink); }

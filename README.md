@@ -1,4 +1,4 @@
-# QA Shift
+# <img src="qa_shift/static/logo.svg" width="36" height="36" alt="" align="top"> QA Shift
 
 A course, delivered as an app, for testers moving from manual and automation QA (Selenium, Java,
 Cucumber) into AI QA. You read the lessons in the browser and practise by testing the app's own
