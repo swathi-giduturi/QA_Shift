@@ -43,7 +43,7 @@ Leave the terminal open while you study. Stop the app with Ctrl+C.
 ## 3. First steps in the app
 
 1. Open **Learn** and take the placement quiz. It tells you which bridge lessons you can skip.
-2. Pick a learning path. The **core** path is about 60 hours; the full programme is about 294 hours.
+2. Pick a learning path. The **core** path is about 60 hours; the full programme is about 301 hours.
 3. Start with Phase 0. Each lesson opens with an Essentials box, then the detail, then practice.
 4. Use the **Practise** menu for the AI features you will test (tutor, classifier, judge, agent, and more).
 5. **My record** shows the lessons, quizzes and checked labs you have finished.

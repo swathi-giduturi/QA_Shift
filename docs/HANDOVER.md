@@ -28,7 +28,7 @@ Everything planned is built and pushed. The automatic work queue (R1, Q1 to Q10)
 
 | Area | State |
 |---|---|
-| Course | Phases 0 to 6, 25 modules, 152 lesson and lab files, a quiz per module, placement quiz, 9 learning paths (core about 60 h, full about 294 h) |
+| Course | Phases 0 to 6, 25 modules, 152 lesson and lab files, a quiz per module, placement quiz, 9 learning paths (core about 60 h, full about 301 h) |
 | App features | AI tutor, classifier, playground, traces, RAG course tutor, LLM judge, study agent, career coach, guardrails and secure tutor, feedback grader, streaming, cache, cost, monitoring and drift, eval CI gate, test generator with mutation scoring, synthetic data, classic ML triage model, multimodal and voice endpoints, lab checkers, completion record |
 | Model providers | `demo` (offline, default), `ollama` (llama3.2 tested), `anthropic` (written, never run with a real key) |
 | Lab bugs | 57 flags in `qa_shift/config.py`; mystery mode covers 28 features and 52 eligible flags |
@@ -60,7 +60,9 @@ Phase layout (module ids):
 | `content/CONTENT_GUIDE.md` | Rules every lesson and quiz must follow |
 | `docs/drafts/REWRITE_BRIEF.md` | Brief used for lesson writers |
 | `content/course.yaml` | Phases, modules, lessons, minutes, learning paths |
-| `docs/session/` | Archive of the original conversation, up to 2026-11-24 only |
+| `docs/session/` | Session archives: `qa-shift-session-full-2026-12-02.zip` (coordinator log, 61 helper transcripts, tool results, memory) and an early one up to 2026-11-24 |
+| `docs/agents/` | All 104 helper briefs, the scheduled prompts and follow-ups, and how to reuse them |
+| `docs/WHO_IS_THIS_FOR.md`, `docs/HOW_THIS_IS_BUILT.md` | Audience and build history |
 
 ## Rules to keep
 

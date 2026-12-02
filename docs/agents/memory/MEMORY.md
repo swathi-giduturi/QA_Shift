@@ -1,0 +1,1 @@
+- [QA Shift course project](qa-shift-course-project.md) — AI QA course app in ~/Documents/Manual_2_AI_QA; read docs/SESSION_NOTES.md first

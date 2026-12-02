@@ -1,18 +1,92 @@
 # QA Shift
 
-A learning platform for testers moving from manual and automation QA (Selenium, Java,
-Cucumber) into AI QA. Learners study here, and the platform's own AI features are their
-practice target.
+A course, delivered as an app, for testers moving from manual and automation QA (Selenium, Java,
+Cucumber) into AI QA. You read the lessons in the browser and practise by testing the app's own
+AI features, each of which has planted bugs you switch on for a lab.
 
-- **Course**: phases, modules, lessons, labs and quizzes. Phase 0 (Bridge) and Phase 1
-  (How AI actually works) are complete; later phases are outlined.
-- **AI Tutor**: on every lesson page. Answers from the current lesson, shows model, tokens,
-  latency and a trace link for every answer.
-- **Question classifier**: returns structured JSON, used to practise format testing.
-- **Prompt Playground**: run one prompt up to 10 times; compare outputs, similarity,
-  tokens, latency and cost; see an illustrative token split.
-- **Traces**: every model call with its full prompt, settings and output.
-- **Lab mode**: planted AI bugs to find and report.
+It runs on your laptop with no API key, no GPU and no cost.
+
+## Start here
+
+| Read | For |
+|---|---|
+| [STARTUP_GUIDE.md](STARTUP_GUIDE.md) | Installing and starting the app, step by step |
+| [docs/WHO_IS_THIS_FOR.md](docs/WHO_IS_THIS_FOR.md) | The background the course expects, and who can skip what |
+| [docs/HOW_THIS_IS_BUILT.md](docs/HOW_THIS_IS_BUILT.md) | How the course was made: stages, challenges and learnings |
+| [docs/HANDOVER.md](docs/HANDOVER.md) | Continuing the work in a new Claude session |
+| [docs/agents/README.md](docs/agents/README.md) | The helper briefs used to build it, for future updates |
+| [exports/](exports/) | Each phase as one HTML file you can read without running the app |
+
+## Who it is for
+
+Working testers with hands-on testing experience and little or no AI background. Python is not
+required: Phase 0 teaches the Python and pytest you need. A 20-question placement quiz marks the
+lessons you can skip. It is not a course for people new to testing or for people who want to
+become ML engineers. More: [docs/WHO_IS_THIS_FOR.md](docs/WHO_IS_THIS_FOR.md).
+
+## The course
+
+| Phase | Covers | Lessons and labs | Hours |
+|---|---|---|---|
+| 0 Bridge | The AI QA mindset, Python and pytest for testers, a first eval runner | 27 | 52 |
+| 1 How AI actually works | ML and GenAI basics, testing classic ML models and data, LLM internals, prompting | 26 | 50 |
+| 2 Evaluating LLM apps | Eval datasets and statistics, LLM-as-judge, testing retrieval (RAG) | 19 | 38 |
+| 3 Agents and multi-agent systems | How agents work, evaluating trajectories, multi-agent failures | 16 | 32 |
+| 4 Safety, security and performance | Red teaming, prompt injection, guardrails, responsible AI, performance and cost | 18 | 35 |
+| 5 Production and monitoring | Tracing, monitoring, drift, alerting, CI eval gates | 16 | 32 |
+| 6 AI for testing and capstone | AI-generated tests, MCP and browser agents, multimodal and voice, tool labs, career, capstone, certification maps | 30 | 62 |
+
+That is 152 lessons and labs in 25 modules, about 301 hours in total, with a quiz per module.
+Most learners should take the **core path** (about 62 hours, up to 74 with the Python and pytest
+basics) and then a specialist track: evaluation, agents, security and responsible AI, production
+quality, deep foundations, AI for testing, or career.
+
+Every lesson has an Essentials box, the detail with real incidents, a mapping to Selenium and
+Cucumber thinking, common misconceptions, interview questions, practice at three levels and
+takeaways. Time labels are estimates and have not yet been checked with real learners.
+
+## What you test
+
+| Feature | What you practise |
+|---|---|
+| AI Tutor (on every lesson) | Rule following, scope, length, grounding, conversation history |
+| Question classifier | Structured JSON output and format testing |
+| Prompt Playground | Variation between runs, temperature, tokens, cost |
+| Traces and spans | Reading what a model call really sent and returned |
+| Course search and RAG tutor | Retrieval quality and faithfulness |
+| LLM judge | Calibrating a judge, verbosity and position bias |
+| Study agent and career coach | Tool use, loops, excess agency, multi-agent handoffs |
+| Guardrails, secure tutor, feedback grader | Injection, data leaks, over-blocking, bias, tone |
+| Streaming, cache, rate limit, cost | Performance and cost defects |
+| Monitoring, drift, alerts, CI eval gate | Production checks and regression gates |
+| Test generator, mutation scoring, synthetic data | Judging AI-written tests and data |
+| Classic ML triage model | Data validation, slices, calibration, drift, pipeline bugs |
+| Image, OCR, speech-to-text and text-to-speech endpoints | Error rates by slice, hidden instructions in images |
+
+There are 57 planted bugs, all off by default, and a capstone "mystery mode" that hides five of
+them. Tool labs cover DeepEval, promptfoo, RAGAS, Arize Phoenix and PyRIT. Labs 2, 6, 8, 10, 12
+and 16 have automatic checkers, and `/record` keeps your own record of progress.
+
+## Status
+
+Built between 24 November and 2 December 2026 with Claude in Claude Code; see
+[docs/HOW_THIS_IS_BUILT.md](docs/HOW_THIS_IS_BUILT.md). All planned content and features are
+written and the test suite passes. Not yet done: a pilot with real learners, a human expert
+review, a test of the Claude provider with a real key, and a run of the labs on Windows. Open
+items are in [docs/BACKLOG.md](docs/BACKLOG.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `content/` | Course structure (`course.yaml`), lessons, quizzes, datasets, fixtures, the content guide |
+| `qa_shift/` | The FastAPI app, model providers, features and lab checkers |
+| `tool_labs/` | Scripts for the tool labs |
+| `tests/` | Tests for content, API, every feature and every planted bug |
+| `evals/`, `.github/workflows/` | The CI eval gate and an example workflow |
+| `exports/` | Standalone HTML per phase |
+| `scripts/` | HTML export, data and fixture generators, measurement scripts |
+| `docs/` | API spec, session notes, backlog, work queue, competitive analysis, handover, helper briefs, session archives |
 
 ## Run it
 
