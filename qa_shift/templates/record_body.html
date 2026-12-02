@@ -1,0 +1,62 @@
+<div class="callout warn record-disclaimer" data-testid="record-disclaimer">
+  <strong>Self-issued record, not a certification.</strong> {{ record.disclaimer }}
+</div>
+<dl class="record-meta">
+  <div><dt>Learner id</dt><dd data-testid="record-learner">{{ record.learner_id }}</dd></div>
+  <div><dt>Generated</dt><dd data-testid="record-issued">{{ record.issued_at[:10] }}</dd></div>
+</dl>
+{% set t = record.totals %}
+<ul class="record-totals" data-testid="record-totals">
+  <li><strong data-testid="record-total-lessons">{{ t.lessons_completed }} of {{ t.lessons_total }}</strong> lessons completed</li>
+  <li><strong data-testid="record-total-modules">{{ t.modules_complete }} of {{ t.modules_total }}</strong> modules complete</li>
+  <li><strong data-testid="record-total-quizzes">{{ t.quizzes_passed }} of {{ t.quizzes_total }}</strong> quizzes passed</li>
+  <li><strong data-testid="record-total-labs">{{ t.labs_checked_passed }} of {{ t.labs_with_checker }}</strong> auto-checked labs passed</li>
+</ul>
+
+<h2>Labs checked</h2>
+<p class="muted">These labs have an automatic check you run on your own machine. Other labs are marked by you as lessons.</p>
+<div class="tbl"><table data-testid="record-labs">
+  <thead><tr><th>Lab</th><th>Status</th><th>Checks</th><th>First passed</th><th>Last checked</th><th>Runs</th></tr></thead>
+  <tbody>
+  {% for lab in record.labs %}
+  <tr data-testid="record-lab" data-lab="{{ lab.lab_id }}" data-status="{{ lab.status }}">
+    <td>Lab {{ lab.number }}: {{ lab.title }}</td>
+    <td>{{ lab.status }}</td>
+    <td>{% if lab.checks_total %}{{ lab.checks_passed }} of {{ lab.checks_total }}{% else %}-{% endif %}</td>
+    <td>{{ lab.first_passed_on or '-' }}</td>
+    <td>{{ lab.last_checked_on or '-' }}</td>
+    <td>{{ lab.attempts }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Modules, lessons and quizzes</h2>
+<div class="tbl"><table data-testid="record-modules">
+  <thead><tr><th>Module</th><th>Lessons completed</th><th>Quiz</th><th>Quiz passed on</th></tr></thead>
+  <tbody>
+  {% for m in record.modules %}
+  <tr data-testid="record-module" data-module="{{ m.id }}" data-complete="{{ '1' if m.module_complete else '0' }}">
+    <td>{{ m.code }} {{ m.title }}</td>
+    <td>{{ m.lessons_completed }} of {{ m.lessons_total }}</td>
+    <td>{% if m.quiz %}{% if m.quiz.passed %}passed{% elif m.quiz.attempts %}best {{ m.quiz.best_score }} of {{ m.quiz.total }} (pass mark {{ m.quiz.pass_mark }}){% else %}not taken{% endif %}{% else %}no quiz{% endif %}</td>
+    <td>{{ (m.quiz.passed_on if m.quiz else None) or '-' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Completed lessons</h2>
+{% set any = namespace(n=0) %}
+{% for m in record.modules if m.completed_lessons %}
+{% set any.n = any.n + 1 %}
+<div class="record-lessons" data-testid="record-lessons" data-module="{{ m.id }}">
+  <h3>{{ m.code }} {{ m.title }}</h3>
+  <ul>
+  {% for l in m.completed_lessons %}
+    <li data-testid="record-lesson" data-lesson="{{ l.id }}">{{ l.num }} {{ l.title }} <span class="muted">· {{ l.completed_on }}</span></li>
+  {% endfor %}
+  </ul>
+</div>
+{% endfor %}
+{% if not any.n %}<p class="muted" data-testid="record-empty">No lessons completed yet.</p>{% endif %}

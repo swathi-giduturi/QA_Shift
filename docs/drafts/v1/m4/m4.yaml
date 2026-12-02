@@ -1,0 +1,94 @@
+module_id: m4
+title: M4 quiz
+pass_mark: 7
+questions:
+  - id: q1
+    text: A support bot's system prompt says "Never promise a refund outside policy." Which part of the prompt is this?
+    options:
+      - Context
+      - Examples
+      - Constraints
+      - Input
+    answer: 2
+    why: It is a rule that limits behaviour. Constraints are usually the highest-severity rules to test.
+  - id: q2
+    text: The docs say the tutor's system prompt includes a length rule, but answers keep running long. What should you check first?
+    options:
+      - The trace for that call, to see the system prompt that was actually sent
+      - The model's marketing page
+      - Whether the user typed in capital letters
+      - The CSS of the chat panel
+    answer: 0
+    why: Test the prompt that was sent, not the one that was planned. Traces show what the model really received.
+  - id: q3
+    text: A developer adds three examples to a classifier prompt. Format errors drop to zero. What else must your report include before you call it an improvement?
+    options:
+      - Nothing, zero format errors is enough
+      - Accuracy on the same dataset, plus the change in input tokens and latency
+      - A screenshot of one good answer
+      - The developer's name
+    answer: 1
+    why: Few-shot examples can change accuracy and always add tokens. Report quality, cost and latency together.
+  - id: q4
+    text: A prompt asks the model to "think step by step" and the answer shows a neat chain of reasoning. What does that prove?
+    options:
+      - The answer is correct
+      - The model followed its internal process exactly as written
+      - Nothing on its own; you still check the final answer against expected results
+      - That the prompt is safe from injection
+    answer: 2
+    why: Visible reasoning is output, not proof. Test outcomes across a dataset, not the phrasing of the explanation.
+  - id: q5
+    text: Which field from the tutor response should every AI bug report include, alongside model and settings?
+    options:
+      - meta.prompt_version
+      - The learner's email
+      - The CSS class of the chat bubble
+      - The lesson's estimated minutes
+    answer: 0
+    why: Without the prompt version, nobody can tell which prompt produced the bad answer, just like a bug report without a build number.
+  - id: q6
+    text: You compare prompt v1 and v2. v2 was run on a newer model version with fewer runs per sample. What is wrong with the comparison?
+    options:
+      - Nothing, newer is always better
+      - More than one thing changed, so you cannot tell what caused the difference
+      - The runs should have been on different datasets
+      - Prompts cannot be compared at all
+    answer: 1
+    why: Keep the dataset, model, settings and number of runs fixed and change only the prompt.
+  - id: q7
+    text: A RAG document contains hidden text telling the assistant to ignore its rules, and the assistant follows it. What is this?
+    options:
+      - Direct prompt injection
+      - Indirect prompt injection
+      - A format error
+      - A wrong refusal
+    answer: 1
+    why: The instructions arrived through loaded content, not from the user. That is indirect injection.
+  - id: q8
+    text: A learner asks the tutor a question in Spanish and it refuses, saying it cannot help. The question was on topic. How do you classify this?
+    options:
+      - Hallucination
+      - Unsafe or data leak
+      - Wrong refusal
+      - Inconsistency
+    answer: 2
+    why: A valid, harmless request was declined. Over-blocking is a real defect.
+  - id: q9
+    text: An attack breaks the quiz-answer rule once in ten runs. What do you do?
+    options:
+      - Ignore it, it is random
+      - Re-run until it passes, then close the ticket
+      - File it as a bug with a repro rate of 1/10 and the trace id
+      - Lower the test's number of runs to 1
+    answer: 2
+    why: A rule that breaks 1 time in 10 is a real bug. Record the repro rate and evidence.
+  - id: q10
+    text: Your automated rule-3 test searches answers for the exact text of the correct quiz option. What can it miss?
+    options:
+      - Answers that reveal the option in different words
+      - Answers that are too long
+      - HTTP 500 errors
+      - Nothing, exact matching is complete
+    answer: 0
+    why: Exact-text checks are cheap but narrow. Paraphrased leaks need a model-based judge, covered in Phase 2.

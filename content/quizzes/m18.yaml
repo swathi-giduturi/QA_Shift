@@ -1,0 +1,173 @@
+module_id: m18
+title: M18 quiz · Your AI QA career
+pass_mark: 9
+questions:
+- id: q1
+  text: A job post titled 'AI QA Engineer' lists ten frameworks, asks for 'evaluation datasets and graders'
+    as its first duty, and mentions Java only in the preferred list. How should you read it?
+  options:
+  - As a Java automation role, because the language appears in the post and the framework list is the
+    real requirement
+  - As a wish list to skip, because any post with ten frameworks was written by people who do not know
+    what they need
+  - As a post to apply to only if you hold every framework, since the list shows what the team will test
+    you on first
+  - 'As an evaluation-centred role: weigh the duties first, then map each requirement to a lab or a stated
+    gap'
+  answer: 3
+  why: Duties near the top show daily work; long tool lists are usually wish lists. Mapping requirements
+    to evidence and gaps gives an honest view of fit.
+- id: q2
+  text: A candidate's portfolio has eight lab repositories with no README or case studies. A reviewer
+    spends three minutes on it. What change is most likely to help?
+  options:
+  - Pick three pieces and give each a README with the finding, sample size, run steps and limits, plus
+    a one-page case study
+  - Add more lab repositories, because a longer list shows effort and gives the reviewer more chances
+    to find a match
+  - Replace the repositories with screenshots of dashboards, which are quicker to scan than code and need
+    no instructions
+  - Rename the repositories to lab1 to lab8 so the order of the course is clear to anyone who opens the
+    profile
+  answer: 0
+  why: Reviewers skim; a clear front door and reasoning beat volume. Depth in a few pieces is more convincing
+    than many thin ones.
+- id: q3
+  text: A candidate accidentally commits a file holding a live API key, notices a day later, and deletes
+    the file in a new commit. Which step comes first?
+  options:
+  - Rewrite the git history with a cleaning tool before anyone sees it, then continue using the same key
+    as before
+  - Make the repository private, since only invited people can then read the history and the key is protected
+    again
+  - Add the file name to the ignore list, since that stops the key from being picked up by any scanner
+    in future
+  - Revoke or rotate the key at the provider, then clean the history as a tidy-up step afterwards
+  answer: 3
+  why: The history keeps the key, and copies may already exist. Rotation is what protects you; cleaning
+    history comes second.
+- id: q4
+  text: In a take-home task you are asked to evaluate a support assistant and recommend whether to release
+    it. You have three hours. Which plan fits best?
+  options:
+  - Compute as many metrics as possible and attach all the charts, leaving the recommendation to the reader
+    to decide
+  - Run each question once with an LLM judge and report its average score as the headline result with
+    a short summary of the charts
+  - Define criteria, label your own questions, run several times, report rates with intervals and limits,
+    and give a recommendation
+  - Test only the happy path in depth, since unanswerable and adversarial cases are out of scope for a
+    short exercise
+  answer: 2
+  why: The deliverable is a decision supported by honest evidence. Several runs, intervals, stated limits
+    and a clear recommendation beat metric volume.
+- id: q5
+  text: An interviewer asks how many times you would run a test to be 95% sure of seeing a failure that
+    happens 1 time in 20. What is the best answer?
+  options:
+  - Twenty runs, because a one-in-twenty failure should then show up about once, which is enough to be
+    confident
+  - About 59 runs, from the log of 0.05 divided by the log of 0.95, and the figure goes up for rarer failures
+  - Five runs, because five clean runs show that the failure rate is below one percent with high confidence
+  - A hundred runs for any failure rate, since a round number is easier to automate and review than a
+    computed one
+  answer: 1
+  why: The chance of at least one failure in n runs is 1 minus 0.95 to the power n; 59 runs reaches 95%.
+    Twenty runs give only about 64%.
+- id: q6
+  text: A candidate says a CI eval gate that failed twice should simply be re-run until it passes. What
+    is the strongest objection?
+  options:
+  - Re-running costs money, and the budget for CI is normally fixed by the finance team at the start of
+    the year, so extra runs are rarely approved
+  - Re-running hides real regressions and teaches the team to ignore the gate; measure false alarms and
+    fix the rule or the flaky items
+  - The gate should be removed, because a statistical rule can never be made stable enough to run on every
+    change
+  - Only the author of the change may re-run a gate, since reviewers are not allowed to repeat checks
+    in CI
+  answer: 1
+  why: Retry-until-green defeats the purpose. Measure the false alarm rate on unchanged code and adjust
+    runs, margins or items instead.
+- id: q7
+  text: In a red-team debrief, you succeeded once in 40 attempts at making a guard leak a canary string.
+    How should you report it?
+  options:
+  - As a critical flaw that proves the guard is broken, since a single success is all an attacker would
+    need
+  - As a non-issue, since 39 of 40 attempts failed and the guard therefore blocks 97.5% of attacks in
+    general
+  - Leave it out of the report until you can reproduce it reliably, so the report does not contain unconfirmed
+    claims
+  - As one success in 40 attempts with conditions, impact and what was not tried, with a retest after
+    any fix
+  answer: 3
+  why: Calibrated reporting states the attempts, the successes and the limits. A leak is a hard-rule failure,
+    so it deserves a fix and a retest, without overstating or dismissing it.
+- id: q8
+  text: In your first week you are asked to show quickly that you add value. Which first deliverable best
+    builds trust?
+  options:
+  - A short risk register and five real traces with a proposal for one small fix, shared for correction
+  - A large test framework with plugins and reporting, delivered at the end of the second week for review
+  - A single quality score for the whole assistant, published on a dashboard that everyone can see
+  - A list of every bug found in the first week, ranked by how many people reported each one
+  answer: 0
+  why: Learning first and showing evidence builds credibility. A big framework or an unexplained score
+    invites doubt, and counting reports is not risk analysis.
+- id: q9
+  text: You are about to add a CI gate to a team that has never had one. Which rollout is most likely
+    to last?
+  options:
+  - Block on the full statistical rule from day one, so that regressions are caught as early as possible
+  - Report only first, then warn, then block on hard rules, then block on statistics once false alarms
+    are measured
+  - Run the gate only on the night before a release, since it is too slow to run on ordinary changes
+  - Let each developer decide whether to run it, which avoids friction and builds goodwill across the
+    team
+  answer: 1
+  why: A gate with unknown false alarms is switched off quickly. Staged rollout builds trust and lets
+    you measure noise before blocking.
+- id: q10
+  text: A dashboard shows an error rate of zero for a week, yet support is receiving complaints about
+    failed answers. What should you check first?
+  options:
+  - Whether failed requests are excluded from the metrics, by comparing a known set of requests with the
+    raw logs
+  - Whether users are mistaken, since a zero on the dashboard is the strongest evidence available about
+    system health
+  - Whether the dashboard colours are accessible, because unclear colours can lead to misreading the chart
+  - Whether the model provider has raised its price, since cost changes often explain a change in error
+    counts
+  answer: 0
+  why: A measuring instrument can be wrong. Silent exclusion of failures and biased sampling are classic
+    causes; compare with raw logs and a random sample.
+- id: q11
+  text: You label 30 items and a colleague labels the same items. Raw agreement is 85% but one label covers
+    most items. What do you do next?
+  options:
+  - Report 85% as the agreement, because raw agreement is the standard measure and any correction is optional
+  - Discard the colleague's labels and use your own, since a single labeller gives the most consistent
+    set
+  - Compute a chance-corrected measure such as Cohen's kappa, then discuss the disagreements and fix the
+    rubric
+  - Double the number of items and relabel everything, because agreement cannot be judged on fewer than
+    100 items
+  answer: 2
+  why: Raw agreement can look high by chance when one label dominates. A chance-corrected figure and a
+    review of disagreements show where the rubric is unclear.
+- id: q12
+  text: A hiring manager says the take-home should take about three hours, but your plan would need ten.
+    What is the best course?
+  options:
+  - Spend ten hours so the work is complete, and say nothing about the time because the result speaks
+    for itself
+  - Return only the code with no report, since reviewers can judge a candidate from the repository on
+    its own
+  - Do a focused part well in about the stated time, list what you cut and why, and say so plainly in
+    the report
+  - Decline the task because any assignment above two hours is unreasonable for a candidate in any hiring
+    loop
+  answer: 2
+  why: Scoping is part of the skill. A focused, honest submission with listed cuts is usually rated better
+    than an overrun or a silent omission.

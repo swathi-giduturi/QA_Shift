@@ -1,0 +1,163 @@
+module_id: m1
+title: M1 quiz
+pass_mark: 10
+questions:
+- id: q1
+  text: A teammate's tests pass on their laptop but fail on yours with ModuleNotFoundError for a package
+    that is in pyproject.toml. Running pip list shows it missing. What is the most likely cause?
+  options:
+  - The package name is case sensitive on macOS, so the import path differs from yours
+  - pytest cached the old import state and its cache folder must be deleted
+  - Python ignores pyproject.toml, so each dependency has to be copied in by hand
+  - The tests run under a different Python than the project's virtual environment
+  answer: 3
+  why: A virtual environment holds its own packages. If the shell or IDE uses another interpreter, the
+    install went elsewhere. Check which Python is running first, then run uv sync or activate the right
+    environment.
+- id: q2
+  text: A test builds expected = baseline_row and then edits expected['score'] = 0.9 for one case. Later
+    tests that read baseline_row see 0.9. Why?
+  options:
+  - Python dictionaries are shared between test files by default through the module cache
+  - Float values are stored globally, so changing one score changes it everywhere
+  - pytest reuses the dict because of fixture caching between tests in a session
+  - The assignment made a second name for the same dict, not a copy
+  answer: 3
+  why: Assignment never copies. Two names now refer to one dict, so the edit shows through both. Use dict(baseline_row)
+    or copy.deepcopy when nested values must stay independent.
+- id: q3
+  text: A scoring test asserts that 0.1 + 0.2 == 0.3 for an LLM judge average and fails intermittently
+    across inputs. What is the best fix?
+  options:
+  - Round both sides to 20 decimal places before comparing the two numbers
+  - Convert both numbers to strings and compare the text instead
+  - Compare with pytest.approx, or use Decimal when exact cents matter
+  - Retry the test up to three times because float errors vary between runs
+  answer: 2
+  why: Binary floats cannot represent 0.1 exactly, so 0.1 + 0.2 is slightly above 0.3. pytest.approx compares
+    within a tolerance, and Decimal is the choice when exactness is a requirement.
+- id: q4
+  text: 'A helper keeps a list of the files it has checked: def run(case, seen=[]). After two tests call
+    it without the argument, the second test sees the first test''s entries. What is happening?'
+  options:
+  - The default list is created once at definition and shared by every call without it
+  - Default arguments are copied per thread, so threads pytest uses share one list
+  - The garbage collector delays freeing the list until the whole session ends
+  - Each call gets a fresh list, but pytest reorders the tests so it looks shared
+  answer: 0
+  why: Defaults are evaluated at definition time. Use seen=None and create the list inside the function
+    so each call starts clean.
+- id: q5
+  text: A test file under tests/ does import ai_qa_labs.metrics and works with python -m pytest but fails
+    with ModuleNotFoundError when run as plain pytest. The project uses a src layout. What should you
+    check first?
+  options:
+  - Whether the test file uses f-strings, which need a newer Python than pytest
+  - Whether the module has a main guard, which pytest needs for collection
+  - Whether the file names contain capital letters, which pytest skips on import
+  - Whether the package is installed, or pythonpath is set to src in pytest config
+  answer: 3
+  why: python -m adds the current directory to sys.path, which hid the problem. With a src layout the
+    package must be installed (for example editable) or pythonpath must include src so that plain pytest
+    can import it.
+- id: q6
+  text: 'You add a dataclass with tags: list = [] for a test case. What happens, and what is the correct
+    form?'
+  options:
+  - It is converted to a tuple automatically, so every instance shares one value
+  - It raises ValueError at class definition; use field(default_factory=list)
+  - It works, and each instance gets its own list through the dataclass init
+  - It works, but only when frozen=True is set on the decorator for the class
+  answer: 1
+  why: A shared mutable default is the same trap as in functions. dataclass refuses it with ValueError
+    and tells you to use field(default_factory=list), which builds a new list per instance.
+- id: q7
+  text: A retry helper wraps a call in try/except Exception and retries on any error, including a ValidationError
+    raised because the model returned the wrong schema. What is the problem?
+  options:
+  - ValidationError is not a subclass of Exception, so the retry never runs at all and the error escapes
+  - Retries are never useful for LLM calls because every call is independent
+  - Exception cannot be caught in Python 3, so the except clause is dead code
+  - It retries errors that never succeed, wasting tokens; retry only timeouts and 429s
+  answer: 3
+  why: Retry transient failures only. A schema error is a finding about the model or the prompt, so it
+    should fail fast with its cause preserved.
+- id: q8
+  text: 'A test code path does try: load() except Exception: pass, and the suite is green while the data
+    never loaded. What is the best repair?'
+  options:
+  - Add a print call before the pass so the failure is at least visible in logs
+  - Catch the narrowest expected exception and let anything else fail the test
+  - Wrap the same code in a second try block that logs and then continues too
+  - Catch BaseException instead so that more error types are covered by the block
+  answer: 1
+  why: A blanket except with pass turns every defect into a silent pass. Catch only what you expect and
+    let the rest fail, or translate it with raise ... from err so the original cause is kept.
+- id: q9
+  text: A results file written on Windows contains the word 'café', and on the CI machine the test sees
+    'cafÃ©'. What is the fix with the least surprise?
+  options:
+  - Replace every non-ASCII character with a question mark when writing the file
+  - Open the file with encoding='utf-8' explicitly on both read and write
+  - Lowercase the text on both sides before comparing it in the assertion
+  - Read the file as bytes on CI and compare it with the str from Windows
+  answer: 1
+  why: Without an explicit encoding Python uses the platform default, which differs between machines.
+    Naming utf-8 on both sides removes the guess and the mojibake.
+- id: q10
+  text: A JSONL results file has 5,000 lines and one line has a trailing comma. json.loads on the whole
+    file text fails with no useful location. How should the loader read it?
+  options:
+  - Convert the file to CSV first, then load it with a CSV reader instead
+  - Read line by line, parse each, and raise an error naming the line and field
+  - Call json.loads on the full text and catch the error to print it as is
+  - Drop any line that fails to parse and carry on with the rest of the file silently
+  answer: 1
+  why: JSONL is one object per line, so parse per line. Reporting the line number and field lets a person
+    fix the data, while silent deletion hides it.
+- id: q11
+  text: A test calls requests.get(url) against a slow staging service. The CI job hangs for 40 minutes
+    and is killed. What is the cause and the fix?
+  options:
+  - HTTP/2 must be enabled on the session, otherwise slow servers keep sockets open
+  - requests retries forever by design, so set the retry count to 0 on the session
+  - The staging server must be restarted, since requests waits on a dead process
+  - requests has no default timeout; pass timeout=(connect, read) on every call
+  answer: 3
+  why: requests waits indefinitely unless a timeout is given. Set connect and read timeouts deliberately
+    and test what happens when they fire.
+- id: q12
+  text: 'The API replies 429 with the header Retry-After: 30. Your client retries after 1, 2 and 4 seconds.
+    What went wrong?'
+  options:
+  - It ignored the server's stated wait and should sleep for the Retry-After value
+  - 429 means the request body is invalid, so retrying at all was the mistake
+  - Nothing; exponential backoff from one second is the standard policy for rate limits
+  - Retries must go to a different URL or region once the first one answers 429
+  answer: 0
+  why: Retry-After tells the client how long to wait. Ignoring it spends more requests against the limit
+    and can make the provider tighten it.
+- id: q13
+  text: An async eval fires 200 requests with asyncio.gather and many return 429 or time out, while a
+    sequential run was fine. Which change addresses this best?
+  options:
+  - Cap concurrency with asyncio.Semaphore and add timeouts plus return_exceptions=True
+  - Run the same gather in a loop with no limit, so retries fill in the gaps
+  - Call time.sleep(1) inside each coroutine so that the requests are spread out over time
+  - Remove the await keywords so the requests are sent faster and not queued in order
+  answer: 0
+  why: Unbounded parallelism overwhelms the provider. A semaphore caps in-flight calls, timeouts bound
+    waiting, and return_exceptions=True keeps successes when some calls fail. time.sleep would block the
+    event loop.
+- id: q14
+  text: A test parses the model's reply as JSON and fails with JSONDecodeError. The HTTP status is 200,
+    and meta shows output_tokens equal to the max_tokens you set and stop_reason 'max_tokens'. What is
+    the real defect?
+  options:
+  - The trace id is missing, so the reply could not be matched to its original request
+  - JSON cannot be reliably produced by a language model, so use another format
+  - The reply was truncated at the token limit; check stop_reason before parsing
+  - The server returned the wrong content type header for the JSON body it sent
+  answer: 2
+  why: A cut-off answer is invalid JSON, so the failure looks like a parsing bug. Checking stop_reason
+    first shows it is truncation, which is a different fix.

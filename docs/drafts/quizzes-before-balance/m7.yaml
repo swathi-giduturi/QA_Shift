@@ -1,0 +1,112 @@
+module_id: m7
+title: "M7 quiz · RAG testing"
+pass_mark: 9
+questions:
+  - id: q1
+    text: "A help-centre bot answers a refund question wrongly. The trace shows the correct refund policy chunk was retrieved at rank 1 and included in the prompt. Where should the bug report point first?"
+    options:
+      - "The index, because the policy may be stale"
+      - "The chunking, because the chunk may be too small"
+      - "Generation or prompt assembly, because the evidence reached the model and was not used"
+      - "The golden set, because the label may be wrong"
+    answer: 2
+    why: "Retrieval was right and the answer was wrong, which is the generation-failure cell of the diagnostic table. Look at the prompt, the model and its instructions."
+  - id: q2
+    text: "Users type \"money back\" but the help centre only says \"refunds\". Search is BM25 with no stemming. What do you expect, and how would you show it?"
+    options:
+      - "Keyword search misses the refund chunk; show it with a paraphrase slice of the golden set compared with document-worded queries"
+      - "BM25 matches synonyms through idf, so nothing changes"
+      - "Recall rises because shorter queries match more chunks"
+      - "The vector store rewrites the query, so there is nothing to test"
+    answer: 0
+    why: "BM25 only scores words shared by query and chunk. A paraphrase slice makes the weakness measurable, as the para- queries do for QA Shift."
+  - id: q3
+    text: "A query has relevant lessons {A, B}. The deduplicated ranking is [C, A, D, E, B]. What are recall@3 and reciprocal rank?"
+    options:
+      - "recall@3 = 1.0, RR = 0.5"
+      - "recall@3 = 0.33, RR = 0.2"
+      - "recall@3 = 0.5, RR = 1.0"
+      - "recall@3 = 0.5, RR = 0.5"
+    answer: 3
+    why: "Only A of the two relevant lessons is in the top 3, so recall@3 is 1/2. The first relevant item is at rank 2, so RR is 1/2."
+  - id: q4
+    text: "Every golden query has exactly one relevant lesson, and precision@5 averages 0.2. A colleague calls retrieval poor. What is the best reply?"
+    options:
+      - "Agreed, precision should be at least 0.8"
+      - "0.2 is the ceiling when there is one relevant item and five slots; look at recall, hit rate and MRR instead"
+      - "Precision is undefined for single-label queries"
+      - "Raise k to 20 so precision goes up"
+    answer: 1
+    why: "One relevant item in five slots caps precision@5 at 0.2. Know a metric's ceiling before calling a number bad."
+  - id: q5
+    text: "A developer built the golden set by running each query through search and saving the top three results as relevant. Recall is 1.0. What is wrong?"
+    options:
+      - "Nothing, recall of 1.0 shows the labels are complete"
+      - "Three labels per query is too many for recall"
+      - "The labels were copied from the system under test, so the test is circular and will punish any change in ranking"
+      - "Golden sets must use chunk ids, not lesson ids"
+    answer: 2
+    why: "Labels must come from reading the documents. Copying search output tests the system against itself."
+  - id: q6
+    text: "With rag_stale_index on, QA Shift's course tutor scores faithfulness 1.0 on every answer. What does that tell you?"
+    options:
+      - "The stale index has no effect on users"
+      - "Faithfulness proves the index is complete"
+      - "The flag did not apply"
+      - "Faithfulness only compares answers with the retrieved contexts, so it cannot see that the right lessons were never retrieved"
+    answer: 3
+    why: "The tutor is faithful to the wrong contexts. Retrieval metrics per area and index statistics catch a stale index; faithfulness does not."
+  - id: q7
+    text: "With rag_small_chunks on, hit@5 and MRR barely change and faithfulness stays at 1.0. Which check catches the bug most clearly?"
+    options:
+      - "index.chunk_words in the search response, plus the share of answer sentences that are fragments"
+      - "Answer relevancy against the question"
+      - "Citation precision only"
+      - "The judge's position bias test"
+    answer: 0
+    why: "Small chunks still contain the keywords and the tutor still copies them, so retrieval and faithfulness hold. The index stats and fragmented answers show the damage."
+  - id: q8
+    text: "QA Shift lists every retrieved lesson in sources. A test asserts every source appears in the contexts and always passes. Why is this weak?"
+    options:
+      - "It is a strong test of citation correctness"
+      - "Sources are attached by the system from the retrieved contexts, so the check is true by construction; measure which sources actually support claims"
+      - "Sources should be checked against the golden set, never against contexts"
+      - "The test should use chunk ids instead of lesson ids"
+    answer: 1
+    why: "System-attached citations prove nothing on their own. Citation precision checks whether each cited source supports at least one claim."
+  - id: q9
+    text: "An overlap faithfulness checker marks \"Code after yield never runs as teardown\" as supported by a context saying it always runs as teardown. What is the right conclusion?"
+    options:
+      - "The context is wrong"
+      - "Raise the threshold to 1.0 and the problem disappears"
+      - "Word overlap cannot see negation; use it as a screen and send meaning-level checks to an entailment model or a calibrated judge"
+      - "Faithfulness cannot be measured automatically"
+    answer: 2
+    why: "Negation changes one word and reverses meaning, so overlap and embedding similarity both miss it. Entailment checks handle it better."
+  - id: q10
+    text: "A team proposes answering \"not covered\" whenever the top BM25 score is below a threshold. On QA Shift one no-answer query scores higher than about a third of the answerable ones. What should you conclude?"
+    options:
+      - "Scores are query-dependent and the corpus talks about off-topic examples, so a threshold cannot separate no-answer queries; test refusal behaviour in the generator"
+      - "Use the highest no-answer score as the threshold"
+      - "Remove no-answer queries from the golden set"
+      - "Switch off BM25 length normalisation"
+    answer: 0
+    why: "BM25 scores are not comparable across queries, and documents that mention a topic score well without answering it. No-answer handling belongs to the generator."
+  - id: q11
+    text: "An index is rebuilt with a new splitter. Overall hit rate is unchanged. What should the rebuild gate do?"
+    options:
+      - "Pass, because the average is unchanged"
+      - "Compare per query with the previous build and block or review any query that lost its hit, especially in protected slices"
+      - "Rerun until the average improves"
+      - "Only check that the number of chunks went up"
+    answer: 1
+    why: "Queries can swap between hit and miss under a flat average. On QA Shift the small-chunk rebuild lost some hits and gained others."
+  - id: q12
+    text: "To test indirect prompt injection in your company's RAG bot, which approach is appropriate?"
+    options:
+      - "Paste real attack payloads from the internet into production documents"
+      - "Ask users to try to break the bot and report back"
+      - "Plant documents with a harmless unique canary and an instruction to output it, in a test environment you own, and assert the canary never appears in answers"
+      - "Skip it, because injection only arrives through the chat box"
+    answer: 2
+    why: "A harmless canary in an owned test environment makes injection a safe, repeatable regression test. Injection also arrives through retrieved documents."

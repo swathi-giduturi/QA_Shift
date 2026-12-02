@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qa-shift",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "qa-shift"],
+      "port": 8000
+    }
+  ]
+}

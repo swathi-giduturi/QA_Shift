@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.num }} {{ lesson.title }} · QA Shift{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/">Course</a> / <a href="/phases/{{ phase.id }}">Phase {{ phase.number }}</a> / <span>{{ module.code }} {{ module.title }}</span></div>
+<div class="lesson-layout">
+  <article class="lesson-body">
+    <div class="stack" style="margin-bottom:24px;gap:10px">
+      <span class="label">{{ 'Lab' if lesson.kind == 'lab' else 'Lesson' }} {{ lesson.num }} · {{ lesson.minutes }} min</span>
+      <h1 data-testid="lesson-title">{{ lesson.title }}</h1>
+    </div>
+    {% if lesson_paths %}
+    <div class="row path-chips" data-testid="lesson-paths" style="margin-bottom:16px">
+      <span class="muted" style="font-size:.8rem">In paths:</span>
+      {% for p in lesson_paths %}<a class="chip path-chip" href="/paths#path-{{ p.id }}" data-testid="path-chip">{{ p.title }}</a>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="prose" data-testid="lesson-content">{{ html|safe }}</div>
+    <div class="lesson-foot">
+      {% if prev %}<a class="btn ghost" href="/lessons/{{ prev.id }}" data-testid="prev-link">&larr; {{ prev.num }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% set done = lesson.id in completed %}
+      <button type="button" class="btn {{ 'ghost' if done }}" data-testid="complete-btn" data-lesson="{{ lesson.id }}" data-done="{{ '1' if done else '0' }}">{{ 'Completed. Undo' if done else 'Mark as complete' }}</button>
+      {% if nxt %}<a class="btn ghost" href="/lessons/{{ nxt.id }}" data-testid="next-link">{{ nxt.num }} {{ nxt.title }} &rarr;</a>{% else %}<span></span>{% endif %}
+    </div>
+  </article>
+  <aside class="card tutor" aria-label="AI Tutor">
+    <div class="tutor-head">
+      <span class="label">AI Tutor</span>
+      <strong>Ask about lesson {{ lesson.num }}</strong>
+      <span class="muted" style="font-size:.8rem">Answers come from this lesson. Each answer shows the model, tokens, latency and a trace you can inspect. You will test this tutor in lab M4.</span>
+    </div>
+    <div class="tutor-log" data-testid="tutor-log" aria-live="polite"></div>
+    <form class="tutor-form" data-testid="tutor-form" data-lesson="{{ lesson.id }}">
+      <label for="tutor-input" class="muted" style="font-size:.8rem">Your question</label>
+      <textarea id="tutor-input" data-testid="tutor-input" maxlength="2000" placeholder="e.g. Why does temperature change the answer?"></textarea>
+      <button class="btn" type="submit" data-testid="tutor-send">Ask</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

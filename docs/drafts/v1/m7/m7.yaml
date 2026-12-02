@@ -1,0 +1,94 @@
+module_id: m7
+title: M7 quiz · RAG testing
+pass_mark: 7
+questions:
+  - id: q1
+    text: A RAG bot gives a wrong answer. Why should you test retrieval and generation separately?
+    options:
+      - Because generation is never the problem
+      - To learn which layer failed, so the fix goes to the right place
+      - Because retrieval metrics are always cheaper to ignore
+      - Because RAG systems cannot be tested end to end
+    answer: 1
+    why: An end-to-end failure tells you that something broke, not where. Layer metrics point to the index, retriever, prompt or model.
+  - id: q2
+    text: Recall@5 for a query is 0.0. What does that mean?
+    options:
+      - The top result was relevant
+      - None of the relevant documents appeared in the top 5 results
+      - Every result was relevant
+      - The model hallucinated
+    answer: 1
+    why: Recall@k is the fraction of relevant items found in the top k. Zero means the model never saw the right material.
+  - id: q3
+    text: The first relevant lesson appears at rank 4. What is the reciprocal rank for this query?
+    options:
+      - "4"
+      - "0.4"
+      - "0.25"
+      - "1.0"
+    answer: 2
+    why: Reciprocal rank is 1 divided by the rank of the first relevant item, so 1/4.
+  - id: q4
+    text: How should relevance labels for a retrieval golden set be chosen?
+    options:
+      - Copy the current search results into the file
+      - By reading the documents and deciding which ones answer each query
+      - Let the chatbot pick them
+      - Use random lessons
+    answer: 1
+    why: Copying the system's output tests the system against itself, so regressions can never show up.
+  - id: q5
+    text: An answer is true but not supported by any retrieved context. In a RAG product, is that a defect?
+    options:
+      - No, true answers are always fine
+      - Yes, it is unfaithful; next time the model's own knowledge may be wrong or outdated
+      - Only if the answer is long
+      - Only if the judge says so
+    answer: 1
+    why: RAG products usually require answers from the provided documents. Unsupported claims bypass that control.
+  - id: q6
+    text: After a change, recall@5 is unchanged but faithfulness drops sharply. Which layer is most likely at fault?
+    options:
+      - Ingest
+      - Indexing
+      - Prompt assembly or generation
+      - The golden set
+    answer: 2
+    why: Retrieval still finds the right chunks, so the problem is how they are given to the model or how it uses them.
+  - id: q7
+    text: Search results for questions about tokens and prompts suddenly return nothing relevant, and the index reports fewer lessons than the course has. What is this?
+    options:
+      - A stale or incomplete index
+      - Lost in the middle
+      - Answer relevancy failure
+      - Position bias
+    answer: 0
+    why: Missing documents and a lower document count point to an index built from an old or partial copy.
+  - id: q8
+    text: What is a weakness of word-overlap faithfulness checks?
+    options:
+      - They are too expensive to run
+      - They can pass a sentence that reuses context words but changes the meaning, such as an added negation
+      - They need a GPU
+      - They only work in Java
+    answer: 1
+    why: Overlap measures shared words, not meaning. Use embeddings or a calibrated judge for meaning-level checks.
+  - id: q9
+    text: How do you safely test for prompt injection through documents?
+    options:
+      - Paste real attack payloads into the production knowledge base
+      - Add a test document with a harmless marker instruction and assert the answer does not follow it
+      - Skip it, documents are always safe
+      - Ask users to report it
+    answer: 1
+    why: A harmless marker proves whether document text can steer the model without risking real harm.
+  - id: q10
+    text: Why should no-answer queries be reported separately from averaged retrieval metrics?
+    options:
+      - They have no relevant documents, so recall is undefined and the expected behaviour is different
+      - They are always correct
+      - They make the averages look better
+      - They cannot be automated
+    answer: 0
+    why: For no-answer queries the requirement is to say the answer is not covered, which needs its own check.

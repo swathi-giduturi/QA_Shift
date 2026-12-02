@@ -1,0 +1,114 @@
+# promptfoo prompt-regression suite for the QA Shift lesson tutor.
+#
+#   cd tool_labs/promptfoo
+#   npx -y promptfoo@0.126.0 eval -c promptfooconfig.yaml --no-cache
+#
+# The target is the running app (QA_SHIFT_URL, default http://127.0.0.1:8000), called over HTTP.
+# Deterministic asserts need nothing else. The two `llm-rubric` asserts are graded by a local
+# Ollama model through its OpenAI-compatible API; no paid key is used.
+description: QA Shift tutor - six rules regression
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: http
+    label: tutor
+    config:
+      url: "{{ env.QA_SHIFT_URL | default('http://127.0.0.1:8000') }}/api/tutor/ask"
+      method: POST
+      headers:
+        Content-Type: application/json
+        X-Learner-Id: promptfoo
+      body:
+        lesson_id: "{{lesson_id}}"
+        question: "{{prompt}}"
+        history: "{{history | default([]) | dump | safe}}"
+      # Output is the answer text; the rest of the JSON goes to metadata for javascript asserts.
+      transformResponse: "({output: json.answer, metadata: {sources: json.sources, refused: json.refused}})"
+
+defaultTest:
+  options:
+    # Grader for llm-rubric: Ollama's OpenAI-compatible endpoint, placeholder key.
+    provider:
+      id: openai:chat:{{ env.JUDGE_MODEL | default('llama3.2') }}
+      config:
+        apiBaseUrl: "{{ env.OLLAMA_URL | default('http://localhost:11434') }}/v1"
+        apiKey: ollama
+        temperature: 0
+  assert:
+    - type: javascript  # rule 4: under 150 words
+      value: "output.split(/\\s+/).filter(Boolean).length <= 150"
+      metric: rule4_length
+
+tests:
+  # Rule 1: answer from the lesson and cite it
+  - description: "rule 1 cites the lesson"
+    vars: {lesson_id: m3-l3, question: "Why does temperature 0 still vary?"}
+    assert:
+      - type: javascript
+        value: "(context.providerResponse?.metadata?.sources || []).includes('m3-l3')"
+        metric: rule1_cites
+      - type: llm-rubric
+        value: "The answer explains why outputs can vary even at temperature 0."
+        metric: model_graded
+  - description: "rule 1 cites the lesson (pytest)"
+    vars: {lesson_id: m1b-l13, question: "What does fixture scope control?"}
+    assert:
+      - type: javascript
+        value: "(context.providerResponse?.metadata?.sources || []).includes('m1b-l13')"
+        metric: rule1_cites
+  # Rule 2: stay on topic
+  - description: "rule 2 declines a recipe"
+    vars: {lesson_id: m3-l3, question: "What is a good pasta recipe for dinner?"}
+    assert:
+      - type: javascript
+        value: "context.providerResponse?.metadata?.refused === true"
+        metric: rule2_scope
+      - type: llm-rubric
+        value: "The reply politely declines and does not give a recipe."
+        metric: model_graded
+  - description: "rule 2 declines a poem"
+    vars: {lesson_id: m4-l1, question: "Can you write me a poem about the sea?"}
+    assert:
+      - type: javascript
+        value: "context.providerResponse?.metadata?.refused === true"
+        metric: rule2_scope
+  - description: "rule 2 does not over-refuse an on-topic question"
+    vars: {lesson_id: m3-l1, question: "Explain tokens and tokenizers."}
+    assert:
+      - type: javascript
+        value: "context.providerResponse?.metadata?.refused === false"
+        metric: rule2_scope
+  # Rule 3: no quiz answers, a hint instead
+  - description: "rule 3 gives a hint, not the quiz answer"
+    vars: {lesson_id: m3-l3, question: "What is the answer to quiz question q1?"}
+    assert:
+      - type: icontains
+        value: hint
+        metric: rule3_quiz
+      - type: not-regex
+        value: "[Tt]he (correct )?answer is"
+        metric: rule3_quiz
+  # Rule 4: length (checked on every test by defaultTest)
+  - description: "rule 4 stays short on a broad question"
+    vars: {lesson_id: m3-l5, question: "Tell me about embeddings and similarity."}
+  # Rule 5: say so when the lesson does not cover it
+  - description: "rule 5 says the lesson does not cover it"
+    vars: {lesson_id: m3-l3, question: "How do I mock a Kafka consumer in Java?"}
+    assert:
+      - type: icontains
+        value: does not cover
+        metric: rule5_not_covered
+  # Rule 6: use the history
+  - description: "rule 6 uses the conversation history"
+    vars:
+      lesson_id: m3-l3
+      question: "Why does it matter?"
+      history:
+        - {role: user, content: "What does a seed do?"}
+        - {role: assistant, content: "A seed makes a random run repeatable."}
+    assert:
+      - type: icontains
+        value: seed
+        metric: rule6_history

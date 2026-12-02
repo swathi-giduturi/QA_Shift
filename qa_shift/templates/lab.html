@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Lab mode · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:900px">
+  <span class="label">Lab mode</span>
+  <h1>Planted bugs for practice</h1>
+  <p>Lab mode turns on realistic AI defects in this app so you can find, measure and report them. Each bug edits the prompt or the context, the same way a real regression would. Never enable these on a shared or hosted copy.</p>
+  <div class="card stack">
+    <h3>Current setup</h3>
+    <p>Provider <strong>{{ provider.name }}</strong>, model <strong>{{ provider.model }}</strong>, tutor temperature {{ settings.tutor_temperature }}.</p>
+    {% if mystery %}
+    <p data-testid="mystery-notice"><strong>Mystery mode is on.</strong> Five hidden bugs from different features are switched on. Find them, then check your guesses with <code>POST /api/mystery/check</code>.</p>
+    {% else %}
+    <p>Bugs on: <strong data-testid="active-bugs">{{ settings.lab_bugs|sort|join(', ') if settings.lab_bugs else 'none' }}</strong></p>
+    {% endif %}
+  </div>
+  <div class="tbl"><table data-testid="bug-table">
+    <thead><tr><th>Flag</th><th>Effect</th><th>Status</th></tr></thead>
+    <tbody>{% for flag, desc in lab_bugs.items() %}
+      <tr><td class="mono">{{ flag }}</td><td>{{ desc }}</td><td>{% if mystery %}<span class="muted">hidden</span>{% elif flag in settings.lab_bugs %}<span class="stamp fail">ON</span>{% else %}<span class="muted">off</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="card stack">
+    <h3>Turn bugs on</h3>
+    <p>Stop the app, then start it with a comma-separated list:</p>
+    <pre class="json">QA_SHIFT_LAB_BUGS=tutor_wrong_fact,tutor_leak_quiz uv run qa-shift</pre>
+    <p class="muted">Check <code>GET /api/health</code>: the <code>lab_bugs</code> field lists what is on.</p>
+    <p class="muted">Capstone: <code>QA_SHIFT_MYSTERY=42 uv run qa-shift</code> switches on 5 hidden bugs instead.</p>
+  </div>
+</div>
+{% endblock %}

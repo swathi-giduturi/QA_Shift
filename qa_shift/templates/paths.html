@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Learning paths · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px;gap:10px">
+  <span class="label">Learning paths</span>
+  <h1 data-testid="paths-title">Pick the route that fits your time</h1>
+  <p class="muted" style="max-width:70ch">Start with the core path. The <a href="/placement" data-testid="paths-placement-link">placement quiz</a> shows which Python, pytest and ML steps you can skip. Tracks go deeper on one area.</p>
+</div>
+<div class="stack" data-testid="path-list">
+  {% for p in paths %}
+  <article class="card path-card {{ 'core' if p.is_core }}" id="path-{{ p.id }}" data-testid="path-card" data-path="{{ p.id }}">
+    <div class="row">
+      <h2 style="font-size:1.25rem">{{ p.title }}</h2>
+      {% if p.is_core %}<span class="chip ok">Start here</span>{% endif %}
+      <span class="hours" style="margin-left:auto" data-testid="path-hours">{{ p.lesson_count }} lessons · {% if p.has_skippable %}{{ p.required_hours }} to {{ p.total_hours }} hours{% else %}{{ p.total_hours }} hours{% endif %}</span>
+    </div>
+    <p>{{ p.summary }}</p>
+    {% if p.hours_note %}<p class="muted" style="font-size:.85rem" data-testid="path-hours-note">{{ p.hours_note }}</p>{% endif %}
+    <div class="bar" aria-label="{{ p.progress_percent }} percent complete"><i style="width: {{ p.progress_percent }}%"></i></div>
+    <p class="muted" style="font-size:.85rem" data-testid="path-progress">{{ p.completed_steps }} of {{ p.active_steps }} steps done ({{ p.progress_percent }}%)</p>
+    {% if p.is_core %}
+    <ol class="path-steps" data-testid="core-steps">
+      {% for st in p.steps %}
+      <li class="{{ 'skipped' if st.skipped }} {{ 'done' if st.completed }}" data-testid="path-step" data-lesson="{{ st.lesson.id }}" data-skipped="{{ '1' if st.skipped else '0' }}">
+        <a href="/lessons/{{ st.lesson.id }}">{{ st.lesson.num }} {{ st.lesson.title }}</a>
+        <span class="muted">· {{ st.lesson.minutes }} min</span>
+        {% if st.skipped %}<span class="reason" data-testid="skip-reason">{{ st.skip_reason }}</span>
+        {% elif st.skip_if %}<span class="chip soon" data-testid="skippable-chip">skippable: {{ st.skip_if }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

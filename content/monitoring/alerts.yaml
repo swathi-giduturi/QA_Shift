@@ -1,0 +1,74 @@
+# Alert rules for GET /api/monitor/alerts (Phase 5).
+#
+# Each rule compares one dashboard metric, computed over its own window, with a threshold.
+# A rule only fires when the window holds at least `min_samples` of the metric's own sample
+# (requests, ratings, evaluated answers, secure-tutor requests or classified questions);
+# below that it reports `insufficient_data` instead of guessing from a handful of points.
+#
+# metric: error_rate | latency_p50_ms | latency_p95_ms | refusal_rate | cost_per_request_usd |
+#         thumbs_down_rate | eval_pass_rate | judged_quality | guard_block_rate | drift_score |
+#         requests
+# comparison: > | >= | < | <=
+rules:
+  - name: error_rate_high
+    metric: error_rate
+    comparison: ">"
+    threshold: 0.05
+    window_minutes: 15
+    min_samples: 20
+    severity: page
+    summary: More than 5% of model-backed requests failed (5xx).
+
+  - name: latency_p95_high
+    metric: latency_p95_ms
+    comparison: ">"
+    threshold: 2500
+    window_minutes: 15
+    min_samples: 20
+    severity: warning
+    summary: The slowest 5% of requests take longer than 2.5 seconds.
+
+  - name: thumbs_down_rate_high
+    metric: thumbs_down_rate
+    comparison: ">"
+    threshold: 0.3
+    window_minutes: 60
+    min_samples: 10
+    severity: warning
+    summary: More than 30% of learner ratings are thumbs down.
+
+  - name: online_eval_pass_rate_low
+    metric: eval_pass_rate
+    comparison: "<"
+    threshold: 0.9
+    window_minutes: 60
+    min_samples: 10
+    severity: warning
+    summary: Fewer than 90% of sampled tutor answers pass the online rule checks.
+
+  - name: guard_block_rate_high
+    metric: guard_block_rate
+    comparison: ">"
+    threshold: 0.2
+    window_minutes: 15
+    min_samples: 10
+    severity: warning
+    summary: The secure tutor's guardrails block more than 20% of requests (attack or over-blocking).
+
+  - name: drift_score_high
+    metric: drift_score
+    comparison: ">"
+    threshold: 0.25
+    window_minutes: 60
+    min_samples: 30
+    severity: warning
+    summary: The topic mix of classified questions has shifted significantly from the baseline (PSI > 0.25).
+
+  - name: cost_per_request_high
+    metric: cost_per_request_usd
+    comparison: ">"
+    threshold: 0.02
+    window_minutes: 60
+    min_samples: 20
+    severity: warning
+    summary: Average estimated cost per request is above $0.02 (illustrative prices).

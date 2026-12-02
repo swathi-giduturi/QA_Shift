@@ -1,0 +1,149 @@
+module_id: mlt
+title: M2B quiz · Testing classic ML models and data
+pass_mark: 10
+questions:
+- id: q1
+  text: You send a defect report to POST /api/ml/predict with "crash" set to the string "false". The clean app returns
+    422 naming the field. A developer proposes accepting the string and converting it to a boolean. What is the best
+    reply?
+  options:
+  - Fine, because converting it is harmless and the model sees the same feature either way after featurisation
+  - Fine, as long as the response lists crash under ignored_fields so the caller can see that it was converted
+  - Reject it, because a wrong guess (bool of "false" is True) turns a contract error into a silent bad prediction
+  - Reject it only in batch mode, because a single prediction is cheap to retry and nobody relies on its answer
+  answer: 2
+  why: Silent coercion is the failure the ml_silent_coercion bug plants. With it on, "false" scores 0.981, the same as
+    true. A clear 422 is a test-friendly contract; a guess is a defect nobody sees until the metrics drift.
+- id: q2
+  text: The validation report for batch_dirty says 40 rows, 24 valid, 16 invalid, plus 2 duplicated ids and 1 exact
+    duplicate row. After a release the same batch reports 38 valid and 2 invalid, and both errors are about severity.
+    What is the most likely explanation?
+  options:
+  - The data team cleaned the batch file overnight, so the report is now correct and the gate can be relaxed
+  - The validator stopped counting type, range and category errors, so bad rows are passing as valid input
+  - The labels were fixed by triage, which also repairs feature values because both share a single schema
+  - The duplicate check now runs first and stops validation early, which always hides any later row errors
+  answer: 1
+  why: The batch is a fixed fixture, so a change in its report is a change in the validator. Only the two label
+    problems remain, which matches the documented symptom of ml_silent_coercion.
+- id: q3
+  text: Two annotators labelled 90 defect titles. They agree on 87.8% with Cohen's kappa 0.731, but on the 19 German
+    titles kappa is 0.465. What should you do first?
+  options:
+  - Report the overall kappa only, because 0.731 is substantial and the German slice is too small to matter at all
+  - Drop the German titles from training, because data with low agreement can only lower the model's accuracy
+  - Average the two annotators' labels for German titles, which removes the disagreement from the training set
+  - Review the German disagreements against gold and the guidelines, and treat the slice kappa as a quality risk
+  answer: 3
+  why: The audit shows annotator B is weaker on German (0.842 against gold). The fix is in the labelling process and
+    guidelines; dropping or averaging the data hides the problem and starves the slice the model already finds harder.
+- id: q4
+  text: The labels audit lists 12 suspect rows in defects whose given label has an out-of-fold probability below 0.15.
+    A manager asks you to flip all 12 labels before the next training run. What is the accurate answer?
+  options:
+  - Suspects are candidates for human review, since the model can be wrong as well as the label it disagrees with
+  - Flip them all, since out-of-fold predictions never saw those rows and are therefore an unbiased form of ground truth
+  - Flip only the high ones, since a missed high-severity defect costs more than a false alarm in this product
+  - Ignore them, since a 2% label error rate is below the noise any logistic regression model can tolerate
+  answer: 0
+  why: Model confidence analysis finds candidates, as the CT-AI syllabus also says. Some suspects are ambiguous titles or
+    model errors. Review them, fix the guidelines, and keep a record of every change.
+- id: q5
+  text: On the 130-row test split the German slice scores 10 of 12 correct (0.833). Its 95% Wilson interval is about
+    0.55 to 0.95. On holdout German scores 43 of 50 (0.86). What is the right conclusion?
+  options:
+  - German is clearly the strongest slice on test, so its quality can be signed off without further evidence
+  - The test split is broken, because a slice on a split must always match the same slice on holdout exactly
+  - Twelve rows cannot pin the German accuracy down, so report the interval and gather more labelled rows
+  - Wilson intervals do not apply to accuracy, so a binomial standard error must be computed for each slice
+  answer: 2
+  why: A slice of 12 rows has an interval about 40 points wide. Report the count and interval next to every slice
+    metric, and treat a small slice as untested rather than as passed.
+- id: q6
+  text: Overall holdout recall is 0.842. With one lab bug on, overall recall drops to 0.711 and the affected_users=missing
+    slice drops from 0.882 to 0.294, while every other slice barely moves. Which bug fits?
+  options:
+  - ml_slice_gap, because the training step keeps English rows only and that harms every single slice across the board
+  - ml_missing_default, because a missing count is filled with 0 at prediction time instead of the training median
+  - ml_threshold_flip, because a higher cut-off lowers recall and the drop is always largest in small slices
+  - ml_label_leakage, because sla_hours is missing from live rows and missing values push predictions downward
+  answer: 1
+  why: The damage is concentrated in rows with no affected_users. A zero says "nobody is affected", which pushes those
+    reports towards low. The model card does not move, because the training pipeline still imputes the median.
+- id: q7
+  text: The API reports threshold 0.4 on every prediction, yet holdout row H-0001 comes back with probability_high 0.5121
+    and label low. What property should your suite check on every response?
+  options:
+  - The probability must lie between 0 and 1 and be rounded to four decimals so the label is stable
+  - The label must agree with the labels the model card reports for the same row in the training data
+  - The label must be high exactly when probability_high is at least the reported threshold value
+  - The label must match the severity a human gave the row, since any disagreement is a serving bug
+  answer: 2
+  why: Label, probability and threshold must be consistent, whatever the model learnt. Under ml_threshold_flip the
+    service cuts at 0.6 while it reports 0.4, so 20 holdout rows contradict the threshold.
+- id: q8
+  text: The holdout calibration table shows the 0.9-1.0 bin with 31 rows, mean predicted 0.948 and fraction high 1.0,
+    and the 0.4-0.5 bin with 10 rows, mean predicted 0.450 and fraction high 0.2. ECE is 0.054. How do you read it?
+  options:
+  - The model is badly calibrated, because a single bin off by 0.25 means the whole probability scale is unusable
+  - The model is well calibrated overall, but a 10-row bin is too small to judge, so check it on more data
+  - Calibration does not matter here, because only the label is used downstream and the threshold hides the rest
+  - The 0.9-1.0 bin shows the model is under-confident, so all probabilities should be scaled up by 5 percent
+  answer: 1
+  why: ECE weights each bin by its size, and 0.054 is low. A 10-row bin swings by 0.1 with a single row, so treat it as
+    a question for more data. Probabilities matter whenever people rank, route or set thresholds on them.
+- id: q9
+  text: The robustness report shows upper 0 flips, whitespace 0, typo 5 and keyword_injection 47 of 200 (23.5%), all high
+    to low. What does the keyword result tell you?
+  options:
+  - The tokenizer is buggy, because a correct tokenizer would strip any text in brackets before featurising titles
+  - Appending a few words can downgrade real high-severity reports, because the model learnt a shortcut from the words
+  - The perturbation is unfair, because no reporter would ever add words to a title, so the result can be ignored
+  - The model is robust, because 23.5% is below the 25% flip budget most teams use for text classifiers today
+  answer: 1
+  why: Weights such as tok:in and tok:typo come from "Typo in ..." titles that are all labelled low. A reporter or an
+    attacker can exploit that shortcut, which is a finding about the training data, not about the perturbation.
+- id: q10
+  text: The October batch after the Spain and Germany launch shows language PSI 0.440 (major) and title_words 0.124
+    (moderate), while the predicted-high rate moves only from 0.438 to 0.405 (PSI 0.0045). What is the best conclusion?
+  options:
+  - No action, because predictions are stable and stable predictions prove the model still works on the new data
+  - Retrain at once, because any major PSI value means the model's accuracy has already fallen below its target
+  - Input drift is real even though output looks stable, so check accuracy per language as labels come in
+  - Disable the drift check, because a PSI that disagrees with the prediction rate must be a false alarm
+  answer: 2
+  why: Prediction drift alone would miss this shift. Drift is a signal to investigate, not a verdict. Once labels arrive
+    the batch scores 0.845 overall and 0.819 on German, so the model holds up, which you only know by measuring.
+- id: q11
+  text: After a release the drift report for batch_drift says language PSI 0.0 and status stable, but its reference
+    shares (en 0.63, es 0.19, de 0.18) differ from its current shares (en 0.32, es 0.27, de 0.42). What test catches this?
+  options:
+  - Recompute PSI from the shares in the report and assert it matches the reported value within a small tolerance
+  - Assert drift_detected is false on batch_stable, since a stable batch must never raise any drift alarm at all
+  - Assert every PSI value is below 0.25, since that is the threshold the report uses for a major status
+  - Compare the report with last week's report and fail if any value changed, since drift reports are stable
+  answer: 0
+  why: The report carries its own evidence. Recomputing from the shares gives 0.440, so the reported 0.0 is wrong. This is
+    the ml_drift_skips_feature symptom, and only an oracle built from the report's own data catches it.
+- id: q12
+  text: The model card shows sla_hours as the largest weight, test and holdout accuracy 1.0, yet the live batch is
+    predicted high for all 200 rows with accuracy 0.36. The inputs list does not mention sla_hours. What happened?
+  options:
+  - Overfitting, because a model with accuracy 1.0 on test has memorised the training rows and cannot generalise
+  - Concept drift, because the meaning of high severity changed between the training months and October
+  - Training-serving skew in the scaler, because live rows were standardised with the wrong mean and deviation
+  - Target leakage, because sla_hours is set after triage, so live rows lack it and the model is lost without it
+  answer: 3
+  why: A field decided after the label separates the classes perfectly in history and is absent at prediction time.
+    The validate report warns about it (single-field accuracy 1.0). Suspect leakage whenever test accuracy is perfect.
+- id: q13
+  text: Two POST /api/ml/train calls with seed 42 return different sha256 values, and both cards report seed 42. Clean
+    seeds 1 to 10 give test accuracy between 0.792 and 0.808. Which statement is correct?
+  options:
+  - This is normal, because SGD is random by nature and a hash can never be stable between two training runs
+  - This is fine as long as both accuracies fall inside the seed spread, since metrics are what users care about
+  - This is a defect, because the same data and seed must give the same model, or no result can be reproduced
+  - This is a defect only if the two accuracies differ by more than 0.05, which is the usual tolerance for models
+  answer: 2
+  why: The clean app returns the same sha256 for the same data and seed. Seed spread tells you how much one seed's
+    result is worth; it does not excuse a pipeline that ignores the seed, which is the ml_unseeded_training bug.

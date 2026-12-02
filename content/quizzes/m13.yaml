@@ -1,0 +1,184 @@
+module_id: m13
+title: M13 quiz · Performance and cost
+pass_mark: 9
+questions:
+- id: q1
+  text: A release rule says "average response time under 3 seconds". The load test reports 2.4 seconds
+    and the feature ships. In production, about one request in twenty takes 11 seconds and users report
+    that it hangs. What is the best explanation and the best fix to the rule?
+  options:
+  - The load test was too short to catch the slow requests, so rerun it for several hours and keep the
+    average rule of 3 seconds
+  - Eleven seconds is an outlier and should be removed from the measurement, since one request in twenty
+    is too rare to matter
+  - The average hides the slow tail; state the target as p95 and p99 with a sample size, a hard timeout
+    and an error rate
+  - The provider is at fault, and latency of a hosted model cannot be tested because speed depends on
+    other customers' traffic
+  answer: 2
+  why: A mean cannot show how many users had a bad experience. One slow request in twenty barely moves
+    the average but is exactly what users remember. Percentile targets, a timeout and an error rate describe
+    the experience.
+- id: q2
+  text: A dashboard shows p95 latency for each minute. For the weekly report a colleague averages the
+    10,080 per-minute values and labels the result "weekly p95". A short incident had a per-minute p95
+    of 20 seconds. What is wrong?
+  options:
+  - Percentiles describe a set of requests and cannot be averaged; compute p95 over raw observations or
+    mergeable histograms
+  - Nothing, because the average of the per-minute p95 values equals the p95 of the week when the minutes
+    have similar traffic
+  - The weekly figure should be the maximum of the per-minute values, because the worst minute defines
+    the week and an average hides it
+  - The per-minute p95 should be replaced by the per-minute mean, which can be averaged correctly and
+    is simpler to explain
+  answer: 0
+  why: In a two-service example with p95 values of 100 ms and 900 ms, the average is 500 ms but the combined
+    p95 is 900 ms. Averaging percentiles gives numbers that describe no real set of requests.
+- id: q3
+  text: A tester runs 20 requests against an endpoint and reports "p99 is 2.4 s". What is the main problem
+    with this claim?
+  options:
+  - 2.4 seconds is too slow to be a valid p99 for an interactive chat endpoint, so the script must contain
+    a unit error
+  - p99 is only meaningful for streaming endpoints, where first token time and time per token are measured
+    separately
+  - Percentiles must be computed from the mean first and then scaled by the standard deviation, which
+    the report omits
+  - With 20 samples the nearest-rank p99 is just the slowest request; collect hundreds of samples and
+    print n
+  answer: 3
+  why: A tail percentile needs several observations beyond it. With 20 values there is none above p99
+    and only one above p95, so the number is the maximum and changes from run to run.
+- id: q4
+  text: A streaming chat feature passes every functional test, because the right words come back in order.
+    After release behind a gateway, users say the whole answer appears at once after a long blank wait.
+    Which test would have found it?
+  options:
+  - A test that asserts the response status is 200 and that the content type names an event stream for
+    the client
+  - A test that records each token's arrival time and checks the first token comes well before the last
+  - A test that compares the streamed text with the non-streamed answer for the same prompt and settings
+  - A test that checks the final event is present and that the connection closes cleanly after it
+  answer: 1
+  why: A buffered stream has the right content, order and final event; only timing is wrong. Per-token
+    timestamps from the client, such as TTFT as a share of total time and the spread of arrivals, expose
+    buffering that content checks cannot see.
+- id: q5
+  text: A latency test for a streaming endpoint calls client.post on the stream URL and records the time
+    until it returns as "time to first token". What does that number actually measure?
+  options:
+  - The time until the first token arrives, because the call returns as soon as the server sends any data
+    to the client
+  - The server's queue time only, because the post call returns when the request is accepted for processing
+  - The network round trip only, because the post call returns when the first packet comes back from the
+    server
+  - The time for the whole body, because post reads it all before returning; use a streaming API instead
+  answer: 3
+  why: An ordinary call waits for the end of the body, so it measures total time and the first token is
+    invisible. Use the client's streaming interface and take the timestamp when the first event arrives.
+- id: q6
+  text: A user closes the browser tab after three tokens of a long streamed answer. In the QA Shift practice
+    app, what should the tests of cancellation expect and verify?
+  options:
+  - The server stays healthy, the call still appears in usage with full output tokens and counts against
+    the rate limit, and the client sees it as incomplete
+  - The server crashes or leaks the connection until the full answer is generated, because the client
+    did not send a cancel message
+  - Nothing is recorded in usage or the rate limiter, because the client did not read the full answer,
+    and the client shows it as finished
+  - The rate limit is refunded and the cost is zero, because the provider stops billing once the connection
+    closes, so the answer counts as complete in usage records
+  answer: 0
+  why: In the demo the model call finishes before streaming starts, so the cancelled call is recorded
+    as a full call and spends rate-limit budget. Whether a real provider stops generating on disconnect
+    depends on the app and must be verified separately.
+- id: q7
+  text: Under a short provider slowdown, thousands of clients retry after exactly 1, 2 and 4 seconds,
+    and each wave overloads the provider again. Which change fixes the cause?
+  options:
+  - Raise the maximum retries from three to ten so that every request eventually succeeds once the provider
+    has recovered
+  - Retry immediately without waiting, so recovery is faster and users see their answers sooner than with
+    backoff
+  - Add random jitter to the backoff, honour Retry-After, and bound retries by attempts, a deadline and
+    a retry budget
+  - Remove the backoff and show the error to every user, so that no retry load reaches the provider at
+    all
+  answer: 2
+  why: Synchronised retries create spikes. Jitter spreads them (in a simulation of 1,000 clients the busiest
+    second fell from 1,000 to 536, 259 and 146 over three attempts), and budgets stop retries from multiplying
+    load during an outage.
+- id: q8
+  text: A client times out after 30 seconds and retries a request that sends a customer email. The email
+    arrives twice. What is the underlying defect and the best test question?
+  options:
+  - The timeout was too short; raising it to 120 seconds would let the first attempt finish and removes
+    the duplicate sends
+  - A timeout does not show whether the first attempt succeeded and the send is not idempotent; use an
+    idempotency key
+  - The mail provider is at fault for being slow, and the test should check its response time on a single
+    request
+  - The retry should be sent in parallel with the first request, so the customer gets the email as soon
+    as possible
+  answer: 1
+  why: Retrying is safe only when repeating the request repeats nothing visible. For operations with side
+    effects the client needs an idempotency key, a state check before retrying, or no automatic retry.
+- id: q9
+  text: After a change to the response cache, the dashboard shows the hit rate rising from 50% to 75%,
+    and the team celebrates. A tester suspects a defect. Which action best tests the suspicion?
+  options:
+  - Run a workload that varies lesson, user or history one at a time, and check each response is correct,
+    not only fast
+  - Accept the result, because a higher hit rate means more answers are served from the cache and so the
+    cost is lower
+  - Increase the cache size so the hit rate rises further, then compare the new rate with the old rate
+    on the dashboard
+  - Clear the cache and measure only the latency of the first request, since a cold cache shows the true
+    cost
+  answer: 0
+  why: Hit rate measures savings, not correctness. Dropping a field from the key raised the rate from
+    0.5 to 0.75 in the practice app while half of the hits returned another lesson's answer. Correctness
+    must be measured on the same workload.
+- id: q10
+  text: A semantic cache answers "How do I disable the cache" with the stored answer for "How do I enable
+    the cache". How should the cache be tested to find this kind of defect?
+  options:
+  - Measure the average hit rate on production traffic over a week and compare it with the hit rate before
+    the change
+  - Replace the semantic cache with a larger model so that every question gets a freshly generated answer
+    each time
+  - Lower the similarity threshold until every paraphrase in the test set produces a hit, then ship that
+    setting
+  - Use labelled pairs with must-miss cases such as negation, and report the false-hit rate separately
+  answer: 3
+  why: Similar is not equivalent. One false hit returns a wrong answer, which costs far more than a missed
+    hit. A labelled set with must-hit and must-miss pairs measures the two risks separately.
+- id: q11
+  text: A release adds three extra documents to every tutor prompt. All quality evaluations pass and answers
+    are identical, but the cost of a six-turn conversation rises from about 0.17 to about 0.79 dollars
+    in the practice app. Which check would have caught it before release?
+  options:
+  - A groundedness evaluation on a sample of the answers, scored against the retrieved documents and the
+    lesson text
+  - A per-call token budget and a per-conversation cost budget, compared with a stored baseline
+  - A p95 latency test on the demo provider across a mix of short and long conversations
+  - A tone check that the answers stay polite and in the style the course uses across turns
+  answer: 1
+  why: The defect lives only in the input token count. Quality and latency checks see nothing, so a measured
+    budget or a baseline comparison is the oracle, with an alert on tokens per request in production.
+- id: q12
+  text: A load test uses 500 virtual users that all send the same question under one learner id with no
+    pause. The report says "fast, 2% errors". What most likely happened, and what is the fix?
+  options:
+  - The system handled 500 users well, and the 2% errors are random noise that appears in any test of
+    this size, so no further analysis is needed before release
+  - 'The load generator is at fault: restart it with a lower number of users on the same single learner
+    id and the same question'
+  - Most requests hit the cache or the per-user limit, so the test measured those; use separate identities,
+    varied questions and pauses, and log hit rate
+  - Load tests are meaningless against a service with a rate limit, so the limiter should be switched
+    off for the test and the cache cleared once
+  answer: 2
+  why: A realistic load test needs a realistic mix of identities, prompts and pauses. Otherwise the cache
+    hides the model and the limiter hides the traffic, and the result describes neither.

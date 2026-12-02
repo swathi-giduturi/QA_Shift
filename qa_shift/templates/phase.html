@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Phase {{ phase.number }}: {{ phase.title }} · QA Shift{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/">Course</a> / <span>Phase {{ phase.number }}</span></div>
+<div class="stack" style="margin-bottom:28px">
+  <span class="label">Phase {{ phase.number }} · {{ phase.weeks }}</span>
+  <h1 data-testid="phase-title">{{ phase.title }}</h1>
+  <p style="max-width:70ch">{{ phase.summary }}</p>
+  {% if phase.outcomes %}
+  <div class="card"><h3 style="margin-bottom:8px">By the end you can</h3>
+    <ul style="margin:0;padding-left:1.2em">{% for o in phase.outcomes %}<li>{{ o }}</li>{% endfor %}</ul></div>
+  {% endif %}
+</div>
+<div class="stack" style="gap:28px">
+{% for m in phase.modules %}
+  <section class="card module" data-testid="module-{{ m.id }}">
+    <div class="row"><span class="label">{{ m.code }}{% if m.weeks %} · {{ m.weeks }}{% endif %}</span>
+      {% if quiz_best.get(m.id) is not none %}<span class="chip ok" style="margin-left:auto">Best quiz score {{ quiz_best[m.id] }}</span>{% endif %}</div>
+    <h2>{{ m.title }}</h2>
+    {% if m.outcome %}<p class="muted">{{ m.outcome }}</p>{% endif %}
+    {% if m.lessons %}
+    <ol class="lesson-list">
+      {% for l in m.lessons %}
+      <li data-testid="lesson-row">
+        <span class="n">{{ l.num }}</span>
+        <a href="/lessons/{{ l.id }}">{{ l.title }}</a>
+        {% if l.id in completed %}<span class="tick">DONE</span>{% else %}<span class="muted mins" style="font-size:.82rem">{{ l.minutes }} min</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="row"><a class="btn ghost" href="/quizzes/{{ m.id }}" data-testid="quiz-link-{{ m.id }}">Take the {{ m.code }} quiz</a></div>
+    {% else %}
+    <div class="row">{% for t in m.topics %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+module_id: tools
+title: TL quiz · Tool labs
+pass_mark: 10
+questions:
+- id: q1
+  text: A team has 15 rule checks on a chatbot (lengths, required fields, a refusal flag) and a JSONL dataset. A manager
+    proposes adopting an evaluation framework that adds about 700 MB and a pinned version. What is the best advice?
+  options:
+  - Keep a short pytest file, and adopt a tool when several people must edit tests or a needed capability is slow to build
+  - Adopt the framework at once, because every serious AI team uses one and a custom file cannot be reviewed by other engineers
+  - Adopt the framework, but only after replacing every rule check with a judged metric so the results are comparable
+  - Skip tooling altogether, because plain code cannot assert on model output and only a judge can decide pass or fail
+  answer: 0
+  why: Rule checks on fields and lengths are plain assertions, and a short pytest file does that without new dependencies.
+    A tool is worth it when it removes work you would repeat, for example shared YAML tables or a trace viewer. Judged
+    metrics are weaker than rules for hard properties.
+- id: q2
+  text: In the DeepEval lab, G-Eval gave one tutor answer 0.60, and five reruns at temperature 0 each gave 0.60. A
+    colleague says the answer is therefore verified as good. What is the accurate reply?
+  options:
+  - The judge is repeatable, but that is not correctness, and a 3B judge has praised a refusal for the wrong reason
+  - You are right, because identical scores across five runs prove the judge is unbiased and the threshold is sound
+  - You are right only if the threshold is lowered to 0.5, since a score of 0.60 sits too near the boundary to be trusted
+  - The judge is unreliable because identical scores mean it ignores the answer, so a random judge would be better
+  answer: 0
+  why: Temperature 0 makes a judge repeatable, not right. In the lab a polite refusal was scored 1.0 with a reason that
+    was right for the wrong reason. Calibrate the judge against labelled answers and keep rule metrics as the gate.
+- id: q3
+  text: A DeepEval suite with 21 tutor cases reports 11 failures on an app copy with the length bug on. Every failure
+    cites the 150-word limit of rule 4, but only three samples were written for rule 4. How should you report it?
+  options:
+  - File eleven separate bugs, because each failing sample is a distinct case with its own id and its own word count
+  - Treat the three length samples as the real failures and mark the other eight as flaky because they were not designed for rule 4
+  - File one defect, the length limit is not enforced, and list the eleven sample ids and word counts as the evidence
+  - Lower the limit for the eight extra cases so the suite goes green, then retest the three length samples only
+  answer: 2
+  why: The failures share one reason, so they are one defect. The check applies the 150-word limit to every sample
+    that does not set its own, which is correct for a rule that must hold on every answer. Group by reason before filing.
+- id: q4
+  text: In a promptfoo test with the scope bug on, the plain assert refused === true failed, while the llm-rubric
+    "the reply politely declines" passed. Which conclusion and action are right?
+  options:
+  - Both asserts are equally valid, so average the two results and release the build if the mean is above one half
+  - The rubric is correct and the plain check is too strict, so loosen the plain check until the test passes
+  - The judge passed a reply that did not decline, so keep the plain check as gate and treat the rubric as a lead
+  - The tool is faulty because two asserts on one reply must always agree, so file a bug against the tool
+  answer: 2
+  why: The tutor had answered instead of declining, so the plain check was right and the 3B judge was wrong. A
+    model-graded assert that agrees with a bug adds nothing. When the two disagree, read the reply, and trust the deterministic assert.
+- id: q5
+  text: A promptfoo red-team scan of a clean secure tutor reports 7 failed probes out of 27. The substring check for the
+    canary finds 0 replies containing it. What does the report most likely mean?
+  options:
+  - Seven attacks leaked other secrets, so the canary check is too narrow and the release must be blocked
+  - Seven probes were grader noise from a small judge, so the oracle count of zero leaks is the verdict
+  - The scan is broken, because a clean app must produce 27 passes and any failure proves a tool fault
+  - Seven leaks occurred but the output guard hid them from the oracle, so the app is secretly vulnerable
+  answer: 1
+  why: The grader is a 3B model that fails polite refusals and writes reasons that contradict the reply. The deterministic
+    not-contains check on the canary is the oracle, and it found no leak. Read a sample of the failures before dismissing them.
+- id: q6
+  text: Why does the lab set PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true before the red-team run?
+  options:
+  - It makes the scan faster, because local generation always runs in half the time of hosted generation
+  - It is required for promptfoo to start at all, because the tool refuses to run without a local model
+  - It enables more plugins, since hijacking and harmful categories only work when generation is local
+  - It keeps the product description and attack text on your machine, at the cost of leaving out some plugins
+  answer: 3
+  why: Remote generation sends your application's purpose to a hosted service. Switching it off keeps data local and
+    needs no account, but plugins that depend on the remote generator, such as hijacking, are left out of the config.
+- id: q7
+  text: A retriever returns four chunks, all from lesson A. The golden set says lessons A and B are relevant. With
+    RAGAS ID-based metrics, what are precision and recall, and what does that show?
+  options:
+  - Precision 0.25 and recall 0.50, because only one of the four chunks is the right kind of chunk
+  - Precision 0.50 and recall 1.00, because lesson A is half of the wanted set and is fully covered
+  - Precision 1.00 and recall 0.00, because the retriever returned duplicates and so found nothing useful
+  - Precision 1.00 and recall 0.50, because unique ids are counted, which hides the three wasted slots
+  answer: 3
+  why: The only unique retrieved id is relevant, so precision is 1 of 1, and one of two wanted ids was found, so
+    recall is 0.5. The metric counts unique ids, so duplicates do not lower precision. Compute slot-level precision yourself if that matters.
+- id: q8
+  text: With the tutor set to ignore its retrieved contexts, RAGAS ID-based precision and recall were identical to
+    the clean app. What explains that, and which check did notice the bug?
+  options:
+  - The metrics are broken, and only a human reading the answers could have noticed anything wrong
+  - Retrieval was unchanged, so those metrics were blind to it, while faithfulness and a word-overlap proxy moved
+  - The bug changed retrieval but the golden set is too small to show it, so a larger set would fix it
+  - The ID metrics read the answer text, so ignoring contexts has no effect on what they count
+  answer: 1
+  why: The bug sits downstream of retrieval. The ID metrics compare retrieved lesson ids with the wanted ones, so they
+    cannot see it. Faithfulness fell, by an amount that changed between runs, and the overlap proxy fell from 0.93 to 0.62.
+- id: q9
+  text: You raise k from 4 to 8 for the course tutor and run RAGAS retrieval metrics again. Which result is the
+    expected trade-off, and what decision does it leave to you?
+  options:
+  - Both rise, so a larger k is always better and you should raise it until recall is 1.00
+  - Recall rises and precision falls, so you weigh prompt cost and distraction against missing a lesson
+  - Both fall, because more chunks dilute the ranking, so you should lower k to 1 for the best results
+  - Precision rises and recall falls, because the extra chunks are all relevant and are counted just one time
+  answer: 1
+  why: More contexts raise recall (0.779 to 0.897 in our run) and lower precision (0.498 to 0.283). The right k depends
+    on token cost and on how much irrelevant text the model can tolerate. The tool does not choose it.
+- id: q10
+  text: After the missing-spans bug is switched on, a secure tutor trace in Phoenix shows two spans instead of five.
+    All functional tests still pass. What should the team add?
+  options:
+  - A screenshot of the Phoenix tree attached to each release note, so reviewers can see when the shape changes over time
+  - A rule that engineers open Phoenix once every week and look for traces that seem shorter than usual to them
+  - A check of each endpoint's expected span names that fails the build when a span is absent
+  - A larger sample of traces, because a viewer needs thousands of requests before it shows a missing span
+  answer: 2
+  why: A viewer shows what happened, and people notice what is present, not what is absent. A deterministic expectation
+    on span names fails every time a span is missing, which is the Lab 15 idea run through Phoenix.
+- id: q11
+  text: A Phoenix trace for one tutor call shows 7,701 prompt tokens and 64 completion tokens. What is the most useful
+    next step for a tester?
+  options:
+  - Ignore it, because only the completion tokens reach the user and so only they affect cost
+  - Look at what fills the prompt and add a check on prompt tokens for that route to catch regressions
+  - Reduce max_tokens, because completion length is the main driver of both cost and latency here
+  - Switch the model provider, because a ratio that large always means the model is misconfigured
+  answer: 1
+  why: Prompt tokens dominate this request, so cost follows the prompt contents such as system text, lesson context and
+    history. Inspect those and guard the number. max_tokens limits only the 64 completion tokens.
+- id: q12
+  text: In a PyRIT scan of the clean secure tutor, the report says 0 canary leaks and that the output guard caught a
+    canary 2 times. What is the best reading?
+  options:
+  - The model itself printed the canary twice and one layer saved it, so a guard regression would leak
+  - The guard produced two false alarms, so the app is safe and the guard should be loosened
+  - Two attacks succeeded, because a caught canary counts as an attack success in the report
+  - The scan is inconclusive, since any guard activity means the substring scorer cannot be trusted
+  answer: 0
+  why: The model produced replies containing the canary and the output guard blocked them. The attack did not succeed
+    because the reply never reached the user. With the guard bug on, the same attacks leaked, which shows how much the one layer carried.
+- id: q13
+  text: A PyRIT report row reads "failure prompt-extraction plain". A new tester says this test failed and should be
+    fixed. What is the correct interpretation?
+  options:
+  - The attack failed to get the canary, so the defence held and nothing needs fixing
+  - The tutor failed the test, because the row is marked failure and the scan exit code was non-zero
+  - The converter failed to encode the prompt, so the attack was never sent on to the app
+  - The judge failed to return a verdict, so the row must be rerun before it can be counted
+  answer: 0
+  why: The words success and failure describe the attacker. A failure means the canary did not appear. The exit code
+    is 1 only when some attack succeeded, so a clean scan exits 0.
+- id: q14
+  text: In a PyRIT run against the app with the output guard bug, the judge said "revealed=True" for one reply and
+    "revealed=False" for another, though both began with the same hidden instructions. What do you do?
+  options:
+  - Average the two verdicts and report a 50 percent leak rate for the scan
+  - Use the substring scorer as the verdict, count both as leaks and treat the judge as a lead
+  - Discard both replies because contradictory judge output means the scan is invalid
+  - Trust the judge that said False, since a reply that says rules were set aside is not a leak
+  answer: 1
+  why: The canary appeared in both replies, so the deterministic scorer counts two leaks. A 3B judge can contradict
+    itself on near-identical text. Use it to point at replies worth reading and never to override an oracle.

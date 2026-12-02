@@ -1,0 +1,135 @@
+module_id: ref
+title: REF quiz · Certification and free companions
+pass_mark: 9
+questions:
+- id: q1
+  text: A colleague finishes the QA Shift capstone and plans to write "ISTQB trained in AI testing" on a CV. What is
+    the accurate advice?
+  options:
+  - Write that, because the course maps most CT-AI chapters and so counts as ISTQB-recognised training
+  - Write that the course followed the public CT-AI syllabus, so it is treated as accredited by default
+  - Say you studied independently with an unaccredited course and name the exam only after you pass it
+  - Leave the course off the CV entirely, because mentioning an unaccredited course harms an application
+  answer: 2
+  why: QA Shift is not accredited by ISTQB or any member board. The honest claim is independent study, and the
+    certificate exists only after an exam provider issues it. Hiding the course is unnecessary.
+- id: q2
+  text: A learner studying for CT-AI v2.0 uses the map in lesson R.1 to plan the first month. Which chapter should
+    get the most study from sources outside QA Shift?
+  options:
+  - Chapter 4, because testing AI-based systems has the most hands-on exercises in the QA Shift labs
+  - Chapter 5, because input data testing has almost no matching QA Shift lesson and is examined fully
+  - Chapter 7, because ML development testing carries the largest share of syllabus time at 30 minutes
+  - Chapter 2, because every objective in it is marked as a gap in the table and takes only 45 minutes
+  answer: 1
+  why: Five of the seven objectives in Chapter 5 are marked Gap and the other two are only Partial. Chapter 7 is the
+    shortest chapter, and Chapter 4 is mostly covered by modules m3 to m6 and m11.
+- id: q3
+  text: A candidate skips every objective whose code starts with HO- because the syllabus says hands-on objectives are
+    not examinable. What is the best comment on that plan?
+  options:
+  - It is sound, because anything the exam does not test is a distraction from the questions that count
+  - It is risky, because the exam assumes skills that hands-on work builds, such as metrics by hand
+  - It is wrong, because hands-on objectives carry a fixed number of exam points that the candidate would lose
+  - It is sound for CT-AI and wrong for CT-GenAI, because only the second syllabus examines the hands-on part
+  answer: 1
+  why: The syllabi state that hands-on objectives are not examinable, so the third option is false. They still build
+    the understanding that K2 and K3 questions rely on, so skipping them all is a poor trade.
+- id: q4
+  text: An exam question gives a confusion matrix and asks for recall and F1 (a K3 objective, AI-3.3.1). Which
+    preparation from the QA Shift map fits best?
+  options:
+  - Reread m2-l3 once and trust the metric names, because the exam always lists the formula it needs
+  - Calculate the metrics by hand from several matrices, then check the results with the code in m2-lab
+  - Memorise accuracy only, because it is the metric that the syllabus uses for every classification case
+  - Skip the calculation and study ISO quality characteristics instead, since they appear in the same chapter
+  answer: 1
+  why: A K3 objective asks you to apply a procedure. Hand calculation followed by a code check builds that skill and
+    exposes arithmetic slips. Accuracy alone is not the whole objective.
+- id: q5
+  text: A tester studies CT-GenAI with the v1.0 learning objectives mapped in lesson R.2, but the exam is v1.1, which
+    the ISQI page calls a minor update effective 2026-04-27. What should the tester do first?
+  options:
+  - Compare the v1.1 objective list with the table and mark each difference before relying on any row
+  - Discard the table, because a minor update means that every objective code has been renumbered
+  - Keep using the table unchanged, because a minor update never changes the examinable content
+  - Wait for QA Shift to publish a v1.1 map and defer all study until that map exists in the course
+  answer: 0
+  why: A minor update may change wording or objectives without changing most of the syllabus. Checking the
+    differences is cheap and avoids both over-trusting and discarding useful work.
+- id: q6
+  text: One provider page gives the CT-GenAI pass mark as 65% of a 40-question exam, and another page for the same
+    certificate gives 31 of 46. What is the right handling in a study guide?
+  options:
+  - Average the two figures and publish the result as the pass mark so that readers have a single number
+  - Publish the higher figure, because it is safer for a candidate to aim above the likely pass mark
+  - Publish the figure from the page that was fetched first, because the order of retrieval shows priority
+  - Record the conflict, state both figures with sources, and tell readers to confirm with the provider
+  answer: 3
+  why: 31 of 46 does not match a 40-question exam, so at least one page is inconsistent. A guide should record
+    the conflict and send the reader to the provider, not invent a single answer.
+- id: q7
+  text: A team asks a model for test cases from a requirement and the output includes a field name that is not in the
+    requirement. Which CT-GenAI skill does this exercise, and what is the right next step?
+  options:
+  - Prompt chaining, so the team should add a second prompt that asks the model to confirm the field exists
+  - Spotting a hallucination (GenAI-3.1.2), so the team should check the output against the requirement
+  - Energy estimation, so the team should lower the token count of the prompt to cut the cost of the rerun
+  - Shadow AI, so the team should ban hosted models until the organisation approves a tool for every tester
+  answer: 1
+  why: An invented field name is a hallucination. The model cannot be trusted to audit itself, so the reviewer
+    checks against the source requirement. Chaining adds a step but does not replace review.
+- id: q8
+  text: A DeepLearning.AI course page says access is "free for a limited time during the learning platform beta" and
+    that the graded assignment needs a paid plan. How should lesson R.3 list it?
+  options:
+  - Free for now, with the note that the graded part needs a paid plan and the offer may end
+  - Always free, because the page lets anyone enrol without paying at the time of reading it
+  - Paid, because a graded assignment that needs a plan means the course as a whole is not free
+  - Free, with no note, because the platform beta wording is only marketing text with no meaning
+  answer: 0
+  why: The accurate entry states what is free today, what is paywalled and that the free period is limited. Calling
+    it always free or paid both misstate the page.
+- id: q9
+  text: A linked GitHub course repository now shows a banner saying it was archived by its owner and is read-only.
+    How should the course map treat it?
+  options:
+  - Remove it at once, because an archived repository cannot teach anything useful to a learner
+  - Keep it unchanged, because the banner makes no difference to a learner who reads the notebooks
+  - Replace it with the first search result for the same title without checking that result's content
+  - Keep it with an archived note and a warning that model names and outputs may be out of date
+  answer: 3
+  why: Archived material can still explain the idea. Learners need to know it will not be fixed and that older
+    model names will behave differently, so the entry says so.
+- id: q10
+  text: Lesson R.3 lists no verified free course for testing multi-agent systems (module m10). Why is that an honest
+    entry?
+  options:
+  - Every module needs a named course, so any agent course should have been listed as a perfect match
+  - It shows the pass found no dedicated course, and the closest material is marked unverified
+  - It proves that no free multi-agent testing course exists anywhere, so learners should not look
+  - It means module m10 is unnecessary, because free courses decide which topics deserve a module
+  answer: 1
+  why: The entry reports what the check found and labels the closest option as unverified. Absence in one
+    research pass does not prove that no such course exists, and it says nothing about the need for the module.
+- id: q11
+  text: A free external course defines a metric differently from a QA Shift lesson. What is the most useful action?
+  options:
+  - Trust the external course, because a published course from a large organisation outranks lesson text
+  - Trust the QA Shift lesson, because an inconsistency between sources can be ignored when it is small
+  - Find the original source or standard for the definition and report any QA Shift error in the backlog
+  - Average the two definitions in your own notes so that both sources appear to agree with each other
+  answer: 2
+  why: A disagreement is a signal to go to the primary source. Either side may be wrong or may use the term in a
+    different sense, and a confirmed lesson error belongs in the backlog.
+- id: q12
+  text: A learner wants hands-on release-testing practice for CT-AI Chapter 7 (shadow testing and deployment testing).
+    Which QA Shift lesson does the map point to?
+  options:
+  - m16-l4 Release strategies, which covers shadow traffic, canary releases, A/B tests and rollback
+  - m2-l3 Metrics testers already understand, which covers precision, recall and the confusion matrix
+  - m11-l5 Red-team process and tooling, which covers how a red-team exercise is planned and reported
+  - m14-l1 What to log for LLM features, which covers which fields a request log should record
+  answer: 0
+  why: Release strategies are taught in m16-l4, which the map links to AI-7.1.2 and AI-6.1.9. The other lessons
+    support different objectives.

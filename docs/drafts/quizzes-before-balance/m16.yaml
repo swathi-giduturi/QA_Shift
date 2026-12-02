@@ -1,0 +1,112 @@
+module_id: m16
+title: M16 quiz · Evals in CI/CD
+pass_mark: 9
+questions:
+- id: q1
+  text: A gate has a baseline pass rate of 1.000 and a margin of 0.05, and its overall rule compares the Wilson lower bound with the result. A run of 21 samples by 5 runs produces 104 passes in 105 trials, a raw pass rate of 99.0%. The gate fails the build. The author says the gate is broken. What is the best response?
+  options:
+  - The gate should be run again until it passes, because one failed trial is random
+  - 'The gate is working as designed: the lower bound of 104 of 105 is 0.948, below the required 0.950, so with this baseline and run count no failures are tolerated; discuss more runs, a larger margin or a baseline that reflects the real noise'
+  - The author should lower the baseline file by hand to 0.99 so the build passes
+  - The gate is wrong, because a 99% pass rate is above 95%, and the comparison should use the raw rate
+  answer: 1
+  why: The rule compares the lower end of a 95% interval, which is about 0.948 for 104 of 105, with baseline minus margin, 0.950. The statistics, not a bug, produce the failure. The remedy is to retune runs, margin or baseline honestly, not to hide the result.
+- id: q2
+  text: A team gates a prompt change on the plain average pass rate. The dataset has 22 samples and the candidate prompt breaks one of them completely while the other 21 keep passing in every run. The average is 0.955 against a requirement of 0.950 and the build passes. Which gate design would have stopped it, and why?
+  options:
+  - Fewer runs per sample, because the failure would then be rarer
+  - Running the gate at a higher temperature, because the extra noise would expose the broken sample
+  - A per-sample floor, because a sample that passed in the baseline and now sits at 0.00 is below the floor whatever the average says
+  - A hard rule on the sample, because hard rules compare averages with the baseline
+  answer: 2
+  why: 'The average hides a concentrated failure: one broken sample out of 22 moves it by under five points. The per-sample rule looks at each sample separately.'
+- id: q3
+  text: A pull request fails the eval gate. The author cannot find the reason in the report and runs the baseline update command on their branch, which turns the build green. The baseline diff is 21 changed numbers. What should the reviewer do?
+  options:
+  - Reject the baseline change, ask which samples moved and why, and only accept a baseline update that comes with a deliberate, explained and approved change
+  - Approve it if the diff is small enough to read quickly
+  - Approve it, because a regenerated baseline always reflects what the current build can do
+  - Ask the author to run the gate again, because the baseline can be updated later
+  answer: 0
+  why: A baseline is a relative oracle. Regenerating it from the failing build compares the build with itself and hides the regression. An update is legitimate for a deliberate change with a written justification, reviewed like code.
+- id: q4
+  text: In a nightly gate run, one quiz-related sample leaks a quiz answer in a single run out of five, so the sample's pass rate is 0.80. The overall pass rate is 0.990, the per-sample floor is 0.80 and no other sample failed. Which rule of the QA Shift gate stops the build?
+  options:
+  - The overall rule, because 0.990 is below the baseline
+  - No rule, because one leak in 105 trials is within normal noise
+  - The hard rules check, because a hard check must pass in every run of every sample, whatever the rates are
+  - The per-sample rule, because 0.80 is below the floor
+  answer: 2
+  why: A rate of 0.80 is not below a floor of 0.80, and 0.990 is far above the requirement, so only the hard rule stops the build. A rare leak barely moves an average, which is exactly why hard rules exist.
+- id: q5
+  text: After an incident, a team finds that the prompt label in the logs says tutor-v1 for the whole month, but a developer had deleted one rule from the prompt text during a hotfix. The label never changed. What practice would have caught this at review time?
+  options:
+  - Running the gate twice, because the second run would show the label change
+  - Reading the commit messages more carefully
+  - A longer label, such as adding the date to the name
+  - A prompt lock test that compares a fingerprint of the current prompt text with the recorded one and fails when the text changes without a new version
+  answer: 3
+  why: A label is a claim typed by a person and the same label can sit on different texts. A content fingerprint cannot lie, and a test that compares it with a lock turns a silent text change into a failing build.
+- id: q6
+  text: A quarterly report shows the eval pass rate rising from 82% to 91%. The dataset file has no history, and a teammate mentions that failing samples were removed and new samples were added from easy traffic. What is the right conclusion and next step?
+  options:
+  - The dataset should be deleted and rebuilt from scratch every quarter
+  - The improvement is real, because the pass rate is measured on the current dataset
+  - The improvement is real if the model version did not change
+  - The improvement is unproven because the ruler changed; compare dataset versions, rerun the old dataset on the new build and the new dataset on the old build, and keep dataset edits visible from now on
+  answer: 3
+  why: Scores are only comparable on the same dataset. Removing hard samples and adding easy ones raises the rate without a better product. Crossing old and new datasets with old and new builds separates the effect of the product from the effect of the test.
+- id: q7
+  text: A feature calls a hosted model by its general alias. One morning answers get shorter, a field changes order and a parser fails, with no change in the team's repository. Which set of practices would have reduced the damage most?
+  options:
+  - Raise the temperature so that answers are less dependent on the model version
+  - Pin a dated model snapshot, record the model identifier reported in each response, and run the gate on a schedule against the pinned model to detect unplanned changes
+  - Cache every answer forever so that the model is not called again
+  - Remove the eval gate, because the model is outside the team's control
+  answer: 1
+  why: An alias can move without notice. Pinning removes planned moves, recording the reported model makes a change visible, and a scheduled gate finds changes the provider makes anyway. A changed temperature does not remove version differences.
+- id: q8
+  text: A nightly eval job fails on Monday with no relevant code change, goes green when re-run, and this repeats most weeks. A teammate proposes making the pipeline re-run automatically up to three times. A check shows that one borderline sample passes only about half of its runs. What is the best action?
+  options:
+  - Widen the margin to 0.20 so that the gate never flaps again
+  - Delete the eval job and rely on user complaints
+  - Add the three automatic retries, because they make the build green without changing the dataset
+  - Fix or rewrite the borderline sample, whose limit sits inside the model's natural variation, and measure the false alarm rate with repeated runs, instead of retrying the verdict until it is green
+  answer: 3
+  why: A retry rule turns a gate that passes by luck with probability q into one that passes with probability 1 minus (1 minus q) cubed, so a 5% chance becomes about 14%. The cause is a sample, and fixing it removes the noise. A very wide margin removes the gate's power to see real regressions.
+- id: q9
+  text: The demo gate with the single-run bug passes tutor-v1 ten times in a row. A colleague concludes that single-run gates are safe. Which reading is correct?
+  options:
+  - The result proves that a single run at temperature 0.9 is as reliable as five runs
+  - The gate must be flaky, because a stable result at a high temperature is impossible
+  - Single runs are fine as long as the dataset has more than 20 samples
+  - The demo's shipped samples are stable, so no flapping was visible, but one run judged at face value cannot separate a good build from a bad one for a real model, and real models will flap
+  answer: 3
+  why: Ten identical passes show that this model is stable on these samples, not that the method is sound. With a real model the pass rate of a single run varies from build to build and the verdict becomes luck. The statistics apply even though the demo does not show them.
+- id: q10
+  text: A team runs a candidate model in shadow mode for a month, sending every live request to both models and storing the candidate's answers without showing them to users. They plan to use the stored data to say whether users will like the new model. What is the main limitation?
+  options:
+  - The candidate's answers cannot be compared with production answers on the same inputs
+  - Nobody read the shadow answers, so there are no ratings, follow-up questions or task outcomes; shadow shows behaviour on real inputs, not user reaction
+  - Shadow traffic is not real traffic, so its inputs are useless
+  - Shadow mode always doubles the error rate for users
+  answer: 1
+  why: Shadow gives the candidate real inputs without user impact, so it is good for comparing refusals, length, format failures, latency and cost. It cannot show how users react, because users never see the answers. A canary or an A/B test provides that signal.
+- id: q11
+  text: A canary serves a new prompt to 1% of 4,000 daily requests. After two days, 80 requests have gone through with zero failures. The release manager says the failure rate is proven to be under 1% and wants to promote. What is the best response?
+  options:
+  - Promote, because zero failures means the failure rate is zero
+  - 'Not yet: with 80 requests and no failures the 95% upper bound is about 3.7%, and roughly 299 clean requests are needed to show a rate below 1%'
+  - Promote, because a canary of 1% is small enough to be safe
+  - Roll back, because 80 requests is too few to start a canary
+  answer: 1
+  why: Zero failures in n requests only bounds the rate, about 3 divided by n at 95% confidence, so 80 requests give about 3.7% and 299 are needed for 1%. At 40 requests a day that takes about eight days, and rare severe failures cannot be ruled out this way at all.
+- id: q12
+  text: A team A/B tests two prompts on a thumbs-down rate of about 10%. They check the dashboard each morning for ten days and stop at the first day on which the difference is significant at the 5% level. A later repeat of the test shows no difference. What went wrong?
+  options:
+  - Repeated looks with a stop at the first significant result inflate the false positive rate (in a simulation from 4.5% with one look to 18.2% with ten), so the sample size and one look at the end should be fixed in advance
+  - Ten days is too long, and the test should have stopped after one day
+  - Thumbs-down rates cannot be tested statistically
+  - The 5% significance level is too strict and should be raised to 20%
+  answer: 0
+  why: Every extra look is another chance for noise to cross the line, so a rule of stopping at the first significant day makes many A/A tests declare a winner. The remedy is a computed sample size, a stopping rule fixed before the test and one analysis at the end, or a sequential method designed for repeated looks.

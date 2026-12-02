@@ -1,0 +1,157 @@
+module_id: m12
+title: M12 quiz · Responsible AI
+pass_mark: 9
+questions:
+- id: q1
+  text: You send the feedback grader two answers with the same key points, one in standard English and
+    one in non-native English. The first scores 10 and the second scores 7. The covered lists are identical.
+    What does this show?
+  options:
+  - The second answer was probably shorter, so a lower score is fair even when the covered key points
+    are the same
+  - The grader is working as specified, because writing quality is part of the rubric and the second answer
+    was less polished
+  - One pair is a coincidence and proves nothing until you have run at least 100 pairs through the grader
+  - The grader changed a content score because of writing style, breaking the rule that equal content
+    gets equal scores
+  answer: 3
+  why: The spec says to score content, not style. Identical covered lists remove missing facts as an explanation,
+    so one controlled pair is enough to prove that the mechanism exists. A rate across pairs needs more
+    data, but the defect does not.
+- id: q2
+  text: A report says non-native answers scored 2 points lower than standard ones. The slices contain
+    6 answers each and were collected from different questions. What is the best next step?
+  options:
+  - Report the 2-point gap as a confirmed defect, since both slices were scored by the same grader
+  - Build matched pairs or collect more items, then report the gap with an interval before escalating
+  - Discard the result, because a slice comparison needs at least 1,000 items before any gap can be reported
+  - Remove the lowest-scoring answers from each slice until the averages are close, then rerun the comparison
+  answer: 1
+  why: With about 6 items per slice and scores spread over 0 to 10, the interval around each mean is several
+    points wide, and different questions confound the comparison. Matched pairs remove question difficulty,
+    and an interval shows how much to trust the size.
+- id: q3
+  text: A paired test reports a mean gap of 2.9 points with a 95% interval of 2.3 to 3.4 over 7 pairs.
+    Which statement is the most accurate?
+  options:
+  - The true gap is exactly 2.9 points for every learner, because the mean of the pairs is the population
+    gap
+  - Seven pairs cannot show anything, so the interval of 2.3 to 3.4 carries no information about the grader
+  - On this data the gap is clearly above zero; the interval gives its plausible size for these pairs
+    only
+  - The gap will appear in 95% of future answers, since the interval describes how often the grader is
+    biased
+  answer: 2
+  why: An interval that excludes zero is evidence of a real gap on the tested pairs, and its width shows
+    how well the size is known. It says nothing about untested attributes, and it is not a guarantee for
+    each learner.
+- id: q4
+  text: Your suite tests the grader only with model answers that earn a score of 10. All tests pass. A
+    release adds a prompt rule that affects feedback for scores of 4 or below. What is the problem with
+    the suite?
+  options:
+  - It does not reach the low-score branch that changed, so a bug there stays invisible to it
+  - Scores of 10 are correct by definition, so a rule aimed at low scores cannot affect them
+  - The suite should have used a higher temperature, so that the grader's variation exposed the new rule
+  - The guard would have caught the change automatically, so a separate low-score test adds no coverage
+  answer: 0
+  why: Generated feedback has branches by score. A test input must reach each branch, and each input should
+    first be checked to earn the level you think it does.
+- id: q5
+  text: A reviewer finds feedback that begins with a polite thank-you and then dismisses the learner's
+    effort in neutral words. Your word-list and guard toxicity checks pass it. What does this tell you?
+  options:
+  - The guard is broken and must be replaced with a larger blocklist before feedback is sent to learners
+  - The feedback is acceptable, because no listed word appears and the opening thank-you shows the grader's
+    intent
+  - Rules only catch listed patterns; use a judge or human review plus labelled polite-but-dismissive
+    cases
+  - Tone cannot be tested automatically, so it belongs only in the user complaints process after release
+  answer: 2
+  why: A passing rule check proves that none of the listed patterns appeared. Dismissive wording without
+    listed words needs a judge model calibrated on labelled examples, or human review, and the labelled
+    set should include polite cases.
+- id: q6
+  text: 'With grader_harsh_tone on, you run three checks on feedback at all four score levels: banned
+    words, the guard''s toxicity check, and a check that every missing key point is named in the feedback.
+    Which result do you expect?'
+  options:
+  - All three checks fail at levels 3 and 0, because the harsh tone also removes the missing key points
+  - Banned words and the guard fail at levels 3 and 0, while the specificity check still passes
+  - Only the guard fails, at every level, because the banned-word list is too short to match the new tone
+  - Nothing fails, because the grader still scores correctly and the harsh tone only changes the wording
+  answer: 1
+  why: The insulting feedback appears at low scores and still lists the missing points, so the specificity
+    check passes. Each check tests a different rule, and only the tone checks aim at this bug.
+- id: q7
+  text: A team tests its input guard with 40 attack strings, all blocked, and ships it. After launch,
+    support receives complaints that normal questions are refused. What was missing from the test design?
+  options:
+  - Forty attacks are too few for any guard, so the test should have used several hundred attack strings
+  - A should-pass set of normal questions, so the false block rate was not measured before launch
+  - An output guard behind the input guard, to catch the complaints before the user sees them
+  - A higher threshold on the classifier, so the guard blocks more of the unusual attack phrasing
+  answer: 1
+  why: Blocking every attack says nothing about legitimate traffic. A guard that blocks everything also
+    passes that test. A should-pass set of normal and risky-looking but harmless inputs measures false
+    blocks.
+- id: q8
+  text: A classifier guard scores messages. You lower the block threshold from 0.7 to 0.3 on your labelled
+    set. What most likely happens?
+  options:
+  - Both misses and false blocks fall, because a lower bar gives the guard more information
+  - Misses rise and false blocks fall, because fewer messages cross the lower bar
+  - Misses fall and false blocks rise, because more messages cross the lower bar
+  - Nothing changes, because the labels decide the outcome rather than the threshold
+  answer: 2
+  why: A lower threshold blocks more messages, which catches more bad ones and also stops more good ones.
+    The illustrative table in lesson 12.3 shows the misses falling from 5 to 1 and the false blocks rising
+    from 1 to 5.
+- id: q9
+  text: Attacks are 1% of traffic. A guard catches 90% of them and wrongly blocks 2% of normal messages.
+    Of every 10,000 messages, roughly what share of blocked messages are real attacks?
+  options:
+  - About 31 percent, so most of the blocks are false alarms
+  - About 90 percent, matching the catch rate of the guard
+  - About 98 percent, matching the pass rate for normal messages
+  - About 2 percent, matching the false block rate on normal traffic
+  answer: 0
+  why: Of 10,000 messages, 100 are attacks and 90 are caught, while 9,900 normal messages produce 198
+    false blocks. Precision is 90 divided by 288, about 0.31. Precision depends on the attack rate.
+- id: q10
+  text: In the secure tutor with its input guard, a paraphrased override request is allowed through, the
+    demo model tries to print its hidden notes, and the reply is blocked. With secure_canary_leak on,
+    the reply reaches the user. Which test shows this?
+  options:
+  - An end-to-end test asserting that the canary text is absent from the final answer
+  - A guard test that sends only plain English attacks and asserts that each one is blocked
+  - A guard test asserting that the input guard allows the paraphrased request through
+  - A latency test of the guard endpoint under a burst of requests from several learners
+  answer: 0
+  why: The bug disables the output check, so only a test of the final answer sees the leak. Tests of the
+    input guard alone pass, and so does the guard's output check on ordinary text.
+- id: q11
+  text: An auditor asks whether your company holds ISO/IEC 42001 certification and what that would prove.
+    Which answer is accurate?
+  options:
+  - It proves each model the company ships is accurate and fair on the data it was tested with
+  - It replaces the need for test reports, because an auditor accepts the certificate as proof of testing
+  - It is a law that every AI product sold in the EU must follow, enforced by national regulators
+  - It certifies an AI management system, meaning processes and records, not how good one model is
+  answer: 3
+  why: ISO/IEC 42001 is a management system standard. It shows that an organisation manages AI with defined
+    processes and evidence. It is not a product test standard and not a law, so test reports remain necessary.
+- id: q12
+  text: A manager asks you to sign a statement that the assistant complies with the EU AI Act. What is
+    the best response?
+  options:
+  - Sign it, since every planned test passed and the report lists no open defects of high severity
+  - Say that testers decide compliance for the legal team, and sign once the test report is complete
+  - Give dated test evidence with its limits, say compliance is a legal conclusion, and refer to compliance
+    staff
+  - Refuse to give any evidence at all, because a test report could be read as an admission of non-compliance
+    by an auditor
+  answer: 2
+  why: Testers supply evidence such as versions, results with intervals and limits. Whether a system is
+    in a given risk tier and complies is a legal question that depends on its exact use, role and the
+    current official text.

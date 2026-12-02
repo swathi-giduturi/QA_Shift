@@ -1,0 +1,90 @@
+{"id": "AN-0001", "title": "Login page logo blurry on Android 14", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0002", "title": "Texto de ejemplo cortado en el campo de correo", "component": "login", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0003", "title": "Tooltip on delivery date is unclear", "component": "checkout", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0004", "title": "Export button tooltip missing", "component": "reports", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0005", "title": "Push notifications sent to the wrong user", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "low", "gold": "high"}
+{"id": "AN-0006", "title": "Payment fails with error 500 at checkout", "component": "checkout", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0007", "title": "Pedido cobrado dos veces", "component": "checkout", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0008", "title": "Color de resaltado demasiado claro", "component": "search", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0009", "title": "Color del pie de página ligeramente distinto", "component": "checkout", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0010", "title": "Search suggestions slow to appear sometimes", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0011", "title": "Shipping icon slightly blurry", "component": "checkout", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0012", "title": "Texto demasiado claro en modo oscuro", "component": "mobile-app", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0013", "title": "Splash screen logo slightly off centre", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0014", "title": "Cannot complete purchase on Chrome", "component": "checkout", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0015", "title": "Reports no funciona como se espera", "component": "reports", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0016", "title": "Unexpected behaviour on checkout page", "component": "checkout", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0017", "title": "Comportamiento inesperado en login", "component": "login", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0018", "title": "Monatsbericht zeigt Daten anderer Kunden", "component": "reports", "language": "de", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0019", "title": "Gutscheinfeld verschoben in Edge", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0020", "title": "Comportamiento inesperado en mobile-app", "component": "mobile-app", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0021", "title": "Animation stutters on tab switch", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0022", "title": "App crashes on launch on Android 14", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0023", "title": "Forgot password link underlined twice", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0024", "title": "Sort dropdown label has inconsistent casing", "component": "search", "language": "en", "annotator_a": "high", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0025", "title": "Pedido cobrado dos veces", "component": "checkout", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0026", "title": "Reports funktioniert nicht wie erwartet", "component": "reports", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0027", "title": "Farbe der Fußzeile leicht falsch", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0028", "title": "Text im Dunkelmodus zu hell", "component": "mobile-app", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0029", "title": "Column header misaligned in PDF export", "component": "reports", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0030", "title": "Suchvorschläge erscheinen manchmal langsam", "component": "search", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0031", "title": "Unexpected behaviour on reports page", "component": "reports", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0032", "title": "Search not working as expected", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0033", "title": "Error message shown on mobile-app", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0034", "title": "La caja se bloquea al aplicar un cupón", "component": "checkout", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0035", "title": "Hervorhebungsfarbe zu hell", "component": "search", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0036", "title": "Search funktioniert nicht wie erwartet", "component": "search", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0037", "title": "Dark mode text colour too light", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0038", "title": "Login button colour inconsistent with style guide", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0039", "title": "Splash screen logo slightly off centre", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0040", "title": "Column header misaligned in PDF export", "component": "reports", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0041", "title": "Typo in onboarding screen", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0042", "title": "Typo in no results message", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0043", "title": "Typo in no results message", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0044", "title": "Typo in no results message", "component": "search", "language": "en", "annotator_a": "high", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0045", "title": "Search issue after latest release", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0046", "title": "Tooltip der Exportschaltfläche fehlt", "component": "reports", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0047", "title": "Remember me checkbox misaligned", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0048", "title": "Icono de envío un poco borroso", "component": "checkout", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0049", "title": "Data lost after app update", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0050", "title": "Forgot password link underlined twice", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0051", "title": "Unexpected behaviour on login page", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0052", "title": "Search shows other customers' saved items", "component": "search", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0053", "title": "Checkout crashes when applying a coupon", "component": "checkout", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0054", "title": "Farbe der Fußzeile leicht falsch", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0055", "title": "SSO login loop blocks access", "component": "login", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0056", "title": "Dark mode text colour too light", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0057", "title": "Pedido cobrado dos veces", "component": "checkout", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0058", "title": "Umsatzsummen im Bericht falsch", "component": "reports", "language": "de", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0059", "title": "Payment page hangs and orders are lost", "component": "checkout", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0060", "title": "Dashboard crashes when opening sales report", "component": "reports", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0061", "title": "Text im Dunkelmodus zu hell", "component": "mobile-app", "language": "de", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0062", "title": "Farbe der Fußzeile leicht falsch", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0063", "title": "Mobile-app funktioniert nicht wie erwartet", "component": "mobile-app", "language": "de", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0064", "title": "Data lost after app update", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0065", "title": "Offline orders never sync", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0066", "title": "Sort dropdown label has inconsistent casing", "component": "search", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0067", "title": "Spaltenüberschrift im PDF verschoben", "component": "reports", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0068", "title": "Animation stutters on tab switch", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0069", "title": "Farbe der Fußzeile leicht falsch", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0070", "title": "Fehlermeldung bei login", "component": "login", "language": "de", "annotator_a": "high", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0071", "title": "Checkout footer colour slightly wrong", "component": "checkout", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0072", "title": "Icono de envío un poco borroso", "component": "checkout", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0073", "title": "Settings icon misaligned on Galaxy S23", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0074", "title": "Badge count font too small on Galaxy S23", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0075", "title": "App freezes when uploading a photo", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0076", "title": "Problem with mobile-app reported by customer", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0077", "title": "Placeholder text cut off in email field", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0078", "title": "Search API times out under normal load", "component": "search", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0079", "title": "Session expires right after sign in", "component": "login", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0080", "title": "Shipping icon slightly blurry", "component": "checkout", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0081", "title": "Typo in onboarding screen", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0082", "title": "Hervorhebungsfarbe zu hell", "component": "search", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0083", "title": "Placeholder text cut off in email field", "component": "login", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0084", "title": "Reports no funciona como se espera", "component": "reports", "language": "es", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0085", "title": "Icono de envío un poco borroso", "component": "checkout", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0086", "title": "Texto demasiado claro en modo oscuro", "component": "mobile-app", "language": "es", "annotator_a": "low", "annotator_b": "high", "gold": "low"}
+{"id": "AN-0087", "title": "Checkout funktioniert nicht wie erwartet", "component": "checkout", "language": "de", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0088", "title": "Splash screen logo slightly off centre", "component": "mobile-app", "language": "en", "annotator_a": "low", "annotator_b": "low", "gold": "low"}
+{"id": "AN-0089", "title": "Push notifications sent to the wrong user", "component": "mobile-app", "language": "en", "annotator_a": "high", "annotator_b": "high", "gold": "high"}
+{"id": "AN-0090", "title": "Icono de ajustes desalineado en Android 14", "component": "mobile-app", "language": "es", "annotator_a": "low", "annotator_b": "low", "gold": "low"}

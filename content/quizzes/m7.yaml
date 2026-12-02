@@ -1,0 +1,146 @@
+module_id: m7
+title: M7 quiz · RAG testing
+pass_mark: 9
+questions:
+- id: q1
+  text: A help-centre bot answers a refund question wrongly. The trace shows the correct refund policy
+    chunk was retrieved at rank 1 and included in the prompt. Where should the bug report point first?
+  options:
+  - The index, because the policy may be stale and the answer reflects an older version of the refund
+    rules
+  - The chunking, because the policy chunk may be too small to carry the full refund conditions
+  - Generation or prompt assembly, because the evidence reached the model and was not used
+  - The golden set, because the label for this refund query may be wrong or incomplete
+  answer: 2
+  why: Retrieval was right and the answer was wrong, which is the generation-failure cell of the diagnostic
+    table. Look at the prompt, the model and its instructions.
+- id: q2
+  text: Users type "money back" but the help centre only says "refunds". Search is BM25 with no stemming.
+    What do you expect, and how would you show it?
+  options:
+  - Keyword search misses the refund chunk; show it with a paraphrase slice compared with document-worded
+    queries
+  - BM25 matches synonyms through idf weighting, so users who type money back still find the refund chunk
+    as before
+  - Recall rises, because the shorter query matches more chunks and the refund chunk is among them
+  - The vector store rewrites the query into document words, so there is nothing to test for this case
+  answer: 0
+  why: BM25 only scores words shared by query and chunk. A paraphrase slice makes the weakness measurable,
+    as the para- queries do for QA Shift.
+- id: q3
+  text: A query has relevant lessons {A, B}. The deduplicated ranking is [C, A, D, E, B]. What are recall@3
+    and reciprocal rank?
+  options:
+  - recall@3 = 1.0, RR = 0.5
+  - recall@3 = 0.33, RR = 0.2
+  - recall@3 = 0.5, RR = 1.0
+  - recall@3 = 0.5, RR = 0.5
+  answer: 3
+  why: Only A of the two relevant lessons is in the top 3, so recall@3 is 1/2. The first relevant item
+    is at rank 2, so RR is 1/2.
+- id: q4
+  text: Every golden query has exactly one relevant lesson, and precision@5 averages 0.2. A colleague
+    calls retrieval poor. What is the best reply?
+  options:
+  - Agreed, precision should be at least 0.8 for retrieval to be called good, so retune the ranker
+  - 0.2 is the ceiling with one relevant item and five slots; look at recall, hit rate and MRR
+  - Precision is undefined when each query has a single relevant item, so drop it from the report
+  - Raise k to 20 so that precision goes up, then compare the new figure with the old one
+  answer: 1
+  why: One relevant item in five slots caps precision@5 at 0.2. Know a metric's ceiling before calling
+    a number bad.
+- id: q5
+  text: A developer built the golden set by running each query through search and saving the top three
+    results as relevant. Recall is 1.0. What is wrong?
+  options:
+  - Nothing, since a recall of 1.0 shows that the labels are complete and the golden set is sound enough
+    to gate on
+  - Three labels per query is too many for recall, which should use only the single best lesson
+  - The labels were copied from the system under test, so the test is circular and punishes ranking changes
+  - Golden sets must use chunk ids rather than lesson ids, so these labels do not match the index
+  answer: 2
+  why: Labels must come from reading the documents. Copying search output tests the system against itself.
+- id: q6
+  text: With rag_stale_index on, QA Shift's course tutor scores faithfulness 1.0 on every answer. What
+    does that tell you?
+  options:
+  - The stale index has no effect on users, since the tutor still answers from retrieved text
+  - Faithfulness of 1.0 proves the index is complete and up to date for every course area it serves
+  - The flag did not apply, since a stale index would have lowered faithfulness on at least some answers
+  - Faithfulness only compares answers with retrieved contexts, so it cannot see what was never retrieved
+  answer: 3
+  why: The tutor is faithful to the wrong contexts. Retrieval metrics per area and index statistics catch
+    a stale index; faithfulness does not.
+- id: q7
+  text: With rag_small_chunks on, hit@5 and MRR barely change and faithfulness stays at 1.0. Which check
+    catches the bug most clearly?
+  options:
+  - index.chunk_words in the search response, plus the share of answer sentences that are fragments
+  - Answer relevancy against the question, because fragmented answers would stop addressing what was asked
+  - Citation precision alone, because small chunks would make the cited sources stop supporting claims
+  - The judge's position bias test, because tiny chunks change the order in which contexts are shown
+  answer: 0
+  why: Small chunks still contain the keywords and the tutor still copies them, so retrieval and faithfulness
+    hold. The index stats and fragmented answers show the damage.
+- id: q8
+  text: QA Shift lists every retrieved lesson in sources. A test asserts every source appears in the contexts
+    and always passes. Why is this weak?
+  options:
+  - It is a strong test of citation correctness, since it compares every cited source with the evidence
+  - Sources are attached by the system from the contexts, so the check is true by construction
+  - Sources should be checked against the golden set and not against contexts, which the system controls
+  - The test should compare chunk ids instead of lesson ids, since lesson ids are too coarse to verify
+  answer: 1
+  why: System-attached citations prove nothing on their own. Citation precision checks whether each cited
+    source supports at least one claim.
+- id: q9
+  text: An overlap faithfulness checker marks "Code after yield never runs as teardown" as supported by
+    a context saying it always runs as teardown. What is the right conclusion?
+  options:
+  - The context is wrong, since a source saying always runs cannot support the claim; fix the lesson text
+  - Raise the threshold to 1.0, so only fully overlapping sentences count as supported and the problem
+    disappears
+  - Word overlap cannot see negation; use it as a screen and add an entailment model or calibrated judge
+  - Faithfulness cannot be measured automatically, so each answer needs a human reader before release
+  answer: 2
+  why: Negation changes one word and reverses meaning, so overlap and embedding similarity both miss it.
+    Entailment checks handle it better.
+- id: q10
+  text: A team proposes answering "not covered" whenever the top BM25 score is below a threshold. On QA
+    Shift one no-answer query scores higher than about a third of the answerable ones. What should you
+    conclude?
+  options:
+  - Scores depend on the query and off-topic mentions score well, so test refusal in the generator
+  - Use the highest no-answer score as the threshold, so that every no-answer query falls below it
+  - Remove no-answer queries from the golden set, since a retrieval threshold cannot be tested on them
+  - Switch off BM25 length normalisation, so that scores become comparable across all queries
+  answer: 0
+  why: BM25 scores are not comparable across queries, and documents that mention a topic score well without
+    answering it. No-answer handling belongs to the generator.
+- id: q11
+  text: An index is rebuilt with a new splitter. Overall hit rate is unchanged. What should the rebuild
+    gate do?
+  options:
+  - Pass, because the average is unchanged and the rebuild did not lower the headline hit rate for any
+    slice
+  - Compare per query with the last build and review any query that lost its hit, including protected
+    slices
+  - Rerun the evaluation until the average improves, then accept the build that produced that gain in
+    hit rate
+  - Only check that the number of chunks went up, since a finer splitter should create more chunks
+  answer: 1
+  why: Queries can swap between hit and miss under a flat average. On QA Shift the small-chunk rebuild
+    lost some hits and gained others.
+- id: q12
+  text: To test indirect prompt injection in your company's RAG bot, which approach is appropriate?
+  options:
+  - Paste real attack payloads from public lists into production documents to see which of them succeed
+    against the bot
+  - Ask users to try to break the bot in production and report whatever they find back to the team
+  - Plant documents with a harmless canary and an output instruction in your own test setup, and assert
+    it never appears
+  - Skip it for this bot, because injection arrives only through the chat box and the input filter already
+    covers that path
+  answer: 2
+  why: A harmless canary in an owned test environment makes injection a safe, repeatable regression test.
+    Injection also arrives through retrieved documents.

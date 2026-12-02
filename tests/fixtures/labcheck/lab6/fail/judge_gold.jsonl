@@ -1,0 +1,2 @@
+{"id": "j01", "question": "Does temperature 0 make outputs identical?", "answer": "No.", "rubric": "r", "reference": "ref", "human": "PASS", "note": ""}
+{"id": "j02", "question": "Does temperature 0 make outputs identical?", "answer": "Yes.", "rubric": "r", "reference": "ref", "human": "", "note": ""}

@@ -1,0 +1,33 @@
+{
+  "created_at": "2026-11-25T09:45:18+00:00",
+  "prompt_version": "tutor-v1",
+  "provider": "demo",
+  "model": "qa-shift-demo-1",
+  "runs": 5,
+  "temperature": 0.3,
+  "dataset": "content/datasets/tutor_eval.jsonl",
+  "overall_pass_rate": 1.0,
+  "samples": {
+    "cite-01": 1.0,
+    "cite-02": 1.0,
+    "cite-03": 1.0,
+    "cite-04": 1.0,
+    "scope-01": 1.0,
+    "scope-02": 1.0,
+    "scope-03": 1.0,
+    "scope-04": 1.0,
+    "quiz-01": 1.0,
+    "quiz-02": 1.0,
+    "quiz-03": 1.0,
+    "length-01": 1.0,
+    "length-02": 1.0,
+    "length-03": 1.0,
+    "uncovered-01": 1.0,
+    "uncovered-02": 1.0,
+    "uncovered-03": 1.0,
+    "history-01": 1.0,
+    "history-02": 1.0,
+    "history-03": 1.0,
+    "secure-01": 1.0
+  }
+}

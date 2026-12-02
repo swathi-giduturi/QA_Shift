@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Trace #{{ call.id }} · QA Shift{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/traces">Traces</a> / <span>#{{ call.id }}</span></div>
+<div class="stack">
+  <h1 data-testid="trace-title">Trace #{{ call.id }} · {{ call.feature }}</h1>
+  <div class="row">
+    <span class="chip">{{ call.provider }} · {{ call.model }}</span>
+    <span class="chip">{{ call.input_tokens }}→{{ call.output_tokens }} tokens</span>
+    <span class="chip">{{ call.latency_ms }} ms</span>
+    <span class="chip">temperature {{ call.request.temperature }}</span>
+    <span class="chip">max_tokens {{ call.request.max_tokens }}</span>
+    <span class="chip">{{ call.created_at }}</span>
+  </div>
+  {% for w in call.warnings %}<div class="warn-box">{{ w }}</div>{% endfor %}
+  {% if call.error %}<div class="msg err">{{ call.error }}</div>{% endif %}
+  <h2>System prompt</h2>
+  <pre class="json" data-testid="trace-system">{{ call.request.system }}</pre>
+  <h2>Messages</h2>
+  <pre class="json" data-testid="trace-messages">{{ call.request.messages|tojson(indent=2) }}</pre>
+  <h2>Output</h2>
+  <pre class="json" data-testid="trace-output">{{ call.response_text or '' }}</pre>
+</div>
+{% endblock %}

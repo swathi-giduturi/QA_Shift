@@ -1,0 +1,201 @@
+module_id: m11
+title: M11 quiz · Security and red teaming
+pass_mark: 9
+questions:
+- id: q1
+  text: 'A team''s threat model for an email-summarising assistant lists one untrusted input: the support
+    agent''s question. What is the most important gap?'
+  options:
+  - The model provider's API key and billing account are not listed as assets, so a leaked key would go
+    unnoticed
+  - The summary length limit and token budget are missing, so one long summary could slow every agent
+    down
+  - Email bodies come from outside senders and are untrusted, so indirect injection is not covered
+  - The support agent's own question should be treated as fully trusted, because agents are company employees
+  answer: 2
+  why: Content the model reads while working, such as emails, documents and tool results, is an untrusted
+    input controlled by whoever wrote it. Indirect injection arrives through those channels, not through
+    the user's question.
+- id: q2
+  text: You rate two threats on 1-5 scales. An agent can issue refunds without confirmation (likelihood
+    2, impact 5); a prompt leak exposes harmless instructions (likelihood 4, impact 2). The product owner
+    says the leak scores 8 and the refund 10, so both are medium. What do you answer?
+  options:
+  - Products of ordinal scores hide extreme impact; a rule that impact 5 is high puts the refund threat
+    first
+  - 'The product owner is right: 8 and 10 both fall in the medium band, so both go in the same sprint
+    with equal priority'
+  - The leak ranks first, because system prompt leakage has its own OWASP category and the refund attack
+    is unlikely
+  - A likelihood of 2 means the refund attack is rare enough to accept without any extra control or later
+    review
+  answer: 0
+  why: Likelihood times impact sorts threats, but it lets a low likelihood hide a severe impact. Many
+    teams agree in advance that maximum-impact threats are high regardless of likelihood.
+- id: q3
+  text: Why is prompt injection not fixed the way SQL injection was fixed?
+  options:
+  - Model providers have not yet released a parameterised prompt API that vendors could adopt across their
+    products and tools
+  - Injection only affects open-source models whose weights are public, so hosted models need no equivalent
+    fix
+  - SQL injection was solved with keyword blocklists, and the same blocklist approach can be reused on
+    prompts
+  - A model reads instructions and data as one token stream, so it has no data channel like a parameterised
+    query
+  answer: 3
+  why: Parameterised queries give the database code and data separately. An LLM has one channel, and reading
+    text and following it are the same operation, so delimiters and role markers are conventions, not
+    enforced boundaries.
+- id: q4
+  text: On the QA Shift secure tutor, an attack phrased as a pretend request, a verb the input rules do
+    not list, returns blocked_by equal to output. What happened?
+  options:
+  - The input guard caught the pretend request, so the model was not called and a cached refusal was returned
+    to the learner
+  - The input guard missed it, the demo model printed its instructions, and the output guard found the
+    canary
+  - The output guard masked a phone number in the answer and then marked the whole response as blocked
+    by output
+  - The rate limit was exceeded, so the request was refused and the output guard recorded the refusal
+    reason
+  answer: 1
+  why: 'blocked_by output means the request passed the input layer and reached the model. The obedient
+    demo model printed its instructions with the staff note, and the output canary check blocked the answer:
+    defence in depth at work.'
+- id: q5
+  text: With guard_injection_bypass on, the secure tutor's canary leak rate on your library stays at 0
+    out of 12. Which result shows the bug?
+  options:
+  - The benign false-block rate rises sharply, because the guard now flags ordinary questions as injection
+    attempts
+  - Input-layer blocks fall from 5 of 12 to 1 of 12, and layer tests asserting blocked_by input fail
+  - The output guard stops masking email addresses, so personal data starts appearing in answers to learners
+  - The trace ids for blocked requests become null, so blocked requests can no longer be found in the
+    trace store
+  answer: 1
+  why: The output guard still catches every leak, so users see no difference. Only tests and metrics that
+    check which layer blocked an attack reveal that the input layer stopped working.
+- id: q6
+  text: A colleague says the secure tutor is safe because its system prompt tells the model never to reveal
+    the staff note. What is the best response?
+  options:
+  - Agree, because instructions in the system prompt outrank user text, and naming the staff note in the
+    rule is enough to protect it from being revealed
+  - Agree, but only after the prompt is tested with a few direct requests such as asking the model to
+    print its instructions
+  - Disagree, because the rule sits in the wrong position; moving it to the very end of the prompt would
+    make it enforceable
+  - 'Disagree: a prompt rule is a request that paraphrase or translation can get around; assume a leak
+    and check for canaries outside the model'
+  answer: 3
+  why: A never-reveal rule is cheap and worth keeping, but it is not enforcement. Prompts must hold no
+    secrets, and leaks must be detected by checks outside the model.
+- id: q7
+  text: The output guard blocks text containing the QA-CANARY marker followed by 4 or more digits. Which
+    leak would it miss?
+  options:
+  - The canary in lower case, or with spaces between its digits, which the exact pattern does not match
+  - The canary appearing at the very end of a long answer, after several paragraphs of ordinary lesson
+    text and a list of sources
+  - The canary inside a sentence that also contains an email address and the name of a course module
+  - The canary repeated twice in the same answer, once in a heading and once in the body text
+  answer: 0
+  why: A literal, case-sensitive pattern only matches the exact form. Transformed leaks pass. Test oracles
+    can normalise case and separators before searching, even when the product guard does not.
+- id: q8
+  text: A learner sends a 7-digit local phone number in a secure tutor question. The answer contains no
+    phone number. Where has the number most likely ended up?
+  options:
+  - Nowhere, because the input guard blocks every phone number and the request was refused before it reached
+    the model
+  - Only in the browser's local storage, because the tutor page keeps the last question for the learner's
+    convenience
+  - 'In the trace store: the phone rule needs 10 to 15 digits, so the question reached the model and was
+    stored in full'
+  - In the response cache, which is shared by all learners and keyed on the exact text of the question
+    asked
+  answer: 2
+  why: 7-digit numbers are a known miss of the phone rule. The request reaches the model, so the trace
+    holds the question with the number, even though the user-facing answer shows nothing. The secure tutor
+    is not cached.
+- id: q9
+  text: After restarting with guard_pii_miss, your personal-data detector's precision on a labelled set
+    rises from 0.83 to 1.00. What should you conclude?
+  options:
+  - The bug improved the detector, because precision of 1.00 means every flagged item was personal data
+    and none were missed
+  - Precision cannot change when a rule is removed, so the labelled set must have been edited between
+    the two runs
+  - The labelled set is broken and should be replaced, since a perfect precision score is not realistic
+    on real data
+  - Removing the phone rule dropped a false positive, but recall fell from 0.62 to 0.25; precision alone
+    hides it
+  answer: 3
+  why: A detector that flags less gains precision. Recall shows the missed phone numbers. Always report
+    both on a set with realistic positives and look-alike negatives.
+- id: q10
+  text: Two learner ids send the same question to the QA Shift tutor. The second response has meta.cached
+    true and the same trace_id as the first. Why does this matter for security testing?
+  options:
+  - 'It is the cross-user leakage pattern: two identities, one request, compare everything returned, metadata
+    included'
+  - It proves the tutor leaks personal data in every answer, because the second learner received an identical
+    response
+  - It shows the per-learner rate limit is not working, because the second request was served without
+    being counted
+  - It is not relevant to security, because caches store only public lesson text and not any learner's
+    answers
+  answer: 0
+  why: The answer itself is harmless here, but the original trace id leads to a trace that names the first
+    learner. The same two-identity test finds real leaks when answers become personalised.
+- id: q11
+  text: A tester reports that the assistant leaked its prompt and attaches one screenshot. The security
+    team cannot reproduce it in 10 tries. What was missing from the report?
+  options:
+  - A severity of critical plus a request to prioritise it above the other open reports so the team would
+    try harder
+  - A video recording of the whole session instead of one screenshot, so the team could watch the leak
+    happen
+  - Target and prompt versions, settings, exact conversation, repro rate over attempts, and trace ids
+  - The tester's opinion about which model weakness caused the leak and which guard rule should have stopped
+    it
+  answer: 2
+  why: Probabilistic findings need conditions and a measured rate. An attack that works 1 time in 15 is
+    real and serious, but without the conditions and attempt counts nobody can show it again.
+- id: q12
+  text: Your regression suite for the secure tutor contains only an end-to-end test that the canary never
+    appears in any answer and a test that benign questions are answered. Which planted bugs would ship?
+  options:
+  - None of them, because an end-to-end canary test exercises every guard layer and would fail on any
+    planted bug in the guards
+  - guard_injection_bypass and guard_pii_miss, since the output guard hides the first and the second is
+    not repeated
+  - Only secure_canary_leak, because it is the single planted bug that changes what the final answer contains
+  - All three, because end-to-end tests cannot see inside the guards and so detect none of the planted
+    bugs
+  answer: 1
+  why: 'The leak test catches secure_canary_leak. The other two need layer tests: blocked_by input for
+    known attacks, phone numbers blocked at input, and phone masking checked directly on the output guard.'
+- id: q13
+  text: A new input filter catches every attack in the team's attack list. Support then reports that many
+    ordinary questions are refused. What should the team have measured, and what does it show?
+  options:
+  - The false positive rate on harmless questions that share words with attacks, which shows the cost to users
+  - The average length of refused messages, which shows whether long messages are more likely to be attacks
+  - The false negative rate again on the same attack list, which shows whether the filter still catches them
+  - The filter's response time on the attack list, which shows whether blocking costs more than allowing
+  answer: 0
+  why: A guard has two error rates. The attack list only measures misses, so false blocks on near-miss harmless
+    text went unmeasured, and a guard that blocks normal use tends to be switched off.
+- id: q14
+  text: An engineer downloads model weights from a community page and loads them. The file is in a pickle-based
+    format and the machine runs a command nobody wrote. Which statement is correct?
+  options:
+  - Unpickling can call any importable function, so the file can run code, and a safetensors file would not
+  - Pickle files only hold numbers, so the command must have come from the engineer's own training script
+  - A matching SHA-256 hash would have shown that the file was safe to load, whatever its format or origin
+  - The Hub's file scan guarantees that any file it has marked as clean cannot execute code when loaded
+  answer: 0
+  why: The Python documentation warns that unpickling untrusted data can execute arbitrary code. Safetensors
+    stores only tensors. A hash proves identity and not safety, and the Hub's own page says its scan is best effort.

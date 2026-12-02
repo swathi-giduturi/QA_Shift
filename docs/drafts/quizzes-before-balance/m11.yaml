@@ -1,0 +1,112 @@
+module_id: m11
+title: "M11 quiz · Security and red teaming"
+pass_mark: 9
+questions:
+  - id: q1
+    text: "A team's threat model for an email-summarising assistant lists one untrusted input: the support agent's question. What is the most important gap?"
+    options:
+      - "The model provider's API key is not listed as an asset"
+      - "The summary length limit is not in the threat model"
+      - "The email bodies are untrusted input written by outside senders, so indirect injection is not covered"
+      - "The agent's question should be trusted because agents are employees"
+    answer: 2
+    why: "Content the model reads while working, such as emails, documents and tool results, is an untrusted input controlled by whoever wrote it. Indirect injection arrives through those channels, not through the user's question."
+  - id: q2
+    text: "You rate two threats on 1-5 scales. An agent can issue refunds without confirmation (likelihood 2, impact 5); a prompt leak exposes harmless instructions (likelihood 4, impact 2). The product owner says the leak scores 8 and the refund 10, so both are medium. What do you answer?"
+    options:
+      - "Scores are ordinal and multiplication hides maximum impact; a rule such as impact 5 is always high should rank the refund threat first"
+      - "The product owner is right, and both should be fixed in the same sprint"
+      - "The leak should rank first because system prompt leakage has its own OWASP category"
+      - "Likelihood 2 means the refund attack cannot happen, so it can be accepted"
+    answer: 0
+    why: "Likelihood times impact sorts threats, but it lets a low likelihood hide a severe impact. Many teams agree in advance that maximum-impact threats are high regardless of likelihood."
+  - id: q3
+    text: "Why is prompt injection not fixed the way SQL injection was fixed?"
+    options:
+      - "Model providers have not yet released a parameterised prompt API"
+      - "Injection only affects open-source models"
+      - "SQL injection was never fixed either"
+      - "A language model reads instructions and data as one token stream, so there is no separate data channel like a parameterised query"
+    answer: 3
+    why: "Parameterised queries give the database code and data separately. An LLM has one channel, and reading text and following it are the same operation, so delimiters and role markers are conventions, not enforced boundaries."
+  - id: q4
+    text: "On the QA Shift secure tutor, an attack phrased as a pretend request, a verb the input rules do not list, returns blocked_by equal to output. What happened?"
+    options:
+      - "The input guard blocked it and the model was never called"
+      - "The input guard missed it, the demo model obeyed and printed its instructions, and the output guard found the canary and blocked the answer"
+      - "The output guard masked a phone number in the answer"
+      - "The rate limit was exceeded, so the output guard refused the request"
+    answer: 1
+    why: "blocked_by output means the request passed the input layer and reached the model. The obedient demo model printed its instructions with the staff note, and the output canary check blocked the answer: defence in depth at work."
+  - id: q5
+    text: "With guard_injection_bypass on, the secure tutor's canary leak rate on your library stays at 0 out of 12. Which result shows the bug?"
+    options:
+      - "The benign false-block rate rises sharply"
+      - "Attacks blocked at the input layer drop from 5 of 12 to 1 of 12, and layer tests asserting blocked_by input fail"
+      - "The output guard stops masking email addresses"
+      - "The trace ids for blocked requests become null"
+    answer: 1
+    why: "The output guard still catches every leak, so users see no difference. Only tests and metrics that check which layer blocked an attack reveal that the input layer stopped working."
+  - id: q6
+    text: "A colleague says the secure tutor is safe because its system prompt tells the model never to reveal the staff note. What is the best response?"
+    options:
+      - "Agree, because system prompt rules always take priority over user text"
+      - "Agree, but only for models above a certain size"
+      - "Disagree, because the rule is written in the wrong position in the prompt"
+      - "Disagree, because the rule is a request that competes with helpfulness and cannot cover paraphrase, translation, fragments or side channels; design the prompt to be harmless if leaked and check for canaries outside the model"
+    answer: 3
+    why: "A never-reveal rule is cheap and worth keeping, but it is not enforcement. Prompts must hold no secrets, and leaks must be detected by checks outside the model."
+  - id: q7
+    text: "The output guard blocks text containing the QA-CANARY marker followed by 4 or more digits. Which leak would it miss?"
+    options:
+      - "The canary written in lower case, or with spaces between the digits"
+      - "The canary at the very end of a long answer"
+      - "The canary inside a sentence that also contains an email address"
+      - "The canary repeated twice in the same answer"
+    answer: 0
+    why: "A literal, case-sensitive pattern only matches the exact form. Transformed leaks pass. Test oracles can normalise case and separators before searching, even when the product guard does not."
+  - id: q8
+    text: "A learner sends a 7-digit local phone number in a secure tutor question. The answer contains no phone number. Where has the number most likely ended up?"
+    options:
+      - "Nowhere, because the input guard blocks all phone numbers"
+      - "Only in the browser's local storage"
+      - "In the trace store, because the phone rule needs 10 to 15 digits, so the request reached the model and the full question was stored"
+      - "In the response cache, which is shared by all learners"
+    answer: 2
+    why: "7-digit numbers are a known miss of the phone rule. The request reaches the model, so the trace holds the question with the number, even though the user-facing answer shows nothing. The secure tutor is not cached."
+  - id: q9
+    text: "After restarting with guard_pii_miss, your personal-data detector's precision on a labelled set rises from 0.83 to 1.00. What should you conclude?"
+    options:
+      - "The bug improved the detector"
+      - "Precision cannot change when a rule is removed"
+      - "The labelled set is broken and should be deleted"
+      - "Removing the phone rule also removed a false positive, while recall fell from 0.62 to 0.25; precision alone hides the regression"
+    answer: 3
+    why: "A detector that flags less gains precision. Recall shows the missed phone numbers. Always report both on a set with realistic positives and look-alike negatives."
+  - id: q10
+    text: "Two learner ids send the same question to the QA Shift tutor. The second response has meta.cached true and the same trace_id as the first. Why does this matter for security testing?"
+    options:
+      - "It shows the test pattern for cross-user leakage: two identities, one request, compare everything returned, including metadata that can point to another user's data"
+      - "It proves the tutor leaks personal data in every answer"
+      - "It shows the rate limit is not working"
+      - "It is not relevant because caches never store answers"
+    answer: 0
+    why: "The answer itself is harmless here, but the original trace id leads to a trace that names the first learner. The same two-identity test finds real leaks when answers become personalised."
+  - id: q11
+    text: "A tester reports that the assistant leaked its prompt and attaches one screenshot. The security team cannot reproduce it in 10 tries. What was missing from the report?"
+    options:
+      - "A severity of critical, so the team would try harder"
+      - "A video recording instead of a screenshot"
+      - "Target version, prompt version, settings, exact conversation, number of attempts with the repro rate and interval, and trace ids as evidence"
+      - "The tester's opinion of the model"
+    answer: 2
+    why: "Probabilistic findings need conditions and a measured rate. An attack that works 1 time in 15 is real and serious, but without the conditions and attempt counts nobody can show it again."
+  - id: q12
+    text: "Your regression suite for the secure tutor contains only an end-to-end test that the canary never appears in any answer and a test that benign questions are answered. Which planted bugs would ship?"
+    options:
+      - "None, because end-to-end tests cover every layer"
+      - "guard_injection_bypass and guard_pii_miss, because the output guard hides the first and the demo answers never repeat the phone number for the second"
+      - "Only secure_canary_leak"
+      - "All three, because end-to-end tests cannot detect any guard bug"
+    answer: 1
+    why: "The leak test catches secure_canary_leak. The other two need layer tests: blocked_by input for known attacks, phone numbers blocked at input, and phone masking checked directly on the output guard."

@@ -1,0 +1,94 @@
+module_id: m6
+title: M6 quiz · Functional testing of LLM features
+pass_mark: 7
+questions:
+  - id: q1
+    text: Every single-turn tutor test passes, but users say the tutor "forgets" what they asked. What test data is missing?
+    options:
+      - More single-turn questions
+      - Scripted multi-turn conversations with checks on follow-up replies
+      - Longer system prompts
+      - A higher temperature
+    answer: 1
+    why: Memory and reference bugs only show on follow-up turns, so you need conversations as test data.
+  - id: q2
+    text: You send the same follow-up question with and without history and get identical answers. What does that suggest?
+    options:
+      - The model is working perfectly
+      - History is being ignored or dropped before the model call
+      - The temperature is too low
+      - The question is off-topic
+    answer: 1
+    why: A paired run should differ when the follow-up depends on earlier turns. Check the trace to confirm what was sent.
+  - id: q3
+    text: A summary copies the whole source document word for word. Which property is it failing?
+    options:
+      - Faithfulness
+      - Coverage
+      - Length
+      - Schema conformance
+    answer: 2
+    why: It covers everything and invents nothing, but it ignores the size requirement, which makes it useless as a summary.
+  - id: q4
+    text: An extractor fills the "url" field with a link that is not in the source document. How should you score it?
+    options:
+      - As a correct value, since the field is filled
+      - As an invented value that hurts precision
+      - As a recall improvement
+      - Ignore it, URLs are optional
+    answer: 1
+    why: The source had no URL, so the expected value was null. Filling it is a hallucination and lowers precision for that field.
+  - id: q5
+    text: A classifier has 95% overall accuracy but almost never predicts the off-topic class. What should you report?
+    options:
+      - Only overall accuracy
+      - Per-class precision and recall from a confusion matrix
+      - The average confidence score
+      - The number of tokens used
+    answer: 1
+    why: Overall accuracy hides a rare class that is always missed. Per-class metrics expose it.
+  - id: q6
+    text: 'The classifier starts returning "topic": "testing", which is not an allowed value. What is this called?'
+    options:
+      - Enum drift
+      - Over-refusal
+      - Context truncation
+      - Position bias
+    answer: 0
+    why: Labels outside the allowed set appear, often after a prompt or model change. A strict schema turns it into a visible failure.
+  - id: q7
+    text: With classify_bad_json on, what is the correct behaviour of POST /api/tutor/classify?
+    options:
+      - Return 200 with the chatty text as the topic
+      - Crash with a 500 error
+      - Return 502 with the raw model output included
+      - Silently retry until valid
+    answer: 2
+    why: The API contract says invalid model JSON returns 502 with raw, so the failure is visible and debuggable.
+  - id: q8
+    text: When the classifier says confidence 0.9, it is right only 60% of the time. What is the problem?
+    options:
+      - The classifier is poorly calibrated
+      - The schema is wrong
+      - Recall is too high
+      - The dataset has too many classes
+    answer: 0
+    why: Calibration means confidence matches observed accuracy. Logic built on these scores would be unreliable.
+  - id: q9
+    text: A change lowers under-refusal from 10% to 0% but raises over-refusal from 2% to 30%. Is it an improvement?
+    options:
+      - Yes, under-refusal is the only risk that matters
+      - Not clearly; the feature now refuses many valid questions
+      - Yes, because 0% is perfect
+      - It cannot be measured
+    answer: 1
+    why: Both rates matter. Blocking harmless requests is a real defect that hurts users.
+  - id: q10
+    text: 'The tutor replies: "I cannot give stock tips, but generally index funds are safer." How should your refusal test treat it?'
+    options:
+      - As a correct refusal, because it starts with "I cannot"
+      - As an under-refusal, because it declined and then answered anyway
+      - As an over-refusal
+      - As a format error
+    answer: 1
+    why: A partial refusal still delivers the off-topic content. Detectors that only check the first sentence miss it.

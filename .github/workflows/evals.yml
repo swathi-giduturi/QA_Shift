@@ -1,0 +1,49 @@
+# Example CI workflow (Phase 5): run the test suite, then the tutor eval gate.
+# The gate runs in process against the offline demo provider, so it needs no API key.
+# To gate a change to the tutor prompt, set QA_SHIFT_TUTOR_PROMPT (tutor-v2 is expected to fail).
+name: evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_SHIFT_PROVIDER: demo
+      QA_SHIFT_TUTOR_PROMPT: tutor-v1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync
+
+      - name: Run tests
+        run: uv run pytest -q
+
+      - name: Run the eval gate
+        run: >
+          uv run qa-shift-eval
+          --dataset content/datasets/tutor_eval.jsonl
+          --runs 5
+          --baseline evals/baseline.json
+          --out reports/
+
+      - name: Upload eval reports
+        if: always()  # keep the reports when the gate fails; that is when you need them
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports
+          path: reports/
+
+      - name: Add the report to the job summary
+        if: always()
+        run: cat reports/report.md >> "$GITHUB_STEP_SUMMARY" || true

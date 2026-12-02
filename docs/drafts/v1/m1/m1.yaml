@@ -1,0 +1,94 @@
+module_id: m1
+title: M1 quiz
+pass_mark: 7
+questions:
+  - id: q1
+    text: You run `uv add pandas` in your project. Where is the dependency recorded so a teammate gets the same setup?
+    options:
+      - In a global ~/.m2-style cache only
+      - In pyproject.toml, with exact versions pinned in uv.lock
+      - In the .venv folder, which you commit
+      - Nowhere; each teammate must install it by hand
+    answer: 1
+    why: pyproject.toml lists dependencies (like pom.xml) and uv.lock pins exact versions. Commit both; never commit .venv.
+  - id: q2
+    text: A model returns the string "  " (two spaces). Which check correctly treats it as an empty answer?
+    options:
+      - "if reply == None:"
+      - "if not reply:"
+      - "if not reply.strip():"
+      - "if len(reply) == 0:"
+    answer: 2
+    why: Whitespace is truthy, so `not reply` is False. Stripping first turns it into an empty string, which is falsy.
+  - id: q3
+    text: Your helper is defined as `def add_tag(tag, tags=[])`. Tests pass alone but fail when run together. Why?
+    options:
+      - pytest runs tests in random order
+      - The default list is created once and shared between calls, so tags leak across tests
+      - Strings cannot be appended to lists
+      - Type hints are missing
+    answer: 1
+    why: Mutable defaults are evaluated once. Use `tags=None` and create the list inside the function.
+  - id: q4
+    text: Which is the Python equivalent of filtering a Java stream to scores of 0.9 or higher?
+    options:
+      - "scores.filter(lambda s: s >= 0.9)"
+      - "[s for s in scores if s >= 0.9]"
+      - "scores.stream().filter(s >= 0.9)"
+      - "filter(scores >= 0.9)"
+    answer: 1
+    why: A list comprehension builds a new list from a loop with an optional condition.
+  - id: q5
+    text: The AI Tutor's classifier must return JSON with `topic` and a `confidence` between 0 and 1. What is the best way to check a response?
+    options:
+      - Check that the text contains the word "topic"
+      - Use a dataclass, which validates types at runtime
+      - Validate it with a pydantic model that sets bounds on confidence
+      - Trust it; type hints already describe the fields
+    answer: 2
+    why: Dataclasses and type hints do not validate at runtime. pydantic checks presence, types and ranges, and reports which field failed.
+  - id: q6
+    text: "An eval helper wraps every model call in `try: ... except: pass`. What is the main risk?"
+    options:
+      - It makes the code slower
+      - It swallows every failure, including real bugs, so failing runs look like passes or silently disappear
+      - Python does not allow bare except
+      - It only catches network errors
+    answer: 1
+    why: Catch the narrowest exception you expect and let everything else fail loudly.
+  - id: q7
+    text: You call an LLM endpoint with `requests.post(url, json=body)` and the call sometimes hangs for minutes. What is missing?
+    options:
+      - A `verify=False` argument
+      - A `timeout=` value
+      - The `data=` argument instead of `json=`
+      - A retry around quality checks
+    answer: 1
+    why: requests waits forever without a timeout. Set one deliberately and test what happens when it is exceeded.
+  - id: q8
+    text: Where should an API key for a hosted model live in your lab project?
+    options:
+      - Hard-coded in a constants.py file
+      - In .env loaded with python-dotenv, with .env listed in .gitignore and a .env.example committed
+      - In pyproject.toml
+      - In the test name so it shows in reports
+    answer: 1
+    why: Keys in code or committed files leak, and removing them later does not clean Git history.
+  - id: q9
+    text: You send 20 prompts with `asyncio.gather` but they take exactly as long as running them one by one. What is the likely cause?
+    options:
+      - gather always runs coroutines sequentially
+      - The coroutine calls blocking code such as `requests.post` or `time.sleep` instead of an async client
+      - Python cannot run network calls concurrently
+      - The prompts are too short
+    answer: 1
+    why: Blocking calls inside async functions stop the event loop from switching tasks. Use httpx.AsyncClient and asyncio.sleep.
+  - id: q10
+    text: You call `/api/llm/generate` five times with the same prompt and settings and get three different texts. What should you conclude?
+    options:
+      - The API is broken and you should file a bug immediately
+      - Variation is expected from a sampling model; judge quality across runs and rates, not one exact string
+      - Your Python code has a bug
+      - Setting a timeout will fix it
+    answer: 1
+    why: Variation by itself is not a defect. Wrong facts, unsafe content or broken formats are.

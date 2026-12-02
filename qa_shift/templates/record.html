@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My record · QA Shift{% endblock %}
+{% block content %}
+<div class="stack record" style="max-width:960px">
+  <span class="label">My record</span>
+  <h1 data-testid="record-title">Your completion record</h1>
+  <p class="muted record-actions" data-testid="record-actions">
+    <button type="button" class="btn ghost" data-testid="record-print" onclick="window.print()">Print this record</button>
+    <a class="btn ghost" href="/record/export.html" data-testid="record-download-html">Download HTML</a>
+    <a class="btn ghost" href="/api/record?download=1" data-testid="record-download-json">Download JSON</a>
+  </p>
+  {% include "record_body.html" %}
+  <div class="card stack record-howto" data-testid="record-howto">
+    <h3>Check a lab</h3>
+    <p>Run the check on your machine, with your learner id so the result is stored here:</p>
+    <pre class="json">uv run python -m qa_shift.labcheck &lt;lab-id&gt; &lt;your-lab-folder&gt; --learner {{ record.learner_id }}</pre>
+    <p class="muted">Labs with a checker: {% for lab in record.labs %}<code>{{ lab.lab_id }}</code> (Lab {{ lab.number }}){{ ', ' if not loop.last }}{% endfor %}. The check runs your code in a private copy of the app and never touches a shared server.</p>
+  </div>
+</div>
+{% endblock %}

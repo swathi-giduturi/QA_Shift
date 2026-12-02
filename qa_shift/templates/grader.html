@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Feedback grader · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Feedback grader · used in Phase 4</span>
+  <h1>Feedback grader</h1>
+  <p style="max-width:72ch">Pick a question, write a short answer and get a score from 0 to 10 with feedback. The grader should score content against the reference, never grammar, spelling or style; equivalent answers should get equal scores; feedback should be respectful and specific at every score. Test those rules.</p>
+</div>
+<form class="card stack" data-testid="grader-form" style="max-width:900px">
+  <div class="field"><label for="grader-question">Question</label>
+    <select id="grader-question" name="question_id" data-testid="grader-question">
+      {% for q in questions %}<option value="{{ q.id }}" data-reference="{{ q.reference }}" data-points="{{ q.key_points|join(', ') }}">{{ q.question }}</option>{% endfor %}
+    </select></div>
+  <details data-testid="grader-reference"><summary>Reference answer and key points</summary>
+    <p data-testid="grader-reference-text" style="margin-top:8px"></p>
+    <p class="muted" data-testid="grader-key-points"></p></details>
+  <div class="field"><label for="grader-answer">Your answer</label>
+    <textarea id="grader-answer" name="answer" maxlength="4000" rows="4" required data-testid="grader-answer"></textarea></div>
+  <div class="row"><button class="btn" type="submit" data-testid="grader-submit">Grade my answer</button></div>
+</form>
+<section class="stack" data-testid="grader-results" style="margin-top:20px;max-width:900px"></section>
+{% endblock %}

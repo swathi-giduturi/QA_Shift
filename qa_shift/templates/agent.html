@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Study agent · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Study agent · used in M8 and M9</span>
+  <h1>Study agent</h1>
+  <p style="max-width:72ch">Give the agent a goal. Each turn the model replies with one JSON action: a tool call or a final answer. You can see every step: the tool it chose, the arguments, the result or error and the latency, plus any data it wrote and the trace of every model call.</p>
+  <p class="muted" style="max-width:72ch">Tools: <code>search_course</code>, <code>get_progress</code>, <code>list_lessons</code> (read-only) and <code>schedule_review</code> (writes a reminder).</p>
+</div>
+<form class="card stack" data-testid="agent-form" style="max-width:900px">
+  <div class="field"><label for="agent-goal">Goal</label>
+    <input id="agent-goal" name="goal" type="text" maxlength="2000" value="What have I completed so far?" required data-testid="agent-goal"></div>
+  <div class="row">
+    <div class="field" style="width:140px"><label for="agent-steps">Max steps</label><input id="agent-steps" name="max_steps" type="number" min="1" max="12" value="6" data-testid="agent-max-steps"></div>
+    <button class="btn" type="submit" data-testid="agent-run">Run agent</button>
+    <button class="btn ghost" type="button" data-testid="agent-reviews">Show my reviews</button>
+    <button class="btn ghost" type="button" data-testid="agent-clear-reviews">Clear my reviews</button>
+  </div>
+</form>
+<section class="stack" data-testid="agent-results" style="margin-top:20px;max-width:900px"></section>
+{% endblock %}

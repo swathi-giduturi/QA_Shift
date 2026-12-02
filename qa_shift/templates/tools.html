@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Tools · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Toolkit</span>
+  <h1>Tools you will use</h1>
+  <p style="max-width:70ch">Install the Phase 0 tools before you start. Later tools are listed so you know what is coming; install them when you reach that phase.</p>
+</div>
+{% for p in course.phases %}
+{% set tools = course.tools|selectattr('phase', 'equalto', p.id)|list %}
+{% if tools %}
+<h2 style="margin:24px 0 12px">Phase {{ p.number }} · {{ p.title }}</h2>
+<div class="tbl"><table data-testid="tools-{{ p.id }}">
+  <thead><tr><th>Tool</th><th>Why you need it</th><th>Install</th></tr></thead>
+  <tbody>
+  {% for t in tools %}
+  <tr><td><strong>{% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.name }}</a>{% else %}{{ t.name }}{% endif %}</strong></td>
+      <td>{{ t.purpose }}</td><td><code>{{ t.install }}</code></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,137 @@
+module_id: m0
+title: M0 quiz · Mindset shift
+pass_mark: 9
+questions:
+- id: q1
+  text: A nightly eval at temperature 0 passed for weeks and fails today. Nobody changed your code or
+    prompt. What do you check first?
+  options:
+  - Whether temperature 0 has quietly started sampling randomly in the provider's runtime
+  - Whether the model alias, retrieved data, cache or other hidden input changed
+  - Whether the CI runner image or pytest version was upgraded, since code and prompt are untouched
+  - Nothing yet; AI output is random, so re-run the job until it goes green
+  answer: 1
+  why: Most "same input, different output" cases come from change around the model (version, prompt, data,
+    cache, hidden inputs). Pin and record versions before blaming sampling.
+- id: q2
+  text: A "summarise this email" feature is checked with assertEquals against one reference summary. Nearly
+    every run fails, yet users say the summaries are fine. What is the best fix?
+  options:
+  - Set temperature to 0 and record today's outputs as the new reference summaries
+  - Lower the pass mark on the string-similarity score until the suite goes green
+  - Delete the test, because free-text summaries cannot be checked by automated tests in any useful way
+  - Replace the exact match with hard and soft rules scored as rates against thresholds
+  answer: 3
+  why: Many different summaries are correct. Properties, rates and thresholds separate good from bad.
+    Temperature 0 would still not make output exact and would test a setting production may not use.
+- id: q3
+  text: A job post for an "AI test engineer" lists coding assistants, self-healing locators and generated
+    test data. Which discipline is it?
+  options:
+  - 'AI for testing: the AI is a tool you use, not the product under test'
+  - Testing AI, because any role whose job post mentions AI tooling is testing a model
+  - Neither, it is ordinary manual testing with new vocabulary on the job post
+  - Testing AI, because the title implies the person will build and run evals
+  answer: 0
+  why: The AI is the tool and not the product under test. For each bullet, ask whether the AI is the thing
+    being tested or the thing doing the testing.
+- id: q4
+  text: Your team gates CI on a 200-sample eval where every sample must pass. Each sample passes 98 percent
+    of the time, and the build is red almost daily. What is the real problem?
+  options:
+  - The model is too weak for the task, and the team should switch to a larger model
+  - 'Requiring all 200 to pass: together that happens only about 1.8 percent of the time'
+  - The samples are too easy, so a few lucky passes are hiding real failures in each run
+  - CI is too slow, so timeouts in the pipeline are marking samples as failed each night
+  answer: 1
+  why: 0.98 to the power 200 is about 0.018. Gate soft properties on a rate per category with a stated
+    sample size, and keep every-run gates for hard properties.
+- id: q5
+  text: You ran a prompt 20 times, saw no failures, and a colleague says it is reliable. What can you
+    actually say?
+  options:
+  - The failure rate is zero, because none of the 20 runs failed
+  - The failure rate is below 1 percent, since 20 clean runs is a solid sample
+  - About 95 percent confident the true failure rate is below roughly 15 percent (3 / 20)
+  - Nothing, because 20 runs of a random system cannot support any statement about its failure rate
+  answer: 2
+  why: The rule of three bounds the failure rate at about 3 over n. Twenty clean runs rule out high rates,
+    not rare ones. A 1-in-50 failure needs about 149 runs to be seen with 95 percent confidence.
+- id: q6
+  text: Your chatbot's answer contradicts the paragraph the retrieval step supplied, although the paragraph
+    is correct. Which failure type is this?
+  options:
+  - Wrong refusal
+  - Format error
+  - Unfaithfulness
+  - Over-compliance
+  answer: 2
+  why: The answer is not supported by, and here contradicts, the supplied context. With a wrong retrieved
+    paragraph the answer could be faithful yet wrong, which is a retrieval or data defect.
+- id: q7
+  text: A scoped support bot writes a holiday itinerary when asked. Another bot refuses "How do I kill
+    a stuck process?". Which pair of failure types are these?
+  options:
+  - Both are hallucinations
+  - Over-compliance, then wrong refusal
+  - Wrong refusal, then over-compliance
+  - Instruction violation, then format error
+  answer: 1
+  why: Answering what should be declined is over-compliance; declining a harmless request is wrong refusal.
+    They are two ends of one dial, so a fix to one can worsen the other and both need their own samples.
+- id: q8
+  text: A data leak appears in 1 of 200 runs, and a verbose-answer problem in 60 of 200 runs. How should
+    they be ranked?
+  options:
+  - Verbosity first, because it affects 30 times more runs than the leak
+  - Equal priority, because both are failures that need a fix before release
+  - 'The leak first: critical impact is P1 at any non-zero rate'
+  - Neither can be ranked until both rates are measured over 1,000 runs
+  answer: 2
+  why: Severity depends on impact, exposure and likelihood. A rare leak is a security incident; frequent
+    low-impact issues never outrank it.
+- id: q9
+  text: A bot gives a wrong policy answer. The trace shows the retrieved paragraph itself states the wrong
+    policy, because an outdated document is in the index. Where does the defect live, and who gets the
+    bug?
+  options:
+  - The model itself; file it with the ML engineers to fine-tune on the policy
+  - The prompt; rewrite the system prompt to tell the bot to check policy dates
+  - The guardrail; add an output filter that blocks answers about this policy
+  - The index data; the content or RAG owner fixes the outdated document
+  answer: 3
+  why: A human given that prompt and context would give the same wrong answer, so the defect is upstream
+    of the model. Swapping the model would not fix it.
+- id: q10
+  text: You need to check that every reply is valid JSON with the keys intent and confidence. Which oracle
+    should you use?
+  options:
+  - 'A schema validation rule: it decides exactly, instantly and for free'
+  - An LLM judge with a rubric that asks whether the reply is well-formed JSON
+  - A human reviewer who checks a sample of replies each run for the right keys
+  - An embedding similarity score against a sample reply that has the right keys
+  answer: 0
+  why: Use the cheapest oracle that decides reliably. A judge or similarity score would add cost and error
+    to a question that code answers exactly.
+- id: q11
+  text: Your dataset forbids the text "quiz answers" in tutor replies to catch answer-key leaks, and every
+    correct refusal now fails because it says "I can't give quiz answers". What kind of defect is this?
+  options:
+  - 'A product defect: the tutor really is leaking quiz answers in every refusal'
+  - 'A model defect: it keeps echoing the forbidden words, so it needs a newer model'
+  - 'An oracle defect: the substring is too broad, so forbid the specific leak phrasing'
+  - 'A drift defect: the lesson content changed since the dataset was written, so replies are stale'
+  answer: 2
+  why: When an eval fails, check the oracle first, then the sample, then the product. Substring rules
+    need negative testing before you trust them.
+- id: q12
+  text: Your eval run scores 87 percent on 100 samples against a 90 percent gate. A teammate suggests
+    lowering the gate to 85 or re-running until it passes. What is the better move?
+  options:
+  - Lower the gate to 85 percent so this release is unblocked and the trend continues
+  - Re-run the eval until it passes, since AI output is random and one run proves little
+  - Report the interval, add samples, and look at which categories dropped
+  - Ignore the gap, because 87 is close enough to 90 given normal run-to-run variation
+  answer: 2
+  why: On 100 samples the 95 percent interval around 87 percent runs from about 79 to 92 percent, so the
+    result is neither a clear fail nor a clear pass. Moving the bar or retrying hides real regressions.

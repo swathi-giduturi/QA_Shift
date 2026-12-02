@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Traces · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:20px">
+  <span class="label">Observability</span>
+  <h1>Model call traces</h1>
+  <p style="max-width:72ch">Every call to the model is logged: the full prompt, settings, output, tokens and latency. Use a trace ID in your AI bug reports.</p>
+  <div class="row">
+    <a class="chip {{ 'ok' if not feature }}" href="/traces">All</a>
+    {% for f in ['tutor', 'classify', 'playground', 'course-tutor', 'judge', 'agent', 'coach'] %}<a class="chip {{ 'ok' if feature == f }}" href="/traces?feature={{ f }}">{{ f }}</a>{% endfor %}
+  </div>
+</div>
+{% if calls %}
+<div class="tbl"><table data-testid="traces-table">
+  <thead><tr><th>ID</th><th>Time (UTC)</th><th>Feature</th><th>Model</th><th>Tokens in→out</th><th>Latency</th><th>Output</th></tr></thead>
+  <tbody>
+  {% for c in calls %}
+  <tr><td class="num"><a href="/traces/{{ c.id }}">#{{ c.id }}</a></td><td class="num">{{ c.created_at[11:19] }}</td><td>{{ c.feature }}</td>
+      <td class="mono">{{ c.model }}</td><td class="num">{{ c.input_tokens }}→{{ c.output_tokens }}</td><td class="num">{{ c.latency_ms }} ms</td>
+      <td>{% if c.error %}<span class="stamp fail">ERROR</span> {{ c.error }}{% else %}{{ c.preview }}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="card">No calls yet. Ask the tutor a question on any lesson, or run something in the playground.</p>
+{% endif %}
+{% endblock %}

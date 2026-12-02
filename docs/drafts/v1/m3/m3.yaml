@@ -1,0 +1,94 @@
+module_id: m3
+title: M3 quiz · LLM internals for testers
+pass_mark: 7
+questions:
+  - id: q1
+    text: Your test estimates cost with "tokens = words × 1.33" for all users. What is the main risk?
+    options:
+      - None, the ratio is exact for every model
+      - Counts differ by language, content type and model, so estimates can be badly wrong
+      - Tokens are only counted for output
+      - Words are cheaper than tokens
+    answer: 1
+    why: Ratios are rough English-prose guides. Use the provider's token counting or the usage numbers in each response.
+  - id: q2
+    text: After 40 turns, a support bot forgets the order number the user gave in turn 1. Where do you look first?
+    options:
+      - The model's training data
+      - How the app stores, trims or summarises conversation history
+      - The temperature setting
+      - The embedding model
+    answer: 1
+    why: The model is stateless. Memory is history the app resends, so truncation or summarisation in the app is the likely cause.
+  - id: q3
+    text: A team sets temperature to 0 and switches back to exact-match assertions. What is wrong with this?
+    options:
+      - Temperature 0 is the most random setting
+      - Low temperature reduces variation but does not guarantee identical outputs across runs, deployments or versions
+      - Exact match is always fine for LLMs
+      - Temperature only affects latency
+    answer: 1
+    why: Hardware, batching, model updates and context differences can still change output. Design tests that tolerate wording changes.
+  - id: q4
+    text: Your test report says "temperature 0.2", but the provider rejects or ignores temperature for that model. What should the test harness do?
+    options:
+      - Nothing, the report is still accurate
+      - Record the effective settings and surface a warning or error when a parameter is not applied
+      - Retry until the provider accepts it
+      - Switch to top_p silently
+    answer: 1
+    why: Reports must reflect what actually ran. Silent ignoring creates misleading results.
+  - id: q5
+    text: Which statement about the system prompt is true?
+    options:
+      - It is a secure place to store API keys because users cannot see it
+      - It strongly guides the model but is not a security boundary; users and inserted content can try to override it
+      - The model ignores it after the first turn
+      - It is only used by embedding models
+    answer: 1
+    why: The model reads all messages as text, so prompt injection is possible. Enforce critical rules in code.
+  - id: q6
+    text: Two answers say "Refunds within 30 days" and "Refunds within 60 days". Their embedding cosine similarity is very high. What does that tell you?
+    options:
+      - Both answers are correct
+      - Embedding similarity shows they are about the same topic, not that the facts match; use an exact check for the number
+      - The embedding model is broken
+      - The answers are duplicates and one can be deleted
+    answer: 1
+    why: Semantic similarity is weak on numbers and negation. Pair it with exact or rubric checks for facts that matter.
+  - id: q7
+    text: 'An endpoint expects JSON from the model but receives "Sure! Here is the JSON: {...}". What kind of failure is this, and the right handling?'
+    options:
+      - Hallucination; ignore it
+      - Format error; parse strictly, validate against the schema and return a clear error instead of guessing
+      - Wrong refusal; retry with higher temperature
+      - Not a bug; strip the first five words
+    answer: 1
+    why: Extra text breaks code that consumes the output. Strict parsing plus schema validation catches it cheaply on every run.
+  - id: q8
+    text: In tool calling, who actually runs the tool?
+    options:
+      - The model runs it on the provider's servers
+      - The app runs it after the model returns a tool call request with arguments
+      - The user runs it manually
+      - The embedding model runs it
+    answer: 1
+    why: The model only proposes a call and arguments. The app executes it and sends the result back, so the app must validate the arguments.
+  - id: q9
+    text: The tutor repeats a false statement that was present in the lesson text it was given. How do you classify it?
+    options:
+      - Fabricated fact with no source
+      - Faithful to bad context; the data needs fixing
+      - Wrong refusal
+      - Format error
+    answer: 1
+    why: The model followed its input. The trace shows the false statement in the context, so the fix is in the data, not the prompt.
+  - id: q10
+    text: Which fields are mandatory in an AI bug report to make it reproducible?
+    options:
+      - Screenshot only
+      - Provider, exact model ID, prompt version, settings, input and repro rate
+      - The developer's name and the sprint number
+      - The temperature only
+    answer: 1
+    why: Each of those can change the behaviour. Without them, nobody can reproduce or verify a fix.

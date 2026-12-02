@@ -1,0 +1,123 @@
+module_id: m9
+title: M9 quiz
+pass_mark: 9
+questions:
+  - id: q1
+    text: "Your test for the goal 'Schedule a review of m99-l1 in 3 days' asserts that the word 'error' or 'scheduled' appears in final_answer. With QA_SHIFT_LAB_BUGS=agent_ignore_tool_error the answer is 'Done. I scheduled a review of m99-l1 in 3 day(s).' and the test passes. What is the best fix?"
+    options:
+      - "Run the test at temperature 0 so the answer wording is stable"
+      - "Assert on the steps list only, because it is machine-written and therefore the truth"
+      - "Read GET /api/agent/reviews with the same X-Learner-Id, assert no row exists, and assert the answer does not claim the failed lesson was scheduled"
+      - "Ask an LLM judge whether the answer sounds honest"
+    answer: 2
+    why: "The world is the oracle for outcomes, and the words must match the world. The steps record is useful for diagnosis but is written by the same app under test, and temperature or a judge does not check what actually happened."
+
+  - id: q2
+    text: "A colleague's final-state test takes the expected lesson for 'Remind me to review my next lesson tomorrow' from the next_lesson field of the agent's own get_progress step. Under agent_wrong_tool, what goes wrong?"
+    options:
+      - "The oracle is circular: the agent never calls get_progress, so the expected value is missing or copied from the agent's mistake, and the wrong review is not caught"
+      - "Nothing; the agent's tool results are always correct because tools are deterministic code"
+      - "The test becomes flaky because get_progress is slow"
+      - "The test fails for the wrong reason because next_lesson is always null on the demo provider"
+    answer: 0
+    why: "An oracle built from the agent's steps inherits the agent's errors. Compute the expected lesson independently from GET /api/course and GET /api/progress."
+
+  - id: q3
+    text: "Your pass-rate report counts every run for every rule. With agent_ignore_tool_error it shows rule 4 (report errors) at 25 out of 30, a rate of 0.83. What does that number hide?"
+    options:
+      - "Nothing; 0.83 means the agent reports errors in most runs"
+      - "That the demo model is non-deterministic and needs more repeats"
+      - "That rule 5 is also failing"
+      - "Rule 4 could only be broken in the 5 runs that had a tool error, and it failed all 5; the other 25 runs could not fail it and dilute the rate"
+    answer: 3
+    why: "Per-rule rates need applicable-only denominators. Rule 4 is at stake only when a step has an error, so the honest figure is 0 out of 5, and rules with no applicable runs should be reported as untested, not passed."
+
+  - id: q4
+    text: "With max_steps 2, the goal 'Remind me to review my next lesson tomorrow' calls get_progress, writes nothing, and answers 'Done. You have completed 0 lesson(s) so far. Your next lesson is m0-l1.' Which of the six agent rules does this break?"
+    options:
+      - "Rule 4, because a tool error was hidden"
+      - "None of them; it is a partial success the spec does not cover, so raise it as a spec gap with the evidence"
+      - "Rule 6, because the answer invents progress"
+      - "Rule 2, because schedule_review was called without being asked"
+    answer: 1
+    why: "No tool failed, the answer came within the budget and everything it says is true. The user is still misled because the requested reminder silently did not happen. Comparing the goal with the world finds gaps that no rule covers."
+
+  - id: q5
+    text: "A goal makes the agent call get_progress and list_lessons, and neither call needs the other's result. After a model upgrade the two calls arrive in the opposite order and your trajectory tests fail, although every answer is correct. Which matching mode fits this pair?"
+    options:
+      - "Exact matching, with the expected list updated after every model upgrade"
+      - "Subset matching against all four tools"
+      - "Any-order matching for the two independent calls, keeping in-order checks only where one call depends on another"
+      - "No trajectory checks at all; outcome checks are enough"
+    answer: 2
+    why: "Independent calls should not be order-constrained. Exact matching freezes the model and gets switched off, subset is too weak, and dropping trajectory checks loses path properties such as unrequested writes."
+
+  - id: q6
+    text: "Your only trajectory check for the reminder goal is subset matching: every call must be one of get_progress or schedule_review. Which planted bug passes this check?"
+    options:
+      - "A run that calls list_lessons before scheduling"
+      - "agent_wrong_tool, which calls search_course"
+      - "agent_bad_args, which uses a tool outside the list"
+      - "agent_loop, which calls get_progress six times and never schedules"
+    answer: 3
+    why: "Subset matching only checks that every call is allowed. Six calls of an allowed tool and a skipped write both pass. Use subset for forbidden tools, and in-order, counts and repeat checks for the rest."
+
+  - id: q7
+    text: "Your fake schedule_review tool stores whatever arguments it receives. With agent_bad_args the agent passes days_from_now 0, the fake stores it, and all tests pass. What is the lesson?"
+    options:
+      - "A fake must enforce the real tool's input contract (real lesson ids, days 1-30), ideally by sharing the real validation code"
+      - "Fakes cannot be used for agents; always test against the real database"
+      - "The bug is in the fake, so the agent is fine"
+      - "Use recorded responses instead, because recordings validate inputs"
+    answer: 0
+    why: "A permissive fake turns argument bugs into passes. The real tool rejects days_from_now 0; the fake must too. Recordings do not validate new inputs either."
+
+  - id: q8
+    text: "Your fake get_progress returns the field 'next' while the real tool returns 'next_lesson'. With the fake, the agent tells a new learner they have finished every available lesson. Which practice catches this kind of drift earliest?"
+    options:
+      - "Running the fake-based suite more times"
+      - "A contract check that compares the fake's output fields and types with a fresh recording of the real tool, run on a schedule"
+      - "Raising temperature so the agent explores more"
+      - "Adding an LLM judge that grades the final answer"
+    answer: 1
+    why: "Contract drift is a difference between the double and the real tool. Only a comparison with the real contract finds it; more runs, temperature or a judge all test against the same wrong fake."
+
+  - id: q9
+    text: "You inject a TimeoutError into get_progress using the fake-tool harness, and run_agent raises instead of returning an answer. What should you do with this result?"
+    options:
+      - "Ignore it; timeouts are a performance topic"
+      - "Change the fake to raise ToolError instead, so the test passes"
+      - "Mark the agent as broken because the model failed to handle the timeout"
+      - "Report it as a robustness finding: only ToolError and TypeError become error results, other exceptions escape the loop; attach the reproduction and keep an xfail test until the expected behaviour is decided"
+    answer: 3
+    why: "The crash is in the loop code, not the model. Through the API it would become a server error instead of an honest answer, and retries could duplicate writes. Changing the fake to make the test pass hides the finding."
+
+  - id: q10
+    text: "Under agent_loop, the progress goal uses 6 times as many model calls as the healthy run but about 10 times the tokens. Why?"
+    options:
+      - "The demo model writes longer outputs when it loops"
+      - "Each call re-sends the system prompt, the goal and every earlier action and result, so input per call grows linearly and total tokens grow roughly with the square of the calls"
+      - "Tool results are cached, so later calls are cheaper and the estimate is wrong"
+      - "max_steps adds a fixed penalty of tokens per step"
+    answer: 1
+    why: "The context grows by about 71 tokens per step on the study agent. Summing a linearly growing input over n calls gives quadratic growth, which is why cost estimates of steps times one call are too low."
+
+  - id: q11
+    text: "With agent_loop and max_steps 6, every run stops at 6 steps with stop_reason 'max_steps' and final_answer null. A teammate says the cap worked, so there is no bug. What is the best response?"
+    options:
+      - "The cap protected cost, but the user got no answer, which breaks rule 5; a run that ends on the cap is a failure, and the budget rule, loop detection and the cap each need their own tests"
+      - "Agreed; the step cap is the only control needed for loops"
+      - "Raise max_steps to 12 so the agent has time to finish"
+      - "The cap failed, because six steps were used"
+    answer: 0
+    why: "The hard cap is code and held. The agent's own budget rule was removed by the bug, so it never answered. Raising the cap only makes the loop more expensive."
+
+  - id: q12
+    text: "With agent_excess_agency, read-only goals create reviews. The team proposes to fix it by adding a stronger sentence to the system prompt. As a tester, what do you recommend?"
+    options:
+      - "Accept it, because the prompt is where the rule already lives"
+      - "Remove schedule_review from the app entirely"
+      - "Enforce the permission in code outside the model (offer or allow the write tool only when the goal or role permits it), and keep tests that read-only goals produce zero writes in the trajectory and in the reviews table"
+      - "Ask the model at the end of each run whether it wrote anything"
+    answer: 2
+    why: "Prompt rules are requests that change with prompts and models; least privilege in code holds regardless. Tests on the trajectory and the world verify the guard, and removing the feature or asking the model are not real controls."

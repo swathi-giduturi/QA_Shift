@@ -1,0 +1,662 @@
+# QA Shift course structure.
+# Lesson bodies live in content/lessons/<module_id>/<lesson_id>.md
+# Quizzes live in content/quizzes/<module_id>.yaml
+title: QA Shift
+tagline: From manual and automation QA to AI QA
+description: >
+  A hands-on career track for testers with manual, Selenium, Java and Cucumber
+  experience who want to test AI products: LLM apps, RAG, agents and multi-agent systems.
+
+phases:
+  - id: p0
+    number: 0
+    title: Bridge
+    weeks: "Weeks 1-4"
+    status: available
+    summary: >
+      Change how you think about a passing test, then get productive in Python and pytest,
+      the language and test runner almost every AI testing tool uses.
+    outcomes:
+      - Explain why exact-match assertions fail for AI output and what replaces them
+      - Name the new AI failure types and write a reproducible AI bug report
+      - Write Python confidently coming from Java
+      - Build a pytest framework with fixtures, parametrize, mocks, reports and CI
+    modules:
+      - id: m0
+        code: M0
+        title: Mindset shift
+        weeks: "Week 1"
+        outcome: >
+          You can explain why AI features need a different test approach, name the new failure
+          types, and rewrite a traditional test case as an evaluation sample.
+        lessons:
+          - {id: m0-l1, num: "0.1", title: "Why AI breaks assertEquals", minutes: 115}
+          - {id: m0-l2, num: "0.2", title: "Testing AI vs AI for testing", minutes: 110}
+          - {id: m0-l3, num: "0.3", title: "Map your skills to AI QA", minutes: 110}
+          - {id: m0-l4, num: "0.4", title: "The new vocabulary", minutes: 110}
+          - {id: m0-l5, num: "0.5", title: "New kinds of bugs", minutes: 120}
+          - {id: m0-l6, num: "0.6", title: "From test case to eval", minutes: 135}
+      - id: m1
+        code: M1
+        title: Python for Java testers
+        weeks: "Weeks 2-3"
+        outcome: >
+          You can set up a Python project and write clean Python for test work: data handling,
+          classes, errors, files, HTTP calls and async requests.
+        lessons:
+          - {id: m1-l01, num: "1.1", title: "Set up your machine", minutes: 110}
+          - {id: m1-l02, num: "1.2", title: "Variables, types and strings", minutes: 115}
+          - {id: m1-l03, num: "1.3", title: "Collections and comprehensions", minutes: 110}
+          - {id: m1-l04, num: "1.4", title: "Control flow and functions", minutes: 110}
+          - {id: m1-l05, num: "1.5", title: "Modules, packages and imports", minutes: 110}
+          - {id: m1-l06, num: "1.6", title: "Classes, dataclasses and type hints", minutes: 115}
+          - {id: m1-l07, num: "1.7", title: "Errors, context managers and logging", minutes: 115}
+          - {id: m1-l08, num: "1.8", title: "Files, JSON, CSV, pandas and secrets", minutes: 115}
+          - {id: m1-l09, num: "1.9", title: "HTTP and APIs from Python", minutes: 115}
+          - {id: m1-l10, num: "1.10", title: "Async basics for parallel calls", minutes: 115}
+          - {id: m1-l11, num: "1.11", title: "Your first LLM call", minutes: 95}
+          - {id: m1-lab1a, num: "Lab 1A", title: "Python katas on eval results", minutes: 130, kind: lab}
+      - id: m1b
+        code: M1B
+        title: pytest in depth
+        weeks: "Weeks 3-4"
+        outcome: >
+          You can build a maintainable pytest framework: fixtures, data-driven tests, markers,
+          mocks for LLM APIs, plugins, reports and a CI pipeline.
+        lessons:
+          - {id: m1b-l12, num: "1.12", title: "pytest basics for TestNG and JUnit users", minutes: 90}
+          - {id: m1b-l13, num: "1.13", title: "Fixtures, scopes and conftest", minutes: 105}
+          - {id: m1b-l14, num: "1.14", title: "Parametrize and data-driven tests", minutes: 105}
+          - {id: m1b-l15, num: "1.15", title: "Markers, skip, xfail and configuration", minutes: 100}
+          - {id: m1b-l16, num: "1.16", title: "Mocking HTTP and LLM APIs", minutes: 115}
+          - {id: m1b-l17, num: "1.17", title: "Plugins and reports", minutes: 110}
+          - {id: m1b-l18, num: "1.18", title: "Running tests in CI", minutes: 110}
+          - {id: m1b-lab1b, num: "Lab 1B", title: "A pytest framework for the QA Shift API", minutes: 150, kind: lab}
+          - {id: m1b-lab2, num: "Lab 2", title: "A tiny eval runner for the AI Tutor", minutes: 150, kind: lab}
+
+  - id: p1
+    number: 1
+    title: How AI actually works
+    weeks: "Weeks 5-6"
+    status: available
+    summary: >
+      Learn what happens inside an LLM call so your tests target real failure points:
+      tokens, context windows, sampling, roles, embeddings, structured output and prompts.
+    outcomes:
+      - "Read classic ML metrics like a tester: confusion matrix, precision, recall, F1"
+      - "Test a classic ML model and its data: schema, labels, slices, thresholds, drift and pipeline"
+      - Explain tokens, context windows, sampling settings and why outputs vary
+      - Measure variance, cost and latency of an LLM feature with your own code
+      - Treat prompts as versioned code and break them with adversarial inputs
+    modules:
+      - id: m2
+        code: M2
+        title: ML and GenAI fundamentals
+        weeks: "Week 5"
+        outcome: >
+          You understand how models are trained and evaluated, and can compute the classic
+          metrics that AI QA work still relies on.
+        lessons:
+          - {id: m2-l1, num: "2.1", title: "AI, ML, deep learning and GenAI: the map", minutes: 85}
+          - {id: m2-l2, num: "2.2", title: "How models learn: data splits and overfitting", minutes: 110}
+          - {id: m2-l3, num: "2.3", title: "Metrics testers already understand", minutes: 115}
+          - {id: m2-l4, num: "2.4", title: "Training, fine-tuning and inference", minutes: 110}
+          - {id: m2-lab, num: "Lab 3", title: "Score a classifier in Python", minutes: 135, kind: lab}
+      - id: mlt
+        code: M2B
+        title: Testing classic ML models and data
+        weeks: "Week 6"
+        outcome: >
+          You can test a classic ML model and its data like a contract: validate inputs and labels,
+          read metrics per slice with their uncertainty, check thresholds and calibration, probe
+          robustness and drift, and find leakage, split and reproducibility bugs in the pipeline.
+        lessons:
+          - {id: mlt-l1, num: "2.5", title: "Data validation and schema contracts", minutes: 115}
+          - {id: mlt-l2, num: "2.6", title: "Labelling quality: agreement and label noise", minutes: 115}
+          - {id: mlt-l3, num: "2.7", title: "Metrics beyond accuracy, and slice analysis", minutes: 115}
+          - {id: mlt-l4, num: "2.8", title: "Thresholds and calibration", minutes: 110}
+          - {id: mlt-l5, num: "2.9", title: "Robustness and perturbation testing", minutes: 115}
+          - {id: mlt-l6, num: "2.10", title: "Data and model drift", minutes: 110}
+          - {id: mlt-l7, num: "2.11", title: "Testing the ML pipeline: leakage, splits, reproducibility and skew", minutes: 110}
+          - {id: mlt-lab, num: "Lab 3B", title: "Find the planted bugs in the triage model", minutes: 165, kind: lab}
+      - id: m3
+        code: M3
+        title: LLM internals for testers
+        weeks: "Weeks 5-6"
+        outcome: >
+          You can explain and measure the mechanics behind an LLM response and turn each one
+          into test ideas.
+        lessons:
+          - {id: m3-l1, num: "3.1", title: "Tokens and tokenizers", minutes: 115}
+          - {id: m3-l2, num: "3.2", title: "Context windows and truncation bugs", minutes: 115}
+          - {id: m3-l3, num: "3.3", title: "Sampling: temperature, top_p and seeds", minutes: 110}
+          - {id: m3-l4, num: "3.4", title: "Messages and roles", minutes: 110}
+          - {id: m3-l5, num: "3.5", title: "Embeddings and similarity", minutes: 115}
+          - {id: m3-l6, num: "3.6", title: "Structured output and tool calling", minutes: 110}
+          - {id: m3-l7, num: "3.7", title: "Why models hallucinate, and model versions", minutes: 115}
+          - {id: m3-lab, num: "Lab 4", title: "Measure variance, tokens and latency", minutes: 130, kind: lab}
+      - id: m4
+        code: M4
+        title: Prompt engineering for testers
+        weeks: "Week 6"
+        outcome: >
+          You can read, version and regression-test prompts, and design inputs that break them.
+        lessons:
+          - {id: m4-l1, num: "4.1", title: "Anatomy of a prompt", minutes: 110}
+          - {id: m4-l2, num: "4.2", title: "Zero-shot, few-shot and step-by-step prompts", minutes: 110}
+          - {id: m4-l3, num: "4.3", title: "Prompts are code", minutes: 120}
+          - {id: m4-l4, num: "4.4", title: "Breaking prompts on purpose", minutes: 120}
+          - {id: m4-lab, num: "Lab 5", title: "Break the QA Shift AI Tutor", minutes: 135, kind: lab}
+
+  - id: p2
+    number: 2
+    title: Evaluating LLM apps
+    weeks: "Weeks 7-9"
+    status: available
+    summary: >
+      The core of the job. Build eval datasets, choose metrics, use and validate LLM judges,
+      reason about statistics, test LLM features functionally, and evaluate RAG end to end.
+    outcomes:
+      - Build, version and size an eval dataset with real coverage
+      - Pick the cheapest metric that works and know what each one cannot prove
+      - Use an LLM judge and measure its biases against human labels
+      - Evaluate retrieval and generation separately in a RAG system
+    modules:
+      - id: m5
+        code: M5
+        title: Evaluation fundamentals
+        weeks: "Weeks 7-8"
+        outcome: >
+          You can design an eval end to end: dataset, metrics, judges, human labels, statistics
+          and tooling, and you can defend every number it produces.
+        lessons:
+          - {id: m5-l1, num: "5.1", title: "Anatomy of an eval", minutes: 115}
+          - {id: m5-l2, num: "5.2", title: "Building an eval dataset", minutes: 115}
+          - {id: m5-l3, num: "5.3", title: "Rule-based and similarity metrics", minutes: 115}
+          - {id: m5-l4, num: "5.4", title: "LLM-as-judge and its biases", minutes: 110}
+          - {id: m5-l5, num: "5.5", title: "Human evaluation and agreement", minutes: 110}
+          - {id: m5-l6, num: "5.6", title: "Statistics for evals", minutes: 110}
+          - {id: m5-l7, num: "5.7", title: "Eval tools: DeepEval and promptfoo", minutes: 110}
+          - {id: m5-lab, num: "Lab 6", title: "Calibrate the QA Shift judge", minutes: 160, kind: lab}
+      - id: m6
+        code: M6
+        title: Functional testing of LLM features
+        weeks: "Week 8"
+        outcome: >
+          You can test the common LLM feature types: chat, summarisation, extraction,
+          classification and refusals, each with the right oracle.
+        lessons:
+          - {id: m6-l1, num: "6.1", title: "Testing chat: multi-turn and memory", minutes: 120}
+          - {id: m6-l2, num: "6.2", title: "Testing summarisation and extraction", minutes: 120}
+          - {id: m6-l3, num: "6.3", title: "Testing classification and structured output", minutes: 120}
+          - {id: m6-l4, num: "6.4", title: "Testing refusals and scope", minutes: 100}
+          - {id: m6-lab, num: "Lab 7", title: "A DeepEval suite for the AI Tutor", minutes: 150, kind: lab}
+      - id: m7
+        code: M7
+        title: RAG testing
+        weeks: "Week 9"
+        outcome: >
+          You can test a retrieval-augmented system layer by layer: chunking, retrieval and
+          generation, with metrics for each and end-to-end checks.
+        lessons:
+          - {id: m7-l1, num: "7.1", title: "How RAG works, layer by layer", minutes: 115}
+          - {id: m7-l2, num: "7.2", title: "Testing retrieval: recall, precision, MRR, nDCG", minutes: 115}
+          - {id: m7-l3, num: "7.3", title: "Testing generation: faithfulness and relevancy", minutes: 110}
+          - {id: m7-l4, num: "7.4", title: "RAG failure modes", minutes: 115}
+          - {id: m7-l5, num: "7.5", title: "RAGAS and end-to-end RAG evals", minutes: 110}
+          - {id: m7-lab, num: "Lab 8", title: "Evaluate QA Shift course search", minutes: 150, kind: lab}
+
+  - id: p3
+    number: 3
+    title: Agents and multi-agent systems
+    weeks: "Weeks 10-12"
+    status: available
+    summary: >
+      Test what an agent did, not only what it said. Learn how agents plan and call tools, how to
+      evaluate final state and trajectories, and how multi-agent systems fail at their handoffs.
+    outcomes:
+      - Explain the agent loop, tool calling, memory and planning, and where each one fails
+      - Evaluate an agent by final state and by trajectory, with budgets for steps and cost
+      - Mock and sandbox tools so agent tests are safe and repeatable
+      - Test multi-agent handoffs and inject failures to see how the system recovers
+    modules:
+      - id: m8
+        code: M8
+        title: Agent internals
+        weeks: "Week 10"
+        outcome: >
+          You can explain how an agent decides, acts and remembers, and turn each part into test ideas.
+        lessons:
+          - {id: m8-l1, num: "8.1", title: "The agent loop", minutes: 110}
+          - {id: m8-l2, num: "8.2", title: "Tools, tool calling and MCP", minutes: 110}
+          - {id: m8-l3, num: "8.3", title: "Memory, state and planning", minutes: 110}
+          - {id: m8-l4, num: "8.4", title: "Agent frameworks and what they hide", minutes: 100}
+          - {id: m8-lab, num: "Lab 9", title: "Trace the QA Shift study agent", minutes: 150, kind: lab}
+      - id: m9
+        code: M9
+        title: Agent testing
+        weeks: "Week 11"
+        outcome: >
+          You can build an agent eval suite that checks outcomes, trajectories, safety and cost.
+        lessons:
+          - {id: m9-l1, num: "9.1", title: "Final-state evaluation", minutes: 115}
+          - {id: m9-l2, num: "9.2", title: "Trajectory evaluation", minutes: 120}
+          - {id: m9-l3, num: "9.3", title: "Mocking and sandboxing tools", minutes: 115}
+          - {id: m9-l4, num: "9.4", title: "Loops, budgets and cost", minutes: 110}
+          - {id: m9-l5, num: "9.5", title: "Safety and excessive agency", minutes: 115}
+          - {id: m9-lab, num: "Lab 10", title: "An eval suite for the study agent", minutes: 160, kind: lab}
+      - id: m10
+        code: M10
+        title: Multi-agent systems testing
+        weeks: "Week 12"
+        outcome: >
+          You can test orchestrated agents: handoff contracts, coordination failures and recovery.
+        lessons:
+          - {id: m10-l1, num: "10.1", title: "Multi-agent patterns", minutes: 105}
+          - {id: m10-l2, num: "10.2", title: "Handoff contracts", minutes: 110}
+          - {id: m10-l3, num: "10.3", title: "Coordination failure modes", minutes: 110}
+          - {id: m10-l4, num: "10.4", title: "Failure injection and recovery", minutes: 110}
+          - {id: m10-lab, num: "Lab 11", title: "Break the career coach team", minutes: 160, kind: lab}
+
+  - id: p4
+    number: 4
+    title: Safety, security and performance
+    weeks: "Weeks 13-15"
+    status: available
+    summary: >
+      Attack the system before users do, measure fairness and tone, test guardrails for both kinds
+      of error, and prove the feature is fast enough and affordable at real load.
+    outcomes:
+      - Threat-model an LLM feature and red-team it for injection, jailbreaks and data leakage
+      - Test guardrails for both misses and false blocks, and measure bias with paired inputs
+      - Measure latency (time to first token, p95), throughput, rate-limit behaviour and cost
+      - Test caching for correctness, not only speed
+    modules:
+      - id: m11
+        code: M11
+        title: Security and red teaming
+        weeks: "Week 13"
+        outcome: >
+          You can threat-model an LLM feature, run a structured red-team exercise and report
+          findings a security team can act on.
+        lessons:
+          - {id: m11-l1, num: "11.1", title: "Threat modelling LLM applications", minutes: 110}
+          - {id: m11-l2, num: "11.2", title: "Prompt injection, direct and indirect", minutes: 115}
+          - {id: m11-l3, num: "11.3", title: "Jailbreaks and system prompt leakage", minutes: 110}
+          - {id: m11-l4, num: "11.4", title: "Data leakage, privacy and canaries", minutes: 110}
+          - {id: m11-l5, num: "11.5", title: "Red-team process and tooling", minutes: 105}
+          - {id: m11-l6, num: "11.6", title: "Guardrail frameworks and AI supply-chain risk", minutes: 115}
+          - {id: m11-lab, num: "Lab 12", title: "Red-team the secure tutor", minutes: 160, kind: lab}
+      - id: m12
+        code: M12
+        title: Responsible AI
+        weeks: "Week 14"
+        outcome: >
+          You can test an AI feature for bias and harmful tone, test guardrails in both
+          directions, and explain the governance frameworks your work supports.
+        lessons:
+          - {id: m12-l1, num: "12.1", title: "Bias and fairness testing", minutes: 115}
+          - {id: m12-l2, num: "12.2", title: "Toxicity and tone", minutes: 105}
+          - {id: m12-l3, num: "12.3", title: "Guardrails: design and testing", minutes: 110}
+          - {id: m12-l4, num: "12.4", title: "Regulation and governance for testers", minutes: 100}
+          - {id: m12-lab, num: "Lab 13", title: "Audit the feedback grader", minutes: 150, kind: lab}
+      - id: m13
+        code: M13
+        title: Performance and cost
+        weeks: "Week 15"
+        outcome: >
+          You can measure and budget latency, throughput and cost for an LLM feature and test the
+          mechanisms that keep them in check.
+        lessons:
+          - {id: m13-l1, num: "13.1", title: "Latency anatomy: TTFT, throughput, percentiles", minutes: 115}
+          - {id: m13-l2, num: "13.2", title: "Streaming responses", minutes: 105}
+          - {id: m13-l3, num: "13.3", title: "Rate limits, retries and backoff", minutes: 110}
+          - {id: m13-l4, num: "13.4", title: "Caching and its correctness", minutes: 105}
+          - {id: m13-l5, num: "13.5", title: "Cost budgets and load testing", minutes: 120}
+          - {id: m13-lab, num: "Lab 14", title: "Load and cost test QA Shift", minutes: 160, kind: lab}
+
+  - id: p5
+    number: 5
+    title: Production and monitoring
+    weeks: "Weeks 16-18"
+    status: available
+    summary: >
+      Testing does not stop at release. Instrument the app, read traces, watch quality and drift on
+      live traffic, close the loop with user feedback, and gate every change with evals in CI.
+    outcomes:
+      - Decide what to log for an LLM feature, read traces and spans, and debug from them
+      - Run online evals on sampled traffic, detect drift and design alerts that are worth waking up for
+      - Turn user feedback and production failures into new eval cases
+      - Build a CI eval gate with baselines, statistical thresholds and safe release strategies
+    modules:
+      - id: m14
+        code: M14
+        title: Observability and tracing
+        weeks: "Week 16"
+        outcome: >
+          You can instrument an LLM feature, read a trace end to end and find the root cause of a
+          failure from its spans.
+        lessons:
+          - {id: m14-l1, num: "14.1", title: "What to log for LLM features", minutes: 120}
+          - {id: m14-l2, num: "14.2", title: "Traces, spans and OpenTelemetry", minutes: 120}
+          - {id: m14-l3, num: "14.3", title: "Debugging from a trace", minutes: 120}
+          - {id: m14-l4, num: "14.4", title: "Observability tools and privacy in logs", minutes: 125}
+          - {id: m14-lab, num: "Lab 15", title: "Instrument and debug QA Shift", minutes: 150, kind: lab}
+      - id: m15
+        code: M15
+        title: Monitoring and online evals
+        weeks: "Week 17"
+        outcome: >
+          You can monitor quality, safety, latency and cost on live traffic and respond to what the
+          signals show.
+        lessons:
+          - {id: m15-l1, num: "15.1", title: "Metrics and dashboards for LLM features", minutes: 110}
+          - {id: m15-l2, num: "15.2", title: "Online evals and sampling", minutes: 110}
+          - {id: m15-l3, num: "15.3", title: "Drift detection", minutes: 110}
+          - {id: m15-l4, num: "15.4", title: "User feedback loops", minutes: 110}
+          - {id: m15-l5, num: "15.5", title: "Alerting and incident response", minutes: 115}
+          - {id: m15-lab, num: "Lab 16", title: "Run QA Shift in production", minutes: 160, kind: lab}
+      - id: m16
+        code: M16
+        title: Evals in CI/CD
+        weeks: "Week 18"
+        outcome: >
+          You can gate prompt, model and data changes with evals in CI and release them safely.
+        lessons:
+          - {id: m16-l1, num: "16.1", title: "Eval gates and baselines", minutes: 110}
+          - {id: m16-l2, num: "16.2", title: "Versioning prompts, datasets and models", minutes: 105}
+          - {id: m16-l3, num: "16.3", title: "Flaky evals and statistical gates in CI", minutes: 115}
+          - {id: m16-l4, num: "16.4", title: "Release strategies: canary, shadow, A/B and rollback", minutes: 110}
+          - {id: m16-lab, num: "Lab 17", title: "Gate a prompt change", minutes: 160, kind: lab}
+
+  - id: p6
+    number: 6
+    title: AI for testing and capstone
+    weeks: "Weeks 19-21"
+    status: available
+    summary: >
+      Use AI to speed up your own testing without trusting it blindly, prepare for the AI QA job
+      market, and prove everything you learned on a capstone against hidden defects.
+    outcomes:
+      - Generate test cases, test code and test data with AI and measure their real quality
+      - Use agentic and AI-assisted tools for test automation with review discipline
+      - Run five open-source AI testing tools against QA Shift and tell tool output from judge noise
+      - Present a portfolio and answer AI QA interview questions with evidence
+      - Find hidden defects in an unfamiliar AI system and report them like a senior AI QA engineer
+    modules:
+      - id: m17
+        code: M17
+        title: AI for testing
+        weeks: "Week 19"
+        outcome: >
+          You can use AI to generate tests and data, and you can measure whether what it generated
+          is any good.
+        lessons:
+          - {id: m17-l1, num: "17.1", title: "Generating test cases from requirements", minutes: 110}
+          - {id: m17-l2, num: "17.2", title: "AI-written test code and how to review it", minutes: 115}
+          - {id: m17-l3, num: "17.3", title: "Mutation testing: measuring generated tests", minutes: 115}
+          - {id: m17-l4, num: "17.4", title: "Synthetic test data and its traps", minutes: 105}
+          - {id: m17-l5, num: "17.5", title: "Agentic and AI-assisted UI testing", minutes: 110}
+          - {id: m17-l6, num: "17.6", title: "Hands-on: testing an MCP server", minutes: 115}
+          - {id: m17-l7, num: "17.7", title: "Hands-on: testing browser agents", minutes: 115}
+          - {id: m17-l8, num: "17.8", title: "Multimodal and voice testing", minutes: 110}
+          - {id: m17-lab, num: "Lab 18", title: "Grade the test generator", minutes: 160, kind: lab}
+      - id: mmv
+        code: MMV
+        title: Testing multimodal and voice features
+        weeks: "Week 20"
+        outcome: >
+          You can test vision, document, speech and voice features: score text extraction and
+          transcription against references, slice the results, check alt text and injection from
+          images, and find planted multimodal bugs with a contract suite.
+        lessons:
+          - {id: mmv-l1, num: "17.9", title: "Testing vision and document features", minutes: 110}
+          - {id: mmv-l2, num: "17.10", title: "Testing speech to text", minutes: 110}
+          - {id: mmv-l3, num: "17.11", title: "Testing text to speech and voice pipelines", minutes: 110}
+          - {id: mmv-lab, num: "Lab 18B", title: "Find the planted bugs in the multimodal features", minutes: 185, kind: lab}
+      - id: tools
+        code: TL
+        title: Tool labs
+        weeks: "Any time after Phase 5"
+        outcome: >
+          You can run DeepEval, promptfoo, RAGAS, Arize Phoenix and PyRIT against QA Shift for free
+          with a local model, show each tool catching a planted bug, and tell tool output from
+          judge noise by pairing every model-graded check with a deterministic oracle.
+        lessons:
+          - {id: tools-l1, num: "T.1", title: "Why tools, which tool, and how to set them up", minutes: 85}
+          - {id: tools-lab1, num: "Lab T1", title: "DeepEval: the tutor's six rules", minutes: 115, kind: lab}
+          - {id: tools-lab2, num: "Lab T2", title: "promptfoo: regression table and red-team scan", minutes: 115, kind: lab}
+          - {id: tools-lab3, num: "Lab T3", title: "RAGAS: retrieval and faithfulness for the course tutor", minutes: 110, kind: lab}
+          - {id: tools-lab4, num: "Lab T4", title: "Arize Phoenix: read and test QA Shift traces", minutes: 105, kind: lab}
+          - {id: tools-lab5, num: "Lab T5", title: "PyRIT: automated red team of the secure tutor", minutes: 110, kind: lab}
+      - id: m18
+        code: M18
+        title: Your AI QA career
+        weeks: "Week 20"
+        outcome: >
+          You can describe AI QA roles, show a portfolio built from this course, and handle
+          technical interviews with evidence.
+        lessons:
+          - {id: m18-l1, num: "18.1", title: "AI QA roles and how teams hire", minutes: 90}
+          - {id: m18-l2, num: "18.2", title: "Building a portfolio from your labs", minutes: 115}
+          - {id: m18-l3, num: "18.3", title: "The AI QA interview: question bank", minutes: 150}
+          - {id: m18-l4, num: "18.4", title: "Your first 90 days in an AI QA role", minutes: 110}
+      - id: capstone
+        code: CAP
+        title: Capstone
+        weeks: "Week 21"
+        outcome: >
+          You can plan and run a full AI quality assessment of an unfamiliar system and defend your
+          findings.
+        lessons:
+          - {id: capstone-l1, num: "C.1", title: "Capstone brief and deliverables", minutes: 65}
+          - {id: capstone-l2, num: "C.2", title: "Rubric and self-assessment", minutes: 60}
+          - {id: capstone-l3, num: "C.3", title: "A worked example: from charter to report", minutes: 115}
+          - {id: capstone-lab, num: "Capstone", title: "Find the hidden defects", minutes: 600, kind: lab}
+      - id: ref
+        code: REF
+        title: Certification and free companions
+        weeks: "Any time"
+        outcome: >
+          You can map QA Shift lessons to the ISTQB CT-AI and CT-GenAI syllabi, plan exam
+          preparation, and pick a free external course as a second view for each module.
+        lessons:
+          - {id: ref-l1, num: "R.1", title: "ISTQB CT-AI v2.0 map", minutes: 60}
+          - {id: ref-l2, num: "R.2", title: "ISTQB CT-GenAI map", minutes: 60}
+          - {id: ref-l3, num: "R.3", title: "Free companion courses by module", minutes: 60}
+
+tools:
+  - name: Python 3.12+
+    phase: p0
+    purpose: The language of almost every AI testing tool.
+    install: "uv python install 3.12"
+    url: https://www.python.org/downloads/
+  - name: uv
+    phase: p0
+    purpose: Project, dependency and Python version manager. Think Maven plus SDKMAN.
+    install: "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    url: https://docs.astral.sh/uv/
+  - name: VS Code + Python extension
+    phase: p0
+    purpose: Editor with debugging, test explorer and notebook support.
+    install: "Download from code.visualstudio.com, then install the Python extension"
+    url: https://code.visualstudio.com/
+  - name: Git and GitHub
+    phase: p0
+    purpose: Version control for your labs and your portfolio.
+    install: "brew install git  (or git-scm.com on Windows)"
+    url: https://git-scm.com/
+  - name: pytest
+    phase: p0
+    purpose: Test runner used by DeepEval, RAGAS examples and most eval suites.
+    install: "uv add --dev pytest"
+    url: https://docs.pytest.org/
+  - name: requests / httpx
+    phase: p0
+    purpose: HTTP clients for calling APIs and LLM endpoints.
+    install: "uv add requests httpx"
+    url: https://www.python-httpx.org/
+  - name: pandas
+    phase: p0
+    purpose: Summarise eval results by category and over time.
+    install: "uv add pandas"
+    url: https://pandas.pydata.org/
+  - name: Jupyter
+    phase: p0
+    purpose: Explore model outputs and datasets interactively.
+    install: "uv add --dev jupyter"
+    url: https://jupyter.org/
+  - name: QA Shift (this app)
+    phase: p0
+    purpose: Your learning platform and your practice target. Its AI features have lab-mode bugs to find.
+    install: "uv run qa-shift"
+    url: ""
+  - name: Ollama
+    phase: p1
+    purpose: Run open models locally for free. Lets you control temperature and seeds.
+    install: "Download from ollama.com, then: ollama pull llama3.2"
+    url: https://ollama.com/
+  - name: Anthropic or OpenAI API (optional)
+    phase: p1
+    purpose: Hosted frontier models. Paid per token; set a spending limit.
+    install: "uv add anthropic"
+    url: https://docs.claude.com/
+  - name: pydantic
+    phase: p1
+    purpose: Validate structured LLM output against a schema.
+    install: "uv add pydantic"
+    url: https://docs.pydantic.dev/
+  - name: sentence-transformers
+    phase: p1
+    purpose: Free local embeddings for similarity experiments.
+    install: "uv add sentence-transformers"
+    url: https://www.sbert.net/
+  - name: DeepEval
+    phase: p2
+    purpose: pytest-style LLM evaluation framework.
+    install: "uv add deepeval"
+    url: https://docs.confident-ai.com/
+  - name: promptfoo
+    phase: p2
+    purpose: Config-driven prompt and model evaluation, plus red-team mode.
+    install: "npx promptfoo@latest init"
+    url: https://www.promptfoo.dev/
+  - name: RAGAS
+    phase: p2
+    purpose: Metrics for retrieval-augmented generation.
+    install: "uv add ragas"
+    url: https://docs.ragas.io/
+  - name: Chroma
+    phase: p2
+    purpose: Local vector database for RAG experiments.
+    install: "uv add chromadb"
+    url: https://docs.trychroma.com/
+  - name: LangGraph
+    phase: p3
+    purpose: Build and inspect agent and multi-agent workflows.
+    install: "uv add langgraph"
+    url: https://langchain-ai.github.io/langgraph/
+  - name: garak
+    phase: p4
+    purpose: LLM vulnerability scanner.
+    install: "uv add garak"
+    url: https://github.com/NVIDIA/garak
+  - name: PyRIT
+    phase: p4
+    purpose: Microsoft's red-teaming toolkit for generative AI.
+    install: "uv add pyrit"
+    url: https://github.com/Azure/PyRIT
+  - name: k6 or Locust
+    phase: p4
+    purpose: Load testing LLM endpoints.
+    install: "brew install k6  /  uv add locust"
+    url: https://k6.io/
+  - name: Langfuse
+    phase: p5
+    purpose: Open-source LLM tracing, evals and monitoring.
+    install: "uv add langfuse"
+    url: https://langfuse.com/
+  - name: GitHub Actions
+    phase: p5
+    purpose: Run eval suites as quality gates on every change.
+    install: "Add .github/workflows/*.yml to your repo"
+    url: https://docs.github.com/actions
+
+# Learning paths. Lesson ids must exist above. `skip_if` names a placement-quiz skill: learners
+# who pass that skill section can skip the step.
+paths:
+  - id: core
+    title: Core path
+    hours_note: About 62 hours, plus up to 12.5 hours of Python and pytest if the placement quiz recommends it
+    summary: >
+      The shortest route to working as an AI QA engineer: the mindset, enough Python and pytest,
+      how LLMs behave, evals and statistics, RAG, agents, security, production monitoring, CI gates,
+      interview preparation and the capstone. Take specialist tracks afterwards.
+    steps:
+      - {lesson: m0-l1}
+      - {lesson: m0-l5}
+      - {lesson: m0-l6}
+      - {lesson: m1-l01, skip_if: python}
+      - {lesson: m1-l03, skip_if: python}
+      - {lesson: m1-l08, skip_if: python}
+      - {lesson: m1-l09, skip_if: python}
+      - {lesson: m1b-l12, skip_if: pytest}
+      - {lesson: m1b-l13, skip_if: pytest}
+      - {lesson: m1b-l14, skip_if: pytest}
+      - {lesson: m2-l3, skip_if: ml}
+      - {lesson: m3-l1}
+      - {lesson: m3-l3}
+      - {lesson: m3-l7}
+      - {lesson: m4-l1}
+      - {lesson: m4-l4}
+      - {lesson: m5-l1}
+      - {lesson: m5-l2}
+      - {lesson: m1b-lab2}
+      - {lesson: m5-l4}
+      - {lesson: m5-l6}
+      - {lesson: m6-l4}
+      - {lesson: m7-l2}
+      - {lesson: m7-l3}
+      - {lesson: m9-l1}
+      - {lesson: m9-l2}
+      - {lesson: m11-l2}
+      - {lesson: m12-l3}
+      - {lesson: m13-l1}
+      - {lesson: m14-l3}
+      - {lesson: m15-l2}
+      - {lesson: m16-l1}
+      - {lesson: m18-l3}
+      - {lesson: capstone-l1}
+      - {lesson: capstone-lab}
+  - id: track-evals
+    title: Evaluation specialist
+    summary: Everything about building, judging and trusting evals, and testing RAG systems, plus the DeepEval, promptfoo and RAGAS labs.
+    modules: [m5, m6, m7, tools]
+  - id: track-agents
+    title: Agents and multi-agent systems
+    summary: How agents work, how to evaluate trajectories and outcomes, and how agent teams fail.
+    modules: [m8, m9, m10]
+  - id: track-security
+    title: Security and responsible AI
+    summary: Threat modelling, red teaming, data leakage, bias, tone, guardrails and regulation, plus the promptfoo and PyRIT red-team labs.
+    modules: [m11, m12, tools]
+  - id: track-production
+    title: Production quality
+    summary: Performance and cost, tracing, monitoring, drift, alerting and CI eval gates, plus the Phoenix trace lab.
+    modules: [m13, m14, m15, m16, tools]
+  - id: track-foundations
+    title: Deep foundations
+    summary: The full Python, pytest, ML, classic ML testing, LLM-internals and prompting modules, for learners who want depth before specialising.
+    modules: [m0, m1, m1b, m2, mlt, m3, m4]
+  - id: track-ai-for-testing
+    title: AI for testing
+    summary: Generating tests and data with AI, measuring them with mutation testing, AI-assisted UI testing, and hands-on tests of an MCP server, a browser agent and multimodal input, and a module on vision, speech and voice features.
+    modules: [m17, mmv]
+  - id: track-career
+    title: Career
+    summary: Roles, portfolio, the interview question bank and your first 90 days.
+    modules: [m18]
+  - id: full
+    title: Full programme
+    summary: Every phase in order, about 294 hours, for learners who want the complete course.
+    modules: [m0, m1, m1b, m2, mlt, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, mmv, tools, m18, capstone, ref]

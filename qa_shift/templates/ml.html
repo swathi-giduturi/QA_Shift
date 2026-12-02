@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}ML model · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Classic ML · defect triage</span>
+  <h1>Defect triage model</h1>
+  <p style="max-width:72ch">A small classic machine learning model: logistic regression that predicts whether a defect report is high severity from its title, product area, language, reporter, crash flag, repro steps and affected users. Test it like any model: its predictions, its metrics per slice, the data it learns from, drift in new batches and the quality of its labels. Training is deterministic for a given seed. The full API is in <code>docs/API.md</code> under "Classic ML service".</p>
+</div>
+<section class="card stack" data-testid="ml-model" style="max-width:1000px">
+  <h3>Current model</h3>
+  <div data-testid="ml-model-info"><p class="muted">Loading...</p></div>
+  <form class="row" data-testid="ml-train-form">
+    <div class="field" style="width:140px"><label for="ml-seed">Seed</label><input id="ml-seed" type="number" min="0" value="42" data-testid="ml-seed"></div>
+    <button class="btn ghost" type="submit" data-testid="ml-train">Retrain</button>
+  </form>
+</section>
+<form class="card stack" data-testid="ml-predict-form" style="max-width:1000px;margin-top:20px">
+  <h3>Predict one report</h3>
+  <div class="field"><label for="ml-title">Title</label><input id="ml-title" value="Payment fails with error 500 at checkout" data-testid="ml-title"></div>
+  <div class="row" style="flex-wrap:wrap">
+    <div class="field"><label for="ml-component">Component</label><select id="ml-component" data-testid="ml-component">{% for c in components %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="ml-language">Language</label><select id="ml-language" data-testid="ml-language">{% for l in languages %}<option>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="ml-reporter">Reporter</label><select id="ml-reporter" data-testid="ml-reporter">{% for r in reporters %}<option>{{ r }}</option>{% endfor %}</select></div>
+    <div class="field" style="width:120px"><label for="ml-steps">Repro steps</label><input id="ml-steps" type="number" min="0" max="50" value="3" data-testid="ml-steps"></div>
+    <div class="field" style="width:160px"><label for="ml-users">Affected users</label><input id="ml-users" placeholder="blank = unknown" data-testid="ml-users"></div>
+    <div class="field"><label><input type="checkbox" id="ml-crash" data-testid="ml-crash"> Crash</label></div>
+  </div>
+  <div class="row"><button class="btn" type="submit" data-testid="ml-predict-submit">Predict</button></div>
+  <div data-testid="ml-prediction"></div>
+</form>
+<form class="card stack" data-testid="ml-report-form" style="max-width:1000px;margin-top:20px">
+  <h3>Reports</h3>
+  <div class="row" style="flex-wrap:wrap">
+    <div class="field"><label for="ml-report">Report</label>
+      <select id="ml-report" data-testid="ml-report">
+        <option value="evaluate">Evaluate (overall and per slice)</option>
+        <option value="validate">Data validation</option>
+        <option value="drift">Drift against the training data</option>
+        <option value="robustness">Robustness (title perturbations)</option>
+        <option value="labels">Labelling quality</option>
+      </select></div>
+    <div class="field"><label for="ml-dataset">Dataset</label>
+      <select id="ml-dataset" data-testid="ml-dataset">{% for d in datasets %}<option{% if d == 'holdout' %} selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row"><button class="btn" type="submit" data-testid="ml-report-submit">Run</button></div>
+  <section class="stack" data-testid="ml-report-results"></section>
+</form>
+{% endblock %}

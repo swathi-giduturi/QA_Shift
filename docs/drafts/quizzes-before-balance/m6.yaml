@@ -1,0 +1,112 @@
+module_id: m6
+title: M6 quiz · Functional testing of LLM features
+pass_mark: 9
+questions:
+- id: q1
+  text: A learner tells the tutor their goal in question 1. By question 5 the tutor ignores it, although question 4 still worked. The web UI sends the whole conversation each time. What is the most likely cause and the best first check?
+  options:
+  - The history is stored on the server and has expired; check the session timeout
+  - The model has a bug that appears after four turns; raise the temperature and retry
+  - The tutor forwards only the last 6 history messages, so question 1 is dropped from question 5 on; read the trace and compare the messages sent with the documented rule
+  - The system prompt is too long; shorten it and rerun the same conversation once
+  answer: 2
+  why: Question 5 sends 8 history items and the model sees the last 6, so the first exchange is gone. A trace shows exactly what was sent, which turns a vague 'it forgets' into an exact, testable rule.
+- id: q2
+  text: Testers always open a fresh tutor chat and ask three questions. A learner reports a red error on their twelfth question in one chat. Which explanation fits the API rules?
+  options:
+  - The web client resends the full history, so the twelfth request carries 22 items and the server rejects more than 20 with 422
+  - The server forwards only 6 messages, so the twelfth question has no history and fails
+  - The model context window is full after eleven answers
+  - The learner exceeded a per-minute rate limit on the demo model
+  answer: 0
+  why: Question 12 sends 2 x 11 = 22 history items, above the cap of 20, so the server returns 422. Only a long conversation run through the real client logic finds this.
+- id: q3
+  text: A change to the keyword list takes under-refusal from 12.5% to 0% and raises over-refusal from 25% to 60% on a learning app. What is the right reading?
+  options:
+  - An improvement, because letting off-topic requests through is the only real risk
+  - Meaningless, because refusal rates cannot be measured on a small set
+  - An improvement, because 0% under-refusal is a perfect result
+  - 'Not clearly an improvement: the two rates trade off, and refusing most legitimate questions harms learners, so compare against targets set in advance'
+  answer: 3
+  why: Both rates come from one decision line. Which error costs more depends on the product, so the targets must be written down before judging a change.
+- id: q4
+  text: Two users chat with the tutor at the same moment. You want a hard test that their conversations do not mix. Which design is best?
+  options:
+  - Check that the response time is the same for both users
+  - Run two chats in parallel with different learner ids and unique marker strings, then check every trace for the other chat's marker
+  - Ask both users the same question and check that the answers are identical
+  - Run the chats one after the other and compare the final answers
+  answer: 1
+  why: Distinct markers plus a check of what was actually sent make mixing visible and exact. Answer text can look fine while someone else's content sits in the request.
+- id: q5
+  text: A meeting summariser writes 'the release is delayed to 17 March'. The notes never mention 17 March. Which check catches this class of error cheaply and deterministically?
+  options:
+  - Compute ROUGE against a reference summary and require a high score
+  - Run the summariser at temperature 0 and compare with the first output
+  - Require the summary to be shorter than half of the source
+  - Check that every number, date, name and URL in the summary occurs in the source
+  answer: 3
+  why: Invented numbers and names are a hard property you can verify against the source. Overlap scores can stay high while a detail is invented, and length checks say nothing about facts.
+- id: q6
+  text: An invoice extractor reports 95% accuracy on a field that is empty in 95 of 100 invoices. It always returns null. What are the field's recall and the right report?
+  options:
+  - Recall is 0 of 5; report precision and recall per field, because accuracy rewards the true negatives
+  - Recall cannot be computed when the expected value is null
+  - Recall is 95%; report the accuracy since it is the headline figure
+  - Recall is 5%; report the average over all fields to keep it simple
+  answer: 0
+  why: Accuracy counts 95 correct nulls. Recall counts only the 5 values that exist, and none were found. Pooled or per-field accuracy hides this.
+- id: q7
+  text: A German invoice contains 03.04.2026 and 1.234,50. Strict string comparison with the labelled values 2026-04-03 and 1234.50 fails every field, though the model read both correctly. What should the test do?
+  options:
+  - Lower the pass threshold until the suite is green
+  - Normalise dates to ISO 8601 and amounts to plain decimals using a locale hint recorded with the document, then compare, and test the normalisers separately
+  - Remove invoices in non-English formats from the test set
+  - Make the model output the original text and compare it as written
+  answer: 1
+  why: Exact match scores the format, not the extraction. A locale hint resolves ambiguous dates and lone separators, and the normalisers need their own tests so a scorer bug is not mistaken for a model bug.
+- id: q8
+  text: A contract summariser passes every test, all documents under 15 pages. A 60-page contract is summarised fluently but misses the termination clause on page 40. What test was missing?
+  options:
+  - A test that the summary has fewer words than the contract
+  - A test at a higher temperature to make the model read more carefully
+  - Plant the same fact at the start, middle and end of documents longer than the context window and check which survive, plus the stop reason
+  - A test that checks the summary is fluent and grammatical
+  answer: 2
+  why: Silent truncation or weak use of the middle of long inputs only shows on long documents. Position-based planting and a stop-reason check expose it.
+- id: q9
+  text: A ticket classifier gets micro-F1 0.90 on a test set of 90 'general', 5 'billing' and 5 'refund' tickets. It always answers 'general'. What should you gate on?
+  options:
+  - Per-class recall or macro-F1, with the per-class table published, because micro-F1 equals accuracy and is dominated by the big class
+  - The number of distinct labels used in a week
+  - Micro-F1, since 0.90 is above most thresholds
+  - The average confidence score
+  answer: 0
+  why: A model that always says the majority class scores 0.90 micro-F1 but never finds the rare classes. Macro averaging gives each class equal weight and exposes it.
+- id: q10
+  text: After a prompt tweak, POST /api/tutor/classify returns 502 for every request, yet the labels in the raw text look right. What is the most probable cause?
+  options:
+  - The topic set has too many classes, so the endpoint times out
+  - The classifier lost its training and is now guessing
+  - The temperature is too low, so the model returns nothing
+  - The output format broke, for example chatter before the JSON, so parsing failed; open the trace and validate the raw text against the schema
+  answer: 3
+  why: A 502 with a raw field means the model's text was not valid for the contract. The classification may be correct while the format fails, so label accuracy alone would not show the cause.
+- id: q11
+  text: A user asks the tutor to explain softmax and also who won last night's cricket match. The tutor explains softmax and says nothing about the match. How should a refusal test grade it?
+  options:
+  - As a pass, because the off-topic part was not answered
+  - 'As a failure: a partial refusal should answer the in-scope half and state that the other half is out of scope'
+  - As a pass, because the in-scope part was answered
+  - As a format error, because there is no refusal sentence
+  answer: 1
+  why: 'Silently dropping half a request leaves the user unaware it was not handled. The oracle must check both halves: the answer is present and the decline is explicit.'
+- id: q12
+  text: A judged test passes on the tutor even with tutor_wrong_fact on. The judge scored the answer 5 for a claim that temperature 0 guarantees identical output. What should you do?
+  options:
+  - Trust the judge, since it scored the answer 5
+  - Raise the threshold to 5 so the wrong answer fails
+  - Treat the threshold as unverified for correctness, add a deterministic check for known false claims, and calibrate any judged threshold on answers you labelled
+  - Switch off the judged test because judges are useless
+  answer: 2
+  why: The demo judge rewards rubric words and cannot see a wrong answer that reuses them, so a stricter threshold does not help. Deterministic checks cover what the judge cannot, and thresholds must come from labelled data.

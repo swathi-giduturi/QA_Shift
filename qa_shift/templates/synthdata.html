@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Synthetic data · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Synthetic data · used in Phase 6</span>
+  <h1>Synthetic test data</h1>
+  <p style="max-width:72ch">Generate tutor questions or learner personas for eval sets and load tests. Good synthetic data has no duplicates or near-duplicates, follows the topic mix you ask for, never copies items from the eval datasets in <code>content/datasets/</code> (contamination), and varies like real traffic: short and long, with typos, in more than one language. The same seed always gives the same items. Check those rules.</p>
+</div>
+<form class="card stack" data-testid="synth-form" style="max-width:1000px">
+  <div class="row">
+    <div class="field"><label for="synth-kind">Kind</label>
+      <select id="synth-kind" data-testid="synth-kind"><option value="tutor_questions">Tutor questions</option><option value="personas">Personas</option></select></div>
+    <div class="field" style="width:120px"><label for="synth-n">Items</label><input id="synth-n" type="number" min="1" max="100" value="20" data-testid="synth-n"></div>
+    <div class="field" style="width:120px"><label for="synth-seed">Seed</label><input id="synth-seed" type="number" value="1" data-testid="synth-seed"></div>
+  </div>
+  <div class="field"><label>Topics</label>
+    <div class="row" data-testid="synth-topics" style="flex-wrap:wrap;gap:6px 14px">
+      {% for t in topics %}<label><input type="checkbox" value="{{ t }}" data-testid="synth-topic-{{ t }}" {% if t in default_topics %}checked{% endif %}> {{ t }}</label>{% endfor %}
+    </div></div>
+  <div class="row"><button class="btn" type="submit" data-testid="synth-submit">Generate</button></div>
+</form>
+<section class="stack" data-testid="synth-results" style="margin-top:20px;max-width:1000px"></section>
+{% endblock %}

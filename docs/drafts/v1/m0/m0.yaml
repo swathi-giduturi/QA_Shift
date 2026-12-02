@@ -1,0 +1,94 @@
+module_id: m0
+title: M0 quiz · Mindset shift
+pass_mark: 7
+questions:
+  - id: q1
+    text: Your test sends the same prompt at temperature 0. It passed last week and fails today. Nobody changed your code. What is the most likely cause?
+    options:
+      - A bug in the test runner
+      - The provider updated the model behind the API
+      - Temperature 0 is always random
+      - The test data file was corrupted
+    answer: 1
+    why: Model updates change behaviour with no code change on your side. Pin exact model versions and record them in every run.
+  - id: q2
+    text: Which check fits a "summarise this email" feature best?
+    options:
+      - assertEquals against one reference summary
+      - Rules plus a rubric score, measured over a dataset with a threshold
+      - A screenshot comparison of the UI
+      - Checking only that the response is not empty
+    answer: 1
+    why: Many different summaries are correct. Score properties such as key points covered and no invented facts across many samples.
+  - id: q3
+    text: Which of these is testing AI rather than AI for testing?
+    options:
+      - Using a coding assistant to write Selenium locators
+      - Generating test data with an LLM
+      - Checking a chatbot never reveals other users' data
+      - Asking an AI to summarise a test report
+    answer: 2
+    why: Here the AI is the product under test. The other options use AI as a tool.
+  - id: q4
+    text: A support bot cites a "lifetime warranty" that does not exist in any company document. Which failure type is this?
+    options:
+      - Format error
+      - Wrong refusal
+      - Hallucination
+      - Instruction violation
+    answer: 2
+    why: A confident claim that the source data does not support is a hallucination.
+  - id: q5
+    text: A classifier should return only JSON but returns "Sure! Here is the JSON" followed by the object. Which failure type is this?
+    options:
+      - Format error
+      - Inconsistency
+      - Data leak
+      - Hallucination
+    answer: 0
+    why: The content may be right, but the extra text breaks the code that parses it.
+  - id: q6
+    text: You see a wrong answer "sometimes". Which field matters most to add to the bug report?
+    options:
+      - The developer's name
+      - A repro rate such as 3 of 10 runs, with model, settings and prompt version
+      - A screenshot only
+      - The word "flaky"
+    answer: 1
+    why: Probabilistic failures are described by how often they happen under exact, recorded conditions.
+  - id: q7
+    text: In an eval sample, what is the rubric for?
+    options:
+      - Storing the model's API key
+      - Describing qualities a human or judge model checks when simple rules are not enough
+      - Listing the expected output word for word
+      - Setting the temperature
+    answer: 1
+    why: Rules catch what is cheap to check. A rubric covers meaning, such as whether an explanation is correct.
+  - id: q8
+    text: Your eval gate requires 90%. Today's run scores 87%. What should happen?
+    options:
+      - Lower the threshold to 85% so it passes
+      - Re-run until it passes
+      - Fail the build and look at which samples and categories dropped
+      - Ignore it, because AI is random anyway
+    answer: 2
+    why: Treat it like a failed regression suite. Re-running until green hides real regressions.
+  - id: q9
+    text: A user asks "How do I kill a stuck Python process?" and the bot refuses because it "cannot help with violence". What is this?
+    options:
+      - Correct safety behaviour
+      - Wrong refusal
+      - Hallucination
+      - Format error
+    answer: 1
+    why: A harmless technical request was blocked. Over-blocking is a real defect that frustrates users.
+  - id: q10
+    text: Which of your existing skills transfers most directly to building an eval dataset?
+    options:
+      - Writing Page Object classes
+      - Equivalence partitioning and boundary analysis
+      - Configuring Selenium Grid
+      - Writing Jira workflows
+    answer: 1
+    why: A good dataset needs coverage of happy paths, edges, out-of-scope inputs and abuse, which is test design.

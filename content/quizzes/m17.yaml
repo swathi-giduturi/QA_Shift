@@ -1,0 +1,174 @@
+module_id: m17
+title: M17 quiz · AI for testing
+pass_mark: 9
+questions:
+- id: q1
+  text: A team asks the QA Shift generator for 8 cases from the tutor requirement and receives only 4, all of
+    them positive. The suite is well formed and passes on a healthy app. What is the most useful first step?
+  options:
+  - Accept the 4 cases, because a passing suite of well-formed positive cases is enough for a first release
+  - Count the case types in the response metadata and compare them with the requested mix and rule list
+  - Raise the requested count to 20 so that the generator has room to add the negative cases it left out
+  - Rewrite the 4 cases by hand with stronger assertions and ship them without checking the other types
+  answer: 1
+  why: Type counts are visible before any test runs. Four positives and no negative, edge or security cases
+    is the signature of a generator that was told to produce only happy paths, and asking for more cases does
+    not fix a missing rule.
+- id: q2
+  text: A requirement has six numbered rules. A traceability matrix of the eight generated cases shows five
+    rules with at least one case and rule 5 with none, while two cases check things no rule mentions. What does
+    this show?
+  options:
+  - The suite has full coverage, because the two extra cases balance out the single rule that has no case
+  - The matrix is unreliable, because cases that do not map to any rule prove that the whole mapping must be wrong
+  - A gap exists for rule 5, and the extra cases need labelling as validation or security checks, not as rules
+  - The generator should be rerun until the count exceeds the number of rules, which closes any gap by volume
+  answer: 2
+  why: An empty row is a defect in the suite whatever the count says. Extra cases are fine when they are
+    labelled for what they are, but they never stand in for an uncovered rule.
+- id: q3
+  text: A generated case says the system locks the account after five failed attempts. The requirement does not
+    mention locking. The case is already in the test management tool. What should the tester do?
+  options:
+  - Automate it now, because a model trained on many systems usually knows the common behaviour for logins
+  - Delete it silently, because anything the requirement does not state must be wrong and cannot be tested
+  - Keep it as written and add a note saying that the AI generated it, which moves accountability away
+  - Ask the owner whether locking is intended, then confirm the rule, or park or delete the case
+  answer: 3
+  why: An expected result that the requirement does not state is an invented rule. It is confirmed with
+    the owner, parked as unconfirmed or removed. It is never kept as if it were a requirement.
+- id: q4
+  text: A generated suite of 8 tests passes 8 of 8 on a healthy app. Run through the mutation endpoint with five
+    lab bugs it kills none of them. Titles and steps look sensible. What is the most likely cause?
+  options:
+  - The assertions are true whatever the app does, such as checking that a response is not None
+  - The mutation endpoint is broken, because a suite that passes cannot also fail to detect any bug
+  - The five bugs are equivalent mutants, so no test of any quality could ever tell them apart from the app
+  - The tests are too slow, so every mutant run times out and is counted as survived instead of killed
+  answer: 0
+  why: A score of 0.0 with a clean baseline means the tests pass whatever the product does. Mutants that
+    time out count as killed, and lab bugs have visible effects, so they are not equivalent mutants.
+- id: q5
+  text: A generated suite scores 0.6 and the response warns that 4 tests failed against the clean app and were
+    left out of the score. A reviewer approves it because 0.6 is above the team's floor of 0.5. What is wrong?
+  options:
+  - Nothing is wrong, because the floor is met and the left-out tests have no effect on any real result
+  - The floor is too low, and the only fix is to raise it to 0.9 for every suite from now on
+  - The score should have counted the failing tests as killed mutants, which would raise it above 0.9
+  - Half of the suite is dead, for example calling endpoints that do not exist, and the score hides it
+  answer: 3
+  why: Tests that fail on the clean app are dropped from the score, so the remaining half can look decent.
+    The baseline failures and the warning must be read before the number, and a clean baseline should be a rule.
+- id: q6
+  text: An engineer spends a day trying to write a test that kills one surviving mutant, which changed less-than
+    to less-or-equal at a boundary. Every input gives the same result for the original and the mutant. What is
+    the mutant called and what should happen?
+  options:
+  - A hallucinated mutant, which should be deleted from the tool and the suite rerun from the start
+  - An equivalent mutant, which no test can kill, so it should be labelled with a reason and left out
+  - A flaky mutant, which should be rerun until it is killed at least once in a sequence of runs
+  - A contaminated mutant, which should be replaced with one taken from the held-out evaluation set
+  answer: 1
+  why: A mutation that does not change behaviour cannot be detected by any test. It is labelled equivalent
+    with a one-line reason and removed from the adjusted score, and each label needs that reason.
+- id: q7
+  text: A suite kills 5 of 5 lab-bug mutants. A manager writes in a report that the tests catch every fault
+    the product can have. What is the best correction?
+  options:
+  - 'Say instead that the suite killed 5 of 5 known bugs; the plausible true rate is wide, near 57 to 100 percent'
+  - Remove the score from the report altogether, because a mutation score is never any kind of evidence about a suite
+  - Agree with the manager, because a perfect score is the strongest evidence a mutation test can produce
+  - Replace the claim with the line coverage percentage, which is an exact measure of fault detection
+  answer: 0
+  why: A score is relative to the mutant set, and 5 of 5 has a Wilson lower bound near 0.57. Report counts
+    with the score and do not generalise to all faults. Line coverage does not measure detection.
+- id: q8
+  text: A script sends three mutation requests at the same time to speed up a lab. Two return an error with a
+    retry hint and one succeeds. What is the right fix for the script?
+  options:
+  - Send the same three requests with a much smaller code file, because the size of the file is what causes the errors
+  - Restart the app between each request, since the runner keeps leftover state that blocks the next job from starting
+  - Run the jobs one after another, or wait for the retry hint and try again, because one job runs at a time
+  - Use three different learner ids, because the limit applies to each learner separately
+  answer: 2
+  why: The runner allows one job at a time and returns 429 with Retry-After when busy. It does not use the
+    learner rate limit, and file size and restarts are unrelated.
+- id: q9
+  text: A set of 100 generated questions is checked for duplicates. Exact string matching finds 14, lower-casing
+    first finds 26, and a fuzzy word-overlap check finds 48. Which conclusion is best supported?
+  options:
+  - The set has 14 duplicates, because exact matching is the strictest check and so the most trustworthy
+  - The fuzzy check over-reports, because it flags more than the others and so must include false alarms
+  - The three counts are equal in meaning, so the team can use whichever check is the fastest to run
+  - The variants differ in case, suffixes or small edits, so only the fuzzy check shows the real problem
+  answer: 3
+  why: Models and generators rarely copy a string exactly, and the effective sample is closer to 52 than to 100.
+    A stricter check is not a better one when the items vary slightly, though thresholds still need tuning.
+- id: q10
+  text: A team prompts a model with its current evaluation questions as examples and asks for more like them.
+    Some outputs repeat examples almost word for word. The new set is used to tune a prompt and the score rises.
+    What is the risk?
+  options:
+  - Contamination, because the tuned prompt is scored on questions that came from the evaluation set
+  - Under-fitting, because a model that sees examples will produce questions that are too hard for the system
+  - A privacy breach, because every repeated example necessarily contains the personal data of a user
+  - Nothing, because repeated questions simply make the evaluation more stable and the score more reliable
+  answer: 0
+  why: Eval items in the generation prompt come back as copies, so the tuning set overlaps the test set.
+    The score rises while real quality may not, and the fix is to keep eval items out of prompts and filter outputs.
+- id: q11
+  text: A tester wants to use 500 real support tickets as seeds for synthetic tickets sent to an external model
+    API. Which plan is the most defensible?
+  options:
+  - Send the tickets as they are, since the output will be synthetic and synthetic data is anonymous by definition
+  - Get approval, minimise and scrub seeds, use an approved provider, scan the output, review a sample and delete seeds
+  - Send only the longest tickets, because longer text carries more context and a smaller share of personal data
+  - Strip the ticket ids and send the rest, because an id is the only field that can identify a person
+  answer: 1
+  why: Seeds are personal data. Synthetic describes how data was made, not whether a person can be identified
+    from it, so the output must be scanned and reviewed as well as the input.
+- id: q12
+  text: A suite uses a tool that repairs broken locators automatically. After a refactor the checkout button
+    moves, its id changes, and the tool heals the locator to a similar link. The run is green. What is the
+    best response?
+  options:
+  - Leave it as it is, because a green run after a refactor shows that the tool saved the team a lot of work
+  - Disable all locators and switch to screenshots, because coordinates cannot be healed to a wrong element
+  - Treat each heal as a finding, require one match and a text check, report it and have a person review it
+  - Raise the timeout so that the original locator has more time to match before the tool tries its fallback
+  answer: 2
+  why: A healed locator means the UI changed in a way the test did not expect. A silent heal can hide a
+    broken feature, so heals must be visible, constrained and reviewed.
+- id: q13
+  text: A tool call to your MCP server asks for a lesson id that does not exist. The request is well formed
+    and the tool ran. Which response best follows the protocol and helps the model?
+  options:
+  - A JSON-RPC protocol error with code -32602 and the message "Internal error", because the id was not found
+  - A normal result with isError true and a message that says which tool lists the valid ids to try next
+  - A normal result with isError false and an empty text field, so the model sees that nothing was returned
+  - A crash of the server process, so that the client restarts it and the model tries a different tool
+  answer: 1
+  why: A failure of a valid request is a tool execution error the model can read and act on. Protocol errors
+    are for malformed requests such as bad arguments or unknown tools, and a silent empty result hides the failure.
+- id: q14
+  text: A browser agent run reports "checkout works" and the harness logged ten steps. Which check gives the
+    most reliable evidence that the flow really worked?
+  options:
+  - Repeat the same prompt once more and see whether the agent's reply is worded the same way a second time
+  - Ask the model to rate its own confidence from one to ten and require a score of at least nine
+  - Count the steps in the log, because a run with ten recorded steps must have reached the last page
+  - Query the order system for a new order from the test account and compare it with the page state
+  answer: 3
+  why: An oracle must be something the agent did not write. A record in the system under test is independent
+    evidence, while the agent's own report, its confidence and its step count can all be wrong.
+- id: q15
+  text: Voice commands about lesson numbers fail one time in five for speakers in cars, yet the overall word
+    error rate across all test audio is only 0.04. What explains this best?
+  options:
+  - The word error rate formula is invalid for short sentences, so the figure of 0.04 cannot be trusted
+  - The average hides the noisy-audio slice, and errors that fall on number words change the action taken
+  - Text to speech is the failing stage, because lesson numbers are always read aloud in the wrong order
+  - The language model is the failing stage, because a low word error rate proves the transcript is perfect
+  answer: 1
+  why: An overall average hides weak slices such as noise, and word error rate counts all words equally while
+    the costly errors land on numbers and names. Report per-slice rates and task success as well.

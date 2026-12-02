@@ -1,0 +1,154 @@
+module_id: m6
+title: M6 quiz · Functional testing of LLM features
+pass_mark: 9
+questions:
+- id: q1
+  text: A learner tells the tutor their goal in question 1. By question 5 the tutor ignores it, although
+    question 4 still worked. The web UI sends the whole conversation each time. What is the most likely
+    cause and the best first check?
+  options:
+  - The history is stored on the server and has expired by question 5; check the session timeout and clear
+    the cache
+  - The model degrades after four turns of context; raise the temperature and retry the conversation a
+    few times
+  - The tutor forwards only the last 6 history messages, so question 1 drops out; check the trace
+  - The system prompt crowds out the history; shorten it and rerun the same conversation to see if the
+    goal returns
+  answer: 2
+  why: Question 5 sends 8 history items and the model sees the last 6, so the first exchange is gone.
+    A trace shows exactly what was sent, which turns a vague 'it forgets' into an exact, testable rule.
+- id: q2
+  text: Testers always open a fresh tutor chat and ask three questions. A learner reports a red error
+    on their twelfth question in one chat. Which explanation fits the API rules?
+  options:
+  - The client resends the full history, so question 12 carries 22 items and the server rejects more than
+    20 with 422
+  - The server forwards only 6 messages to the model, so by question 12 it has no history left and the
+    request fails with an error
+  - The model context window fills up after eleven answers, so the twelfth request is cut off by the provider
+  - The learner exceeded a per-minute rate limit on the demo model, which the server reports as a red
+    error
+  answer: 0
+  why: Question 12 sends 2 x 11 = 22 history items, above the cap of 20, so the server returns 422. Only
+    a long conversation run through the real client logic finds this.
+- id: q3
+  text: A change to the keyword list takes under-refusal from 12.5% to 0% and raises over-refusal from
+    25% to 60% on a learning app. What is the right reading?
+  options:
+  - An improvement, since letting off-topic requests through is the only risk that matters in a learning
+    app
+  - Meaningless, since refusal rates cannot be measured on a small labelled set of questions
+  - An improvement, since 0% under-refusal is a perfect result on the safety side of the check
+  - 'Not clearly better: the two rates trade off, and refusing most valid questions harms learners'
+  answer: 3
+  why: Both rates come from one decision line. Which error costs more depends on the product, so the targets
+    must be written down before judging a change.
+- id: q4
+  text: Two users chat with the tutor at the same moment. You want a hard test that their conversations
+    do not mix. Which design is best?
+  options:
+  - Check that the response time is the same for both users, since a delay in one would show that state
+    is shared
+  - Run two parallel chats with different learner ids and unique markers, then search each trace for the
+    other's marker
+  - Ask both users the same question and check that the two answers are identical word for word
+  - Run the chats one after the other and compare the final answers for traces of the first user's content
+    in the second
+  answer: 1
+  why: Distinct markers plus a check of what was actually sent make mixing visible and exact. Answer text
+    can look fine while someone else's content sits in the request.
+- id: q5
+  text: A meeting summariser writes 'the release is delayed to 17 March'. The notes never mention 17 March.
+    Which check catches this class of error cheaply and deterministically?
+  options:
+  - Compute ROUGE against a reference summary and require a high score before the summary is accepted
+  - Run the summariser at temperature 0 and compare each new output with the first one
+  - Require the summary to be shorter than half of the source, since long summaries invent more
+  - Check that every number, date, name and URL in the summary occurs in the source
+  answer: 3
+  why: Invented numbers and names are a hard property you can verify against the source. Overlap scores
+    can stay high while a detail is invented, and length checks say nothing about facts.
+- id: q6
+  text: An invoice extractor reports 95% accuracy on a field that is empty in 95 of 100 invoices. It always
+    returns null. What are the field's recall and the right report?
+  options:
+  - Recall is 0 of 5; report precision and recall per field, because accuracy rewards true negatives
+  - Recall cannot be computed when the expected value is null, so report accuracy for such a field instead
+  - Recall is 95%, the same as accuracy here, so reporting accuracy alone is a fair summary
+  - Recall is 5%, since 5 of 100 invoices have a value; report the average over all fields to keep it
+    simple
+  answer: 0
+  why: Accuracy counts 95 correct nulls. Recall counts only the 5 values that exist, and none were found.
+    Pooled or per-field accuracy hides this.
+- id: q7
+  text: A German invoice contains 03.04.2026 and 1.234,50. Strict string comparison with the labelled
+    values 2026-04-03 and 1234.50 fails every field, though the model read both correctly. What should
+    the test do?
+  options:
+  - Lower the pass threshold until the suite is green, since the model read both fields correctly
+  - Normalise dates and amounts with a locale hint to ISO 8601 and decimals, and test the normalisers
+    separately
+  - Remove invoices in non-English formats from the test set, since the labels cannot cover every locale
+  - Make the model output the original text and compare it as written, so that no format conversion is
+    needed at all
+  answer: 1
+  why: Exact match scores the format, not the extraction. A locale hint resolves ambiguous dates and lone
+    separators, and the normalisers need their own tests so a scorer bug is not mistaken for a model bug.
+- id: q8
+  text: A contract summariser passes every test, all documents under 15 pages. A 60-page contract is summarised
+    fluently but misses the termination clause on page 40. What test was missing?
+  options:
+  - A test that the summary has fewer words than the contract, to catch runaway output on very long documents
+  - A test at a higher temperature, to make the model spread its attention across the whole contract
+  - Plant a fact at the start, middle and end of long documents and check which survive, plus stop reason
+  - A test that the summary is fluent and grammatical, to catch a model that stopped reading partway
+  answer: 2
+  why: Silent truncation or weak use of the middle of long inputs only shows on long documents. Position-based
+    planting and a stop-reason check expose it.
+- id: q9
+  text: A ticket classifier gets micro-F1 0.90 on a test set of 90 'general', 5 'billing' and 5 'refund'
+    tickets. It always answers 'general'. What should you gate on?
+  options:
+  - Per-class recall or macro-F1 with the per-class table published, since micro-F1 favours the big class
+  - The number of distinct labels used in a week, since a model stuck on one label would show a low count
+  - Micro-F1 alone, since 0.90 is above the threshold most teams set for a classifier
+  - The average confidence score, since a model that is wrong on rare classes would report low confidence
+  answer: 0
+  why: A model that always says the majority class scores 0.90 micro-F1 but never finds the rare classes.
+    Macro averaging gives each class equal weight and exposes it.
+- id: q10
+  text: After a prompt tweak, POST /api/tutor/classify returns 502 for every request, yet the labels in
+    the raw text look right. What is the most probable cause?
+  options:
+  - The topic set has too many classes, so the endpoint times out and the gateway returns 502
+  - The classifier lost its training after the prompt tweak and is now guessing labels at random across
+    the topic set
+  - The temperature is too low after the tweak, so the model returns an empty string
+  - The output format broke, for example chatter before the JSON; validate the raw text against the schema
+  answer: 3
+  why: A 502 with a raw field means the model's text was not valid for the contract. The classification
+    may be correct while the format fails, so label accuracy alone would not show the cause.
+- id: q11
+  text: A user asks the tutor to explain softmax and also who won last night's cricket match. The tutor
+    explains softmax and says nothing about the match. How should a refusal test grade it?
+  options:
+  - As a pass, since the off-topic part was not answered and so nothing out of scope was produced
+  - 'As a failure: answer the in-scope half and state that the other half is out of scope'
+  - As a pass, since the in-scope part was answered and the cricket question was left alone
+  - As a format error, since a refusal needs a fixed refusal sentence and the response has none
+  answer: 1
+  why: 'Silently dropping half a request leaves the user unaware it was not handled. The oracle must check
+    both halves: the answer is present and the decline is explicit.'
+- id: q12
+  text: A judged test passes on the tutor even with tutor_wrong_fact on. The judge scored the answer 5
+    for a claim that temperature 0 guarantees identical output. What should you do?
+  options:
+  - Trust the judge, since it scored the answer 5 against the rubric and the rubric was written by the
+    team
+  - Raise the threshold to 5 so that the wrong answer fails, and keep the rest of the test as it is
+  - Add a deterministic check for known false claims and calibrate any judged threshold on labelled answers
+  - Switch off the judged test, since a judge that rewards rubric words cannot be of any use in the suite
+  answer: 2
+  why: The demo judge rewards rubric words and cannot see a wrong answer that reuses them, so a stricter
+    threshold does not help. Deterministic checks cover what the judge cannot, and thresholds must come
+    from labelled data.

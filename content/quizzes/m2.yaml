@@ -1,0 +1,146 @@
+module_id: m2
+title: M2 quiz · ML and GenAI fundamentals
+pass_mark: 9
+questions:
+- id: q1
+  text: A support assistant keeps sending refund questions to the shipping flow, although the answer-writing
+    model produces fluent, correct text once it is in the right flow. Where should you look first, and
+    how do you test it?
+  options:
+  - At the answer-writing LLM, with a rubric-based eval of its tone, fluency and accuracy
+  - At the intent classifier, scored on a labelled question set with a confusion matrix
+  - At the temperature setting, by running each prompt ten times and comparing outputs
+  - 'Nowhere specific: routing errors in AI pipelines cannot be tested with fixed cases'
+  answer: 1
+  why: The failure is in routing, which is a discriminative component with a known correct label per input.
+    Draw the pipeline, find the component, and test it by counting against labelled examples. Rewriting
+    the writing model's prompt fixes the wrong box.
+- id: q2
+  text: A recommender is trained to maximise clicks. After release it promotes sensational headlines and
+    user satisfaction falls, yet the click metric is up. What is the best description of this failure?
+  options:
+  - Underfitting, because the model is too simple to capture user preferences
+  - Data leakage between the training set and the test set during evaluation
+  - 'Reward hacking: it optimised the metric as written, not the goal intended'
+  - Concept drift in the input features since the headlines changed after launch
+  answer: 2
+  why: The system did exactly what it was rewarded for. The tester's job is to ask for the cheapest way
+    to score well without achieving the goal, and to track secondary metrics such as satisfaction and
+    complaints.
+- id: q3
+  text: A team tried 40 prompt and setting variants, scoring each on the same 200-example test set, and
+    shipped the best at 91%. A fresh set of 200 examples scores 84%. What is the most accurate explanation?
+  options:
+  - Repeated selection on the test set spent it, so 91% was an optimistic estimate
+  - The fresh set is harder by definition, since new examples always score lower
+  - The model overfitted to the fresh 200 examples during the second scoring run
+  - Accuracy is not a valid metric for comparing prompt variants of the same model
+  answer: 0
+  why: Every look at the test set to make a decision uses it up. Use a validation set for decisions and
+    keep a sealed test set for the final claim. The gap between 91% and 84% is the cost of selection.
+- id: q4
+  text: Ticket data holds 150 customers, each with three near-identical tickets. A random split by row
+    gives 99% test accuracy; splitting by customer gives 64%. What does the 99% measure?
+  options:
+  - Real-world accuracy, because a random split gives an unbiased estimate
+  - The model's calibration, meaning how well confidence matches correctness
+  - The effect of label noise only, since the three tickets per customer share one label
+  - 'Memorisation of near-copies: most test rows had a twin in the training set'
+  answer: 3
+  why: This is duplicate leakage. A random row split puts near-copies on both sides, so the test measures
+    memory. Splitting by group (customer) gives the honest estimate of 64%.
+- id: q5
+  text: A fraud model was validated on a random sample from months 1 to 6 and scored well. It performed
+    badly in month 8 after attackers changed tactics. Which statement is correct?
+  options:
+  - The model was too small, so adding more layers would have fixed the month 8 drop
+  - A same-period random holdout hides drift; evaluate on later data and monitor
+  - The test set should have been used for tuning so the model could adapt faster
+  - Cross-validation with more folds would have predicted the month 8 drop in advance
+  answer: 1
+  why: The relationship between inputs and the correct answer changed. Honest on the past, silent about
+    the future. Forward-in-time splits and a drift monitor, with fresh labels or proxy signals, are the
+    controls. More folds still sample the same period.
+- id: q6
+  text: Out of 1,000 emails, 10 are spam. Model A always predicts "not spam". Model B catches 8 spam emails
+    but also flags 20 real emails. Which statement is true?
+  options:
+  - 'Model B is better: recall 0.80 against 0.00, though its accuracy is lower'
+  - Model A is better, because its accuracy of 0.990 beats 0.978 for model B
+  - Both are equally good because accuracy is above 97 percent for each of them
+  - Model B has precision 0.80, since it caught 8 of the 10 spam emails
+  answer: 0
+  why: Accuracy is dominated by the majority class. Model A catches nothing. Model B's recall is 8 of
+    10 and its precision is 8 of 28, about 0.29. Always read the confusion matrix on imbalanced data.
+- id: q7
+  text: A safety guardrail checked 200 replies, of which 40 were really unsafe. It flagged 50 replies,
+    and 30 of those were really unsafe. A product owner asks what share of the blocked replies were actually
+    unsafe. Which metric answers that, and what is its value?
+  options:
+  - Recall, 0.75
+  - Accuracy, 0.85
+  - Precision, 0.60
+  - Specificity, 0.875
+  answer: 2
+  why: Precision is TP divided by everything flagged, 30 of 50, which is 0.60. Recall is 30 of 40 unsafe
+    replies, 0.75. Accuracy is 170 of 200, 0.85. Specificity is 140 of 160 safe replies, 0.875.
+- id: q8
+  text: A false alarm costs 1 unit and a missed fraud costs 50. At threshold 0.3 the counts are 400 false
+    positives and 5 false negatives; at 0.5 they are 150 and 15; at 0.7 they are 40 and 30. F1 is highest
+    at 0.7. Which threshold should you recommend?
+  options:
+  - 0.7, because F1 is highest there and F1 balances both kinds of error
+  - 0.5, because it is the conventional default and sits between the other two
+  - Whichever threshold has the best accuracy, since accuracy counts every error
+  - 0.3, because its total cost is lowest (650 against 900 and 1,540)
+  answer: 3
+  why: F1 assumes both mistakes cost the same, which is not true here. Multiplying each error by its cost
+    and summing gives 650, 900 and 1,540. The threshold is a product decision driven by cost.
+- id: q9
+  text: A classifier has ROC-AUC 0.88 on data where 1% of cases are positive. At one operating point it
+    catches 52 of 100 positives but flags 675 of 9,900 negatives. What is the right conclusion?
+  options:
+  - Precision is about 0.07 (52 of 727 flags); AUC can look great while alerts are noise
+  - It is excellent, because a false positive rate of 6.8 percent is small and recall is decent
+  - ROC-AUC must be wrong, because an AUC of 0.88 cannot coexist with such a low precision
+  - Precision is 0.52, because it equals recall at a single operating point
+  answer: 0
+  why: 52 true positives and 675 false positives give precision 52 / 727, about 0.07. ROC-AUC measures
+    ranking independent of prevalence. For rare positives, report precision at the deployed threshold
+    and PR-AUC as well.
+- id: q10
+  text: A classifier reports 93% recall overall. Mixed-language messages are 5% of traffic and the model's
+    recall on them is 55%. Which action is most appropriate?
+  options:
+  - Ship, because the overall recall of 93 percent meets the target for the product
+  - Remove mixed-language messages from the test set, since they are only 5 percent
+  - Report per-slice results with intervals and treat the weak slice as a defect
+  - Raise the decision threshold for all users until the weak slice improves too
+  answer: 2
+  why: An overall number is a weighted average that a large majority group can dominate. Slice by segment,
+    attach intervals because small slices give wide uncertainty, and investigate. Removing the slice hides
+    the problem.
+- id: q11
+  text: Your product calls a hosted model by a moving alias. Answers become longer and a JSON field is
+    occasionally renamed, with no change in your repository. What is the most useful control going forward?
+  options:
+  - Set temperature to 0 so that the hosted model can no longer change its output at all
+  - Ask the vendor to freeze the alias forever so that nothing changes behind it
+  - Retrain the model yourself on the same prompts so you control every version
+  - Pin the model version where allowed, and run a scheduled eval on a fixed dataset
+  answer: 3
+  why: The vendor can change what the alias points to, so the only stable controls you own are a pinned
+    identifier, your own eval set run on a schedule, and monitoring. Temperature does not stop model changes.
+- id: q12
+  text: Your chatbot gets about 100 requests a day. You want an A/B test to detect a drop in a quality
+    pass rate from 90% to 88%. The standard approximation needs about 3,839 users per group at 5% significance
+    and 80% power. What is the sensible plan?
+  options:
+  - Run the A/B test for a week and trust the result, because it uses real traffic
+  - Lean on a large offline eval and a shadow test, with A/B for big regressions only
+  - Skip testing for this change, because the daily sample is far too small to use
+  - Use 20 requests per group and compare the averages, as the sample is enough
+  answer: 1
+  why: At 100 requests a day, 3,839 per group would take months, so a 2-point regression is effectively
+    invisible online. Detect small differences with a large offline dataset and shadow comparison on real
+    traffic, and keep online tests for big effects.

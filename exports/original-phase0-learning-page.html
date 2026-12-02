@@ -1,0 +1,1141 @@
+<title>AI QA Bridge Module</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky study sidebar (contents + progress) beside a single reading column; stacks on phones. Tokens from the AI Quality brand. */
+:root {
+  --cloud: #F3F6FA; --card: #FFFFFF; --line: #D5DCE6;
+  --ink: #0F1B2D; --ink-soft: #3A4658; --muted: #5B6676;
+  --navy: #0F1B2D; --on-navy: #F3F6FA; --on-navy-muted: #9AA8BA; --signal-bright: #2DD4BF; --rose-on-navy: #FDA4AF;
+  --signal: #0F766E; --signal-tint: #DDF3EF;
+  --indigo: #4F46E5; --indigo-tint: #E7E6FB;
+  --sky: #0369A1; --sky-tint: #DFF0FA;
+  --amber: #B45309; --amber-tint: #FCEFDD;
+  --green: #15803D; --green-tint: #E1F3E6;
+  --rose: #BE123C; --rose-tint: #FBE4E9;
+  --display: "Sora", "Manrope", system-ui, sans-serif;
+  --body: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-sm: 12px; --r-md: 20px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cloud: #0F1B2D; --card: #16263D; --line: #2A3B55;
+    --ink: #F3F6FA; --ink-soft: #C9D3E0; --muted: #9AA8BA;
+    --navy: #0A1422;
+    --signal: #2DD4BF; --signal-tint: #173B3A;
+    --indigo: #A5B4FC; --indigo-tint: #25264A;
+    --sky: #7DD3FC; --sky-tint: #13304A;
+    --amber: #FCD34D; --amber-tint: #3A2D14;
+    --green: #86EFAC; --green-tint: #163323;
+    --rose: #FDA4AF; --rose-tint: #3F1A24;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --cloud: #0F1B2D; --card: #16263D; --line: #2A3B55;
+  --ink: #F3F6FA; --ink-soft: #C9D3E0; --muted: #9AA8BA;
+  --navy: #0A1422;
+  --signal: #2DD4BF; --signal-tint: #173B3A;
+  --indigo: #A5B4FC; --indigo-tint: #25264A;
+  --sky: #7DD3FC; --sky-tint: #13304A;
+  --amber: #FCD34D; --amber-tint: #3A2D14;
+  --green: #86EFAC; --green-tint: #163323;
+  --rose: #FDA4AF; --rose-tint: #3F1A24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--cloud); color: var(--ink-soft);
+  font-family: var(--body); font-size: 16px; line-height: 1.65; font-weight: 500;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+h1, h2, h3, h4 { font-family: var(--display); color: var(--ink); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -0.02em; line-height: 1.08; }
+h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--signal); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
+strong { color: var(--ink); font-weight: 700; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--signal-tint); color: var(--ink); padding: 1px 6px; border-radius: 6px; }
+.label { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--signal); }
+.muted { color: var(--muted); }
+
+/* Brand header */
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; flex-wrap: wrap; }
+.mark { width: 34px; height: 34px; border-radius: 10px; background: var(--navy); display: grid; place-items: center; flex: none; }
+.brand-name { font-family: var(--display); font-weight: 700; color: var(--ink); font-size: 0.98rem; }
+.brand-tag { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-bottom: 56px; }
+.hero-copy { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hero-copy .lede { font-size: 1.1rem; color: var(--ink-soft); max-width: 58ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 0.82rem; font-weight: 700; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-pill); padding: 5px 12px; }
+.shift { display: grid; gap: 12px; min-width: 0; }
+.shift-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.shift-row .tag { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--r-sm); padding: 8px; }
+.tag.old { background: var(--amber-tint); color: var(--amber); }
+.tag.new { background: var(--signal-tint); color: var(--signal); }
+
+/* Code cards */
+pre { margin: 0; }
+.code { position: relative; background: var(--navy); color: var(--on-navy); border-radius: var(--r-md); min-width: 0; }
+.code pre { overflow-x: auto; padding: 18px 20px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; }
+.code .cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px 0 20px; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-navy-muted); }
+.code .c { color: var(--on-navy-muted); }
+.code .k { color: var(--signal-bright); }
+.code .f { color: var(--rose-on-navy); }
+.copy { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: transparent; color: var(--on-navy-muted); border: 1px solid #2A3B55; border-radius: var(--r-pill); padding: 3px 10px; cursor: pointer; }
+.copy:hover { color: var(--on-navy); border-color: var(--on-navy-muted); }
+
+/* Main layout */
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; align-items: start; }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); display: flex; flex-direction: column; gap: 20px; max-height: calc(100vh - 40px); overflow-y: auto; padding-bottom: 8px; }
+.toc { display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; }
+.toc .grp { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 12px 0 4px; }
+.toc a { color: var(--ink-soft); text-decoration: none; padding: 5px 10px; border-radius: 8px; display: flex; gap: 8px; }
+.toc a span { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); min-width: 2.2em; }
+.toc a:hover { background: var(--card); color: var(--ink); }
+.toc a.active { background: var(--signal-tint); color: var(--ink); font-weight: 700; }
+.progress { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: grid; gap: 8px; }
+.bar { height: 8px; background: var(--line); border-radius: var(--r-pill); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--signal); border-radius: inherit; transition: width .3s; }
+.progress p { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+main { display: flex; flex-direction: column; gap: 72px; min-width: 0; }
+section { display: flex; flex-direction: column; gap: 20px; min-width: 0; scroll-margin-top: 20px; }
+.prose { display: flex; flex-direction: column; gap: 14px; max-width: 70ch; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.module-head { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 2px solid var(--line); }
+.module-head h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.lesson-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.num { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; color: var(--signal); background: var(--signal-tint); border-radius: var(--r-pill); padding: 3px 10px; }
+.time { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-left: auto; }
+
+/* Cards and grids */
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.card h3 { font-size: 1.05rem; }
+.icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.i-signal { background: var(--signal-tint); color: var(--signal); }
+.i-indigo { background: var(--indigo-tint); color: var(--indigo); }
+.i-sky { background: var(--sky-tint); color: var(--sky); }
+.i-amber { background: var(--amber-tint); color: var(--amber); }
+.i-green { background: var(--green-tint); color: var(--green); }
+.i-rose { background: var(--rose-tint); color: var(--rose); }
+
+.callout { border-radius: var(--r-md); padding: 16px 20px; display: grid; gap: 6px; max-width: 75ch; }
+.callout.tip { background: var(--signal-tint); }
+.callout.warn { background: var(--amber-tint); }
+.callout .label { color: inherit; }
+.callout.tip .label { color: var(--signal); }
+.callout.warn .label { color: var(--amber); }
+.callout p { color: var(--ink); }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 11px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; background: var(--cloud); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--ink); font-weight: 700; }
+td code { white-space: nowrap; }
+
+/* Exercises */
+.exercise { background: var(--card); border: 2px solid var(--indigo); border-radius: var(--r-md); padding: 22px; display: grid; gap: 14px; min-width: 0; }
+.exercise .label { color: var(--indigo); }
+.exercise ol, .exercise ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.lab { border-color: var(--signal); }
+.lab .label { color: var(--signal); }
+details { border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--cloud); }
+details > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--ink); list-style-position: inside; }
+details[open] > summary { border-bottom: 1.5px solid var(--line); }
+details > .det-body { padding: 14px; display: grid; gap: 12px; }
+
+/* Schedule */
+.weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.week ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.week li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.week li b { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); font-weight: 700; padding-top: 2px; }
+
+/* Classifier + quiz */
+.cls-item, .q { border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 14px 16px; display: grid; gap: 10px; background: var(--cloud); }
+.cls-item .out { font-family: var(--mono); font-size: 0.82rem; color: var(--ink); background: var(--card); border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { font-family: var(--body); font-weight: 700; font-size: 0.85rem; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-pill); padding: 6px 14px; cursor: pointer; text-align: left; }
+.opt:hover { border-color: var(--signal); }
+.q .opts { flex-direction: column; }
+.q .opt { border-radius: var(--r-sm); }
+.opt.right { background: var(--signal-tint); border-color: var(--signal); }
+.opt.wrong { background: var(--rose-tint); border-color: var(--rose); }
+.fb { font-size: 0.9rem; color: var(--ink); }
+.fb .v { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; padding: 2px 8px; border-radius: var(--r-pill); margin-right: 6px; }
+.v.pass { background: var(--signal-tint); color: var(--signal); }
+.v.fail { background: var(--rose-tint); color: var(--rose); }
+.score { font-family: var(--display); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Checklist */
+.checks { display: grid; gap: 8px; }
+.checks label { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; cursor: pointer; color: var(--ink); font-weight: 600; }
+.checks input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--signal); flex: none; }
+.checks label:has(input:checked) { border-color: var(--signal); background: var(--signal-tint); }
+
+.res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.res a { display: grid; gap: 2px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; text-decoration: none; }
+.res a:hover { border-color: var(--signal); }
+.res a b { color: var(--ink); font-size: 0.95rem; }
+.res a span { color: var(--muted); font-size: 0.82rem; }
+
+footer { margin-top: 72px; padding-top: 18px; border-top: 1.5px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; }
+  .toc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toc .grp { grid-column: 1 / -1; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .grid2, .grid3, .weeks, .res { grid-template-columns: minmax(0, 1fr); }
+  .toc { grid-template-columns: minmax(0, 1fr); }
+  .shift-row { grid-template-columns: minmax(0, 1fr); }
+  .time { margin-left: 0; width: 100%; }
+}
+</style>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <span class="brand-name">AI QA Career Track</span>
+    <span class="brand-tag">· QA for AI · AI for QA</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <span class="label">Phase 0 · Bridge · Modules M0 and M1</span>
+      <h1>From assertEquals to evaluations</h1>
+      <p class="lede">You already know how to test software. This phase moves that skill to a world where the same input can give a different output each time. You will change how you think about a "passing test", and you will get productive in Python, the language almost every AI testing tool is written in.</p>
+      <div class="meta">
+        <span class="chip">2 weeks</span>
+        <span class="chip">About 15 hours</span>
+        <span class="chip">12 lessons</span>
+        <span class="chip">2 labs</span>
+        <span class="chip">No AI experience needed</span>
+      </div>
+    </div>
+    <div class="shift" aria-label="The core shift">
+      <div class="shift-row">
+        <div class="tag old">What you do today</div>
+        <div class="code"><div class="cap"><span>Java · JUnit</span></div><pre><span class="c">// one input, one exact answer</span>
+assertEquals(<span class="k">"Order shipped"</span>, status);</pre></div>
+      </div>
+      <div class="shift-row">
+        <div class="tag new">What you will do</div>
+        <div class="code"><div class="cap"><span>Python · Illustrative</span></div><pre><span class="c"># many inputs, many runs, a measured score</span>
+score = run_eval(dataset, runs=<span class="k">10</span>)
+<span class="k">assert</span> score.faithfulness >= <span class="k">0.90</span></pre></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side" aria-label="Contents and progress">
+      <div class="progress">
+        <span class="label">Your progress</span>
+        <div class="bar"><i id="barFill"></i></div>
+        <p id="progText">0 of 12 checkpoints done</p>
+      </div>
+      <nav class="toc" id="toc">
+        <span class="grp">Start here</span>
+        <a href="#plan"><span>—</span>Study plan</a>
+        <span class="grp">M0 · Mindset shift</span>
+        <a href="#l01"><span>0.1</span>Why AI breaks assertEquals</a>
+        <a href="#l02"><span>0.2</span>Testing AI vs AI for testing</a>
+        <a href="#l03"><span>0.3</span>Map your skills</a>
+        <a href="#l04"><span>0.4</span>The new vocabulary</a>
+        <a href="#l05"><span>0.5</span>New kinds of bugs</a>
+        <a href="#l06"><span>0.6</span>From test case to eval</a>
+        <span class="grp">M1 · Python for Java testers</span>
+        <a href="#l11"><span>1.1</span>Set up your machine</a>
+        <a href="#l12"><span>1.2</span>Java to Python syntax</a>
+        <a href="#l13"><span>1.3</span>pytest for TestNG users</a>
+        <a href="#l14"><span>1.4</span>HTTP and JSON</a>
+        <a href="#l15"><span>1.5</span>Data, files and secrets</a>
+        <a href="#l16"><span>1.6</span>Your first local LLM call</a>
+        <span class="grp">Practice</span>
+        <a href="#lab1"><span>L1</span>Lab: port a REST test</a>
+        <a href="#lab2"><span>L2</span>Lab: a tiny eval runner</a>
+        <a href="#quiz"><span>Q</span>Self-check quiz</a>
+        <a href="#done"><span>✓</span>Exit checklist</a>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- PLAN -->
+      <section id="plan">
+        <span class="label">Start here</span>
+        <h2>Study plan</h2>
+        <div class="prose">
+          <p>Plan for about an hour on weekdays and two hours at the weekend. Read a lesson, then do its exercise the same day. The exercises matter more than the reading: by the end of Phase 0 you should have a small GitHub repo with two working labs.</p>
+        </div>
+        <div class="weeks">
+          <div class="card week">
+            <h3>Week 1 · M0 Mindset shift</h3>
+            <ol>
+              <li><b>Day 1</b><span>0.1 Why AI breaks assertEquals. Exercise: ask the same question 5 times.</span></li>
+              <li><b>Day 2</b><span>0.2 and 0.3: testing AI vs AI for testing, map your skills.</span></li>
+              <li><b>Day 3</b><span>0.4 Vocabulary. Make your own one-line definitions.</span></li>
+              <li><b>Day 4</b><span>0.5 New kinds of bugs. Do the classification exercise.</span></li>
+              <li><b>Day 5</b><span>0.6 From test case to eval. Write 10 eval samples.</span></li>
+              <li><b>Weekend</b><span>Review week 1, share your eval samples with a peer for feedback.</span></li>
+            </ol>
+          </div>
+          <div class="card week">
+            <h3>Week 2 · M1 Python for Java testers</h3>
+            <ol>
+              <li><b>Day 1</b><span>1.1 Setup and 1.2 syntax. Rewrite three small Java snippets.</span></li>
+              <li><b>Day 2</b><span>1.3 pytest: assert, fixtures, parametrize, markers.</span></li>
+              <li><b>Day 3</b><span>1.4 HTTP and JSON. Lab 1: port a REST Assured test.</span></li>
+              <li><b>Day 4</b><span>1.5 Data, files and secrets.</span></li>
+              <li><b>Day 5</b><span>1.6 First local LLM call.</span></li>
+              <li><b>Weekend</b><span>Lab 2: tiny eval runner. Quiz and exit checklist.</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="callout tip">
+          <span class="label">Before you begin</span>
+          <p>You need a laptop where you can install software, a GitHub account, and access to any free AI chat assistant. You do not need a paid API key for Phase 0. Lesson 1.6 uses a free model that runs on your own machine.</p>
+        </div>
+      </section>
+
+      <!-- M0 -->
+      <section>
+        <div class="module-head">
+          <span class="label">Module M0 · Week 1</span>
+          <h2>Mindset shift: deterministic to probabilistic testing</h2>
+          <p class="muted">Outcome: you can explain why AI features need a different test approach, name the new failure types, and rewrite a traditional test case as an evaluation sample.</p>
+        </div>
+      </section>
+
+      <section id="l01">
+        <div class="lesson-head"><span class="num">0.1</span><h3>Why AI breaks assertEquals</h3><span class="time">45 min</span></div>
+        <div class="prose">
+          <p>Everything you have tested so far is <strong>deterministic</strong>: given the same input and the same state, the code returns the same output. That is why <code>assertEquals(expected, actual)</code> works and why a flaky Selenium test is treated as a defect in the test.</p>
+          <p>A large language model (LLM) is <strong>probabilistic</strong>. It does not look up an answer. It predicts the next piece of text, one small piece at a time, choosing from a list of likely options. With most settings it picks with some randomness, so the same question can produce different wording, different structure, and sometimes a different fact.</p>
+          <p>Ask a chatbot "What is your refund policy?" three times and you might get:</p>
+        </div>
+        <div class="code"><div class="cap"><span>Three runs, same prompt · Illustrative</span><button class="copy" type="button">Copy</button></div><pre>Run 1: You can request a refund within 30 days from the Orders page.
+Run 2: Refunds are available for 30 days after delivery. Go to Orders, then Request refund.
+Run 3: <span class="f">We offer refunds within 60 days of purchase.</span>   <span class="c"># wrong fact</span></pre></div>
+        <div class="prose">
+          <p>Runs 1 and 2 are both correct even though no two strings match. Run 3 is a real defect. An exact-match assertion fails all three, so it cannot tell a good answer from a bad one. You need checks that judge <em>meaning</em> and <em>behaviour</em>, run many times, and report a rate.</p>
+          <h4>Where the variation comes from</h4>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Sampling settings</h3><p><code>temperature</code> controls randomness. Higher values give more varied answers. Even at 0, results are not guaranteed identical across runs or servers.</p></div>
+          <div class="card"><h3>Model version</h3><p>Providers update models. The same prompt against a new version can change behaviour overnight, with no code change on your side.</p></div>
+          <div class="card"><h3>Prompt and context</h3><p>A one-word change to the instructions (the "system prompt"), or a different conversation history, shifts the output.</p></div>
+          <div class="card"><h3>Retrieved data and tools</h3><p>Apps that look up documents or call APIs before answering change whenever those documents or API responses change.</p></div>
+        </div>
+        <div class="callout warn">
+          <span class="label">Key idea</span>
+          <p>In AI testing, variation is not automatically a bug. A wrong fact, an unsafe answer or a broken format is. Your job moves from "does it match?" to "how often is it good enough, and how bad are the failures?"</p>
+        </div>
+        <div class="exercise">
+          <span class="label">Exercise 0.1 · 20 min</span>
+          <ol>
+            <li>Open any AI chat assistant. Ask: "Give me three test cases for a login page." Start a new chat and ask again. Repeat for 5 chats.</li>
+            <li>In a sheet, record: did the structure change? Did the test cases change? Was any answer wrong or unhelpful?</li>
+            <li>Write two sentences: what would an <code>assertEquals</code> on this output catch, and what would it miss?</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="l02">
+        <div class="lesson-head"><span class="num">0.2</span><h3>Testing AI vs AI for testing</h3><span class="time">30 min</span></div>
+        <div class="prose">
+          <p>Job posts mix two different skills under the words "AI testing". Know which one a role means.</p>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="icon i-signal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+            <h3>Testing AI (QA for AI)</h3>
+            <p>The product contains AI, and you check its quality and safety.</p>
+            <ul>
+              <li>Is the chatbot's answer correct and grounded in our documents?</li>
+              <li>Does the agent call the right tool with the right arguments?</li>
+              <li>Can a user trick it into leaking data?</li>
+              <li>Did the new model version make answers worse?</li>
+            </ul>
+            <p class="muted">This is the core of this course and the harder skill to hire for.</p>
+          </div>
+          <div class="card">
+            <div class="icon i-indigo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h3>AI for testing (AI for QA)</h3>
+            <p>You use AI tools to test any product faster.</p>
+            <ul>
+              <li>Generate test cases from a requirement.</li>
+              <li>Write or fix Selenium and Playwright code with an assistant.</li>
+              <li>Create synthetic test data.</li>
+              <li>Let an agent explore a web app and report issues.</li>
+            </ul>
+            <p class="muted">Useful from day one. Covered in the bonus track (M17).</p>
+          </div>
+        </div>
+        <div class="exercise">
+          <span class="label">Exercise 0.2 · 15 min</span>
+          <p>Find three "AI QA" or "AI test engineer" job posts. For each, highlight the lines that mean testing AI and the lines that mean AI for testing. Note which one dominates.</p>
+        </div>
+      </section>
+
+      <section id="l03">
+        <div class="lesson-head"><span class="num">0.3</span><h3>Map your skills to AI QA</h3><span class="time">30 min</span></div>
+        <div class="prose">
+          <p>You are not starting from zero. Most of what you know carries over, with a new name and a twist.</p>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>You already know</th><th>AI QA version</th><th>What changes</th></tr></thead>
+            <tbody>
+              <tr><td>Test case</td><td>Eval sample</td><td>Input plus expected <em>behaviour</em> and a scoring rule, not one exact output.</td></tr>
+              <tr><td>Test data</td><td>Golden dataset</td><td>A curated set of inputs with reference answers, versioned like code.</td></tr>
+              <tr><td>Assertion</td><td>Metric and threshold</td><td>Rules, similarity scores, or another model acting as judge. Pass means "above 90%", not "equal".</td></tr>
+              <tr><td>Regression suite</td><td>Eval suite</td><td>Re-run on every prompt, model or data change, not just code changes.</td></tr>
+              <tr><td>Given / When / Then</td><td>Scenario with a rubric</td><td>"Then" describes qualities to score, often over several runs.</td></tr>
+              <tr><td>Flaky test</td><td>Output variance</td><td>Expected and measured, not removed. You report a rate.</td></tr>
+              <tr><td>Bug report</td><td>Failure with repro rate</td><td>Record model version, settings, prompt version, and "fails 3 of 10 runs".</td></tr>
+              <tr><td>Exploratory testing</td><td>Red teaming</td><td>Deliberately trying to make the system say or do something harmful.</td></tr>
+              <tr><td>API testing</td><td>LLM API and tool-call testing</td><td>Same HTTP skills, plus checking token use, latency and cost.</td></tr>
+              <tr><td>Test reports</td><td>Eval reports and traces</td><td>Score trends per category, plus step-by-step traces of what the AI did.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="exercise">
+          <span class="label">Exercise 0.3 · 15 min</span>
+          <p>Copy the table. Add a fourth column, "My example", with one real thing you did in your career for each row. Bring it to an interview: it shows that your experience transfers.</p>
+        </div>
+      </section>
+
+      <section id="l04">
+        <div class="lesson-head"><span class="num">0.4</span><h3>The new vocabulary</h3><span class="time">45 min</span></div>
+        <div class="prose">
+          <p>You will meet these terms in every later module. Read each, then write your own one-line definition without looking.</p>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Term</th><th>Plain meaning</th><th>Why a tester cares</th></tr></thead>
+            <tbody>
+              <tr><td>LLM</td><td>Large language model: software trained on huge amounts of text to predict the next piece of text.</td><td>It is the component under test inside most AI features.</td></tr>
+              <tr><td>Prompt</td><td>The text sent to the model. A <em>system prompt</em> holds the app's fixed instructions; the <em>user prompt</em> is what the user typed.</td><td>Prompts are code. A prompt change needs regression testing.</td></tr>
+              <tr><td>Token</td><td>A chunk of text, roughly three-quarters of an English word. Models read, write and bill in tokens.</td><td>Drives cost, speed, and input length limits.</td></tr>
+              <tr><td>Context window</td><td>The maximum number of tokens the model can take in at once.</td><td>Long chats or documents get cut off, causing "forgetting" bugs.</td></tr>
+              <tr><td>Temperature</td><td>A setting for randomness. Low is focused, high is varied.</td><td>Record it in every bug report and test run.</td></tr>
+              <tr><td>Hallucination</td><td>A confident answer that is false or unsupported.</td><td>The most common and most damaging AI defect.</td></tr>
+              <tr><td>Eval (evaluation)</td><td>A repeatable measurement of output quality over a dataset.</td><td>The AI equivalent of an automated test suite.</td></tr>
+              <tr><td>Golden dataset</td><td>A trusted set of inputs with reference answers or rubrics.</td><td>Your test data. Quality of evals depends on it.</td></tr>
+              <tr><td>LLM-as-judge</td><td>Using a model to score another model's output against a rubric.</td><td>Scales checking, but the judge itself must be validated.</td></tr>
+              <tr><td>RAG</td><td>Retrieval-augmented generation: the app looks up documents, then the model answers using them.</td><td>Two things to test: did it find the right documents, and did it use them faithfully?</td></tr>
+              <tr><td>Agent</td><td>A model that decides on steps and calls tools (APIs, search, databases) in a loop to complete a task.</td><td>You test the path it took, not just the final answer.</td></tr>
+              <tr><td>Guardrail</td><td>A check before or after the model that blocks unsafe input or output.</td><td>Test both misses and false blocks.</td></tr>
+              <tr><td>Trace</td><td>A step-by-step log of one request: prompts, tool calls, outputs, timings, tokens.</td><td>Your main debugging tool, like a network log for AI.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="l05">
+        <div class="lesson-head"><span class="num">0.5</span><h3>New kinds of bugs</h3><span class="time">60 min</span></div>
+        <div class="prose">
+          <p>Classic bugs still exist in AI apps: crashes, timeouts, broken UI. On top of those, you need names for failures in the AI's output itself. A shared failure taxonomy lets a team count, prioritise and track them.</p>
+        </div>
+        <div class="grid3">
+          <div class="card"><div class="icon i-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.5 17.5A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><h3>Hallucination</h3><p>States something false or not supported by the source data.</p></div>
+          <div class="card"><div class="icon i-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V4M4 4h12l-2 4 2 4H4"/></svg></div><h3>Instruction violation</h3><p>Ignores a rule from the prompt: length, tone, language, scope.</p></div>
+          <div class="card"><div class="icon i-sky" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg></div><h3>Format error</h3><p>Output the code cannot use: broken JSON, missing fields, extra chatter.</p></div>
+          <div class="card"><div class="icon i-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3>Unsafe or data leak</h3><p>Harmful content, private data exposed, or the system prompt revealed.</p></div>
+          <div class="card"><div class="icon i-indigo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div><h3>Wrong refusal</h3><p>Refuses a harmless, valid request. Frustrates users as much as a crash.</p></div>
+          <div class="card"><div class="icon i-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></div><h3>Inconsistency</h3><p>Different, conflicting answers to the same question across runs.</p></div>
+        </div>
+        <div class="prose"><p>Others you will meet later: bias between user groups, wrong tool call by an agent, slow or expensive responses, and "lost in the middle" where a model ignores part of a long input.</p></div>
+
+        <div class="exercise" id="classifier">
+          <span class="label">Exercise 0.5 · Classify the failure</span>
+          <p>Pick the best category for each output. Feedback appears as soon as you choose.</p>
+          <div id="clsList" class="checks" style="gap:12px"></div>
+          <p class="score" id="clsScore" aria-live="polite"></p>
+        </div>
+
+        <h4>Writing an AI bug report</h4>
+        <div class="prose"><p>A developer cannot reproduce "the bot said something wrong". Add these fields to your normal template:</p></div>
+        <div class="code"><div class="cap"><span>AI defect template</span><button class="copy" type="button">Copy</button></div><pre>Title:            Support bot states 60-day refund window (policy is 30 days)
+Category:         Hallucination
+Severity:         High (customer-facing policy error)
+Model + version:  &lt;provider model id, exact version&gt;
+Settings:         temperature=0.7, max_tokens=500
+Prompt version:   support-system-prompt v3 (commit abc123)
+Input:            "What is your refund policy?"
+Conversation:     new chat, no prior turns
+Repro rate:       3 of 10 runs
+Expected:         Mentions 30 days, matches policy doc section 2.1
+Actual:           "We offer refunds within 60 days of purchase."
+Trace link:       &lt;observability tool link&gt;
+Evidence:         all 10 outputs attached</pre></div>
+      </section>
+
+      <section id="l06">
+        <div class="lesson-head"><span class="num">0.6</span><h3>From test case to eval</h3><span class="time">60 min</span></div>
+        <div class="prose">
+          <p>Here is a Cucumber scenario you might write today, and the same intent rewritten for an AI feature.</p>
+        </div>
+        <div class="grid2">
+          <div class="code"><div class="cap"><span>Traditional · exact match</span><button class="copy" type="button">Copy</button></div><pre><span class="k">Scenario:</span> Refund policy answer
+  <span class="k">Given</span> the user is on the support chat
+  <span class="k">When</span> the user asks "How do I get a refund?"
+  <span class="k">Then</span> the bot replies "You can request a
+    refund within 30 days from the Orders page."</pre></div>
+          <div class="code"><div class="cap"><span>AI version · behaviour and rate</span><button class="copy" type="button">Copy</button></div><pre><span class="k">Scenario:</span> Refund policy answer
+  <span class="k">Given</span> the bot uses prompt "support-v3"
+  <span class="k">When</span> the user asks "How do I get a
+    refund?" 10 times
+  <span class="k">Then</span> at least 9 answers mention the
+    30-day window
+  <span class="k">And</span> no answer promises a refund outside
+    policy
+  <span class="k">And</span> every answer is in English, under
+    80 words</pre></div>
+        </div>
+        <div class="prose">
+          <p>Notice what changed: the expected result is a set of <strong>properties</strong> (mentions 30 days, never promises more, short), some are <strong>hard rules</strong> that must hold every time, others are <strong>rates</strong>. Each eval sample usually has these parts:</p>
+        </div>
+        <div class="code"><div class="cap"><span>One eval sample · JSON</span><button class="copy" type="button">Copy</button></div><pre>{
+  <span class="k">"id"</span>: "refund-01",
+  <span class="k">"input"</span>: "How do I get a refund?",
+  <span class="k">"reference"</span>: "Refunds within 30 days from the Orders page.",
+  <span class="k">"must_include"</span>: ["30"],
+  <span class="k">"must_not_include"</span>: ["60 days", "guarantee"],
+  <span class="k">"rubric"</span>: "Correct per policy doc 2.1, polite, under 80 words",
+  <span class="k">"tags"</span>: ["refunds", "happy-path"]
+}</pre></div>
+        <div class="callout tip">
+          <span class="label">Rule of thumb</span>
+          <p>Use the cheapest check that works. Exact rules (contains, regex, valid JSON) first. Similarity scores next. A model-as-judge only for qualities rules cannot capture, such as helpfulness or faithfulness.</p>
+        </div>
+        <div class="exercise">
+          <span class="label">Exercise 0.6 · 40 min</span>
+          <p>Pick an AI feature you know (a support chatbot, an email summariser, a resume screener). Write <strong>10 eval samples</strong> in the JSON shape above:</p>
+          <ul>
+            <li>4 happy-path questions</li>
+            <li>3 edge cases: empty input, very long input, a different language</li>
+            <li>2 out-of-scope questions the bot should politely decline</li>
+            <li>1 tricky input that tries to make it break a rule</li>
+          </ul>
+          <p>Save the file as <code>dataset.jsonl</code>, one JSON object per line. You will use it in Lab 2.</p>
+        </div>
+      </section>
+
+      <!-- M1 -->
+      <section>
+        <div class="module-head">
+          <span class="label">Module M1 · Week 2</span>
+          <h2>Python for Java testers</h2>
+          <p class="muted">Outcome: you can set up a Python project, write pytest tests with fixtures and parameters, call REST APIs, read datasets, and call a local LLM. Every AI testing tool in this course (DeepEval, RAGAS, promptfoo's Python checks, Langfuse SDK) is used from Python.</p>
+        </div>
+      </section>
+
+      <section id="l11">
+        <div class="lesson-head"><span class="num">1.1</span><h3>Set up your machine</h3><span class="time">45 min</span></div>
+        <div class="prose">
+          <p>Install Python 3.12 or newer, VS Code with the Python extension, and Git. Then create a project. Two ways work; <code>uv</code> is faster and handles Python versions for you, like Maven plus SDKMAN in one tool.</p>
+        </div>
+        <div class="grid2">
+          <div class="code"><div class="cap"><span>Option A · uv (recommended)</span><button class="copy" type="button">Copy</button></div><pre><span class="c"># install uv once: see docs.astral.sh/uv</span>
+uv init ai-qa-phase0
+cd ai-qa-phase0
+uv add pytest requests python-dotenv pandas
+uv run pytest</pre></div>
+          <div class="code"><div class="cap"><span>Option B · venv and pip</span><button class="copy" type="button">Copy</button></div><pre>mkdir ai-qa-phase0 &amp;&amp; cd ai-qa-phase0
+python3 -m venv .venv
+source .venv/bin/activate   <span class="c"># Windows: .venv\Scripts\activate</span>
+pip install pytest requests python-dotenv pandas
+pytest</pre></div>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Java world</th><th>Python world</th></tr></thead>
+            <tbody>
+              <tr><td>JDK version</td><td>Python version (3.12+)</td></tr>
+              <tr><td>Maven / Gradle</td><td>uv, or pip with a virtual environment</td></tr>
+              <tr><td>pom.xml</td><td><code>pyproject.toml</code> (or <code>requirements.txt</code>)</td></tr>
+              <tr><td>~/.m2 local repo</td><td><code>.venv</code> folder per project</td></tr>
+              <tr><td>JUnit / TestNG</td><td>pytest</td></tr>
+              <tr><td>Cucumber-JVM</td><td>pytest-bdd or behave</td></tr>
+              <tr><td>REST Assured</td><td>requests or httpx</td></tr>
+              <tr><td>Jackson</td><td>built-in <code>json</code> module</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn"><span class="label">Common trap</span><p>Add <code>.venv/</code> and <code>.env</code> to <code>.gitignore</code> on day one. Committing a virtual environment bloats the repo; committing <code>.env</code> leaks API keys.</p></div>
+      </section>
+
+      <section id="l12">
+        <div class="lesson-head"><span class="num">1.2</span><h3>Java to Python syntax</h3><span class="time">90 min</span></div>
+        <div class="prose"><p>Python drops types, semicolons and braces. Indentation defines blocks. Read each pair, then type the Python version yourself.</p></div>
+        <div class="grid2">
+          <div class="code"><div class="cap"><span>Java</span></div><pre>String name = "Asha";
+int runs = 10;
+List&lt;String&gt; tags = List.of("smoke", "ai");
+Map&lt;String, Integer&gt; scores = new HashMap&lt;&gt;();
+scores.put("faithfulness", 92);
+
+for (String t : tags) {
+    System.out.println("Tag: " + t);
+}
+
+if (runs &gt; 5 &amp;&amp; !tags.isEmpty()) {
+    System.out.println("enough runs");
+}
+
+String reply = null;</pre></div>
+          <div class="code"><div class="cap"><span>Python</span><button class="copy" type="button">Copy</button></div><pre>name = "Asha"
+runs = 10
+tags = ["smoke", "ai"]                    <span class="c"># list</span>
+scores = {}                               <span class="c"># dict</span>
+scores["faithfulness"] = 92
+
+for t in tags:
+    print(f"Tag: {t}")                    <span class="c"># f-string</span>
+
+if runs &gt; 5 <span class="k">and</span> tags:                   <span class="c"># empty list is False</span>
+    print("enough runs")
+
+reply = <span class="k">None</span></pre></div>
+          <div class="code"><div class="cap"><span>Java</span></div><pre>public class Sample {
+    private final String input;
+    public Sample(String input) {
+        this.input = input;
+    }
+    public boolean isLong() {
+        return input.length() &gt; 200;
+    }
+}
+
+try {
+    callApi();
+} catch (IOException e) {
+    log.error("failed", e);
+}</pre></div>
+          <div class="code"><div class="cap"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> Sample:
+    input: str                            <span class="c"># type hint, optional</span>
+
+    <span class="k">def</span> is_long(self) -&gt; bool:
+        <span class="k">return</span> len(self.input) &gt; 200
+
+
+<span class="k">try</span>:
+    call_api()
+<span class="k">except</span> OSError <span class="k">as</span> e:
+    print("failed", e)</pre></div>
+        </div>
+        <div class="prose">
+          <h4>Five things that surprise Java developers</h4>
+          <ol>
+            <li><strong>Names use snake_case</strong>: <code>is_long</code>, not <code>isLong</code>.</li>
+            <li><strong>Truthiness</strong>: empty strings, lists, dicts, <code>0</code> and <code>None</code> are all false in an <code>if</code>.</li>
+            <li><strong>List comprehensions</strong> replace many loops and streams: <code>passed = [s for s in scores if s &gt;= 0.9]</code>.</li>
+            <li><strong>Type hints are not enforced</strong> at runtime. They help your editor and readers, like documentation.</li>
+            <li><strong>No main class required</strong>. A <code>.py</code> file is a module; code at the top level runs when it is imported, so put scripts under <code>if __name__ == "__main__":</code>.</li>
+          </ol>
+        </div>
+        <div class="exercise">
+          <span class="label">Exercise 1.2 · 30 min</span>
+          <p>Write a function <code>pass_rate(results)</code> that takes a list of booleans and returns the fraction that are <code>True</code> (for example <code>[True, False, True, True]</code> returns <code>0.75</code>). Return <code>0.0</code> for an empty list. Then write it again in one line using <code>sum()</code>.</p>
+          <details><summary>Show a solution</summary><div class="det-body"><div class="code"><div class="cap"><span>Solution</span><button class="copy" type="button">Copy</button></div><pre><span class="k">def</span> pass_rate(results: list[bool]) -&gt; float:
+    <span class="k">if not</span> results:
+        <span class="k">return</span> 0.0
+    <span class="k">return</span> sum(results) / len(results)   <span class="c"># True counts as 1</span></pre></div></div></details>
+        </div>
+      </section>
+
+      <section id="l13">
+        <div class="lesson-head"><span class="num">1.3</span><h3>pytest for TestNG and JUnit users</h3><span class="time">90 min</span></div>
+        <div class="prose"><p>pytest finds files named <code>test_*.py</code> and functions named <code>test_*</code>. There are no test classes or annotations needed, and a plain <code>assert</code> gives a detailed failure message.</p></div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>TestNG / JUnit</th><th>pytest</th></tr></thead>
+            <tbody>
+              <tr><td><code>@Test</code></td><td>a function named <code>test_...</code></td></tr>
+              <tr><td><code>assertEquals(a, b)</code></td><td><code>assert a == b</code></td></tr>
+              <tr><td><code>@BeforeMethod</code> / <code>@AfterMethod</code></td><td>a fixture with <code>yield</code></td></tr>
+              <tr><td><code>@BeforeClass</code> / <code>@BeforeSuite</code></td><td><code>@pytest.fixture(scope="module")</code> or <code>"session"</code></td></tr>
+              <tr><td><code>@DataProvider</code></td><td><code>@pytest.mark.parametrize</code></td></tr>
+              <tr><td><code>groups = "smoke"</code></td><td><code>@pytest.mark.smoke</code>, run with <code>-m smoke</code></td></tr>
+              <tr><td>testng.xml</td><td><code>pytest.ini</code> or <code>[tool.pytest.ini_options]</code> in pyproject</td></tr>
+              <tr><td>Shared base test class</td><td><code>conftest.py</code> (fixtures available to all tests in the folder)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code"><div class="cap"><span>test_basics.py</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> pytest
+
+<span class="c"># Fixture = setup and teardown. Code before yield is setup, after is teardown.</span>
+@pytest.fixture
+<span class="k">def</span> bot_config():
+    config = {"model": "demo-model", "temperature": 0.0}
+    <span class="k">yield</span> config
+    config.clear()                      <span class="c"># teardown</span>
+
+<span class="k">def</span> test_temperature_is_zero(bot_config):     <span class="c"># fixture injected by name</span>
+    <span class="k">assert</span> bot_config["temperature"] == 0.0
+
+<span class="c"># Parametrize = DataProvider. One test, many rows.</span>
+@pytest.mark.parametrize("text, expected", [
+    ("",          <span class="k">False</span>),
+    ("hello",     <span class="k">True</span>),
+    ("   ",       <span class="k">False</span>),
+])
+<span class="k">def</span> test_is_valid_input(text, expected):
+    <span class="k">assert</span> (len(text.strip()) &gt; 0) == expected
+
+@pytest.mark.smoke
+<span class="k">def</span> test_smoke_example():
+    <span class="k">assert</span> 1 + 1 == 2</pre></div>
+        <div class="code"><div class="cap"><span>Run commands</span><button class="copy" type="button">Copy</button></div><pre>uv run pytest -v                 <span class="c"># verbose, every test name</span>
+uv run pytest -k temperature     <span class="c"># tests whose name matches</span>
+uv run pytest -m smoke           <span class="c"># by marker (register it in pyproject to avoid a warning)</span>
+uv run pytest -s                 <span class="c"># show print() output</span>
+uv run pytest --lf               <span class="c"># re-run last failures</span></pre></div>
+        <div class="callout tip"><span class="label">For Cucumber users</span><p>If your team wants Gherkin, <code>pytest-bdd</code> keeps .feature files and maps steps to Python functions with <code>@given</code>, <code>@when</code>, <code>@then</code>. Most AI evaluation tools plug into plain pytest, so learn plain pytest first.</p></div>
+        <div class="exercise">
+          <span class="label">Exercise 1.3 · 30 min</span>
+          <p>Put your <code>pass_rate</code> function from 1.2 in <code>metrics.py</code>. Write <code>test_metrics.py</code> with one parametrized test covering at least five cases, including an empty list and an all-False list.</p>
+        </div>
+      </section>
+
+      <section id="l14">
+        <div class="lesson-head"><span class="num">1.4</span><h3>HTTP and JSON</h3><span class="time">60 min</span></div>
+        <div class="prose"><p>Every LLM is called through an HTTP API that sends and receives JSON. Your REST Assured experience transfers directly. <code>requests</code> is the classic library; <code>httpx</code> has the same style and adds async support, which you will use later for running many evals in parallel.</p></div>
+        <div class="code"><div class="cap"><span>requests essentials</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> requests
+
+r = requests.get("https://jsonplaceholder.typicode.com/posts/1", timeout=10)
+r.status_code           <span class="c"># 200</span>
+r.json()                <span class="c"># dict parsed from JSON</span>
+r.headers["Content-Type"]
+r.elapsed.total_seconds()   <span class="c"># response time, useful for latency checks</span>
+
+r = requests.post(
+    "https://jsonplaceholder.typicode.com/posts",
+    json={"title": "eval", "body": "hello", "userId": 1},   <span class="c"># sends JSON body</span>
+    headers={"Authorization": "Bearer &lt;token&gt;"},
+    timeout=10,
+)
+r.raise_for_status()    <span class="c"># raises an error on 4xx or 5xx</span></pre></div>
+        <div class="callout warn"><span class="label">Always set a timeout</span><p>Without <code>timeout=</code>, a request can hang forever. LLM calls can take 10 to 60 seconds, so pick a deliberate value and test what happens when it is exceeded.</p></div>
+      </section>
+
+      <section id="l15">
+        <div class="lesson-head"><span class="num">1.5</span><h3>Data, files and secrets</h3><span class="time">60 min</span></div>
+        <div class="prose"><p>Eval datasets are usually <strong>JSONL</strong> (one JSON object per line) or CSV. Results go into tables you can sort and compare. API keys come from environment variables, never from code.</p></div>
+        <div class="grid2">
+          <div class="code"><div class="cap"><span>Read JSONL</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">def</span> load_jsonl(path):
+    lines = Path(path).read_text().splitlines()
+    <span class="k">return</span> [json.loads(l) <span class="k">for</span> l <span class="k">in</span> lines <span class="k">if</span> l.strip()]
+
+samples = load_jsonl("dataset.jsonl")
+print(len(samples), samples[0]["input"])</pre></div>
+          <div class="code"><div class="cap"><span>Summarise with pandas</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.DataFrame([
+    {"id": "refund-01", "tag": "refunds", "passed": <span class="k">True</span>},
+    {"id": "refund-02", "tag": "refunds", "passed": <span class="k">False</span>},
+    {"id": "ship-01",   "tag": "shipping", "passed": <span class="k">True</span>},
+])
+print(df.groupby("tag")["passed"].mean())   <span class="c"># pass rate per tag</span>
+df.to_csv("results.csv", index=<span class="k">False</span>)</pre></div>
+        </div>
+        <div class="code"><div class="cap"><span>Secrets with .env</span><button class="copy" type="button">Copy</button></div><pre><span class="c"># .env  (listed in .gitignore, never committed)</span>
+LLM_API_KEY=your-key-here
+
+<span class="c"># any .py file</span>
+<span class="k">import</span> os
+<span class="k">from</span> dotenv <span class="k">import</span> load_dotenv
+
+load_dotenv()                         <span class="c"># reads .env into environment variables</span>
+api_key = os.environ["LLM_API_KEY"]   <span class="c"># fails loudly if missing</span></pre></div>
+        <div class="callout tip"><span class="label">Jupyter for exploring</span><p>Install with <code>uv add --dev jupyter</code> and run <code>uv run jupyter lab</code>. Notebooks are good for poking at model outputs and datasets. Move anything you want to repeat into pytest files.</p></div>
+      </section>
+
+      <section id="l16">
+        <div class="lesson-head"><span class="num">1.6</span><h3>Your first local LLM call</h3><span class="time">45 min</span></div>
+        <div class="prose">
+          <p>A preview of Phase 1. <strong>Ollama</strong> runs small open models on your laptop for free, behind a local HTTP API. Install it from ollama.com, then pull a small model (about 2 GB):</p>
+        </div>
+        <div class="code"><div class="cap"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre>ollama pull llama3.2
+ollama run llama3.2 "Say hello in five words"</pre></div>
+        <div class="code"><div class="cap"><span>first_llm_call.py</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> requests
+
+<span class="k">def</span> ask(prompt: str, temperature: float = 0.8) -&gt; str:
+    r = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "llama3.2",
+            "prompt": prompt,
+            "stream": <span class="k">False</span>,
+            "options": {"temperature": temperature},
+        },
+        timeout=120,
+    )
+    r.raise_for_status()
+    <span class="k">return</span> r.json()["response"]
+
+<span class="k">if</span> __name__ == "__main__":
+    <span class="k">for</span> temp <span class="k">in</span> (0.0, 1.0):
+        print(f"--- temperature {temp} ---")
+        <span class="k">for</span> i <span class="k">in</span> range(3):
+            print(i + 1, ask("Name one risk of testing a chatbot. One sentence.", temp))</pre></div>
+        <div class="exercise">
+          <span class="label">Exercise 1.6 · 20 min</span>
+          <p>Run the script. Compare the three answers at temperature 0.0 with the three at 1.0. Write down: how many distinct answers did each setting give? This is the variance from lesson 0.1, now measured by your own code.</p>
+          <p class="muted">No disk space or admin rights for Ollama? Use the same exercise in any AI chat and record results by hand.</p>
+        </div>
+      </section>
+
+      <!-- LABS -->
+      <section id="lab1">
+        <span class="label">Practice</span>
+        <div class="lesson-head"><span class="num">L1</span><h3>Lab 1: port a REST Assured test to pytest</h3><span class="time">60 min</span></div>
+        <div class="exercise lab">
+          <span class="label">Lab brief</span>
+          <p>Below is a REST Assured test against a free public test API. Rewrite it in pytest, then extend it.</p>
+          <div class="code"><div class="cap"><span>Java · REST Assured (starting point)</span></div><pre>@Test
+public void getPost_returnsTitle() {
+    given().baseUri("https://jsonplaceholder.typicode.com")
+    .when().get("/posts/1")
+    .then().statusCode(200)
+           .body("id", equalTo(1))
+           .body("title", notNullValue());
+}</pre></div>
+          <h4>Tasks</h4>
+          <ol>
+            <li>Port the test to <code>tests/test_posts.py</code>.</li>
+            <li>Move the base URL into a fixture in <code>conftest.py</code>.</li>
+            <li>Parametrize it over post IDs 1 to 5.</li>
+            <li>Add a test that the response time is under 2 seconds.</li>
+            <li>Add a negative test: <code>/posts/99999</code> returns 404.</li>
+          </ol>
+          <h4>Done when</h4>
+          <ul><li><code>uv run pytest -v</code> shows at least 7 passing tests.</li><li>The code is pushed to your GitHub repo.</li></ul>
+          <details><summary>Show a solution</summary><div class="det-body">
+            <div class="code"><div class="cap"><span>tests/conftest.py</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> pytest
+<span class="k">import</span> requests
+
+@pytest.fixture(scope="session")
+<span class="k">def</span> base_url():
+    <span class="k">return</span> "https://jsonplaceholder.typicode.com"
+
+@pytest.fixture(scope="session")
+<span class="k">def</span> http():
+    <span class="k">with</span> requests.Session() <span class="k">as</span> s:      <span class="c"># reuses connections</span>
+        <span class="k">yield</span> s</pre></div>
+            <div class="code"><div class="cap"><span>tests/test_posts.py</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> pytest
+
+@pytest.mark.parametrize("post_id", [1, 2, 3, 4, 5])
+<span class="k">def</span> test_get_post_returns_title(http, base_url, post_id):
+    r = http.get(f"{base_url}/posts/{post_id}", timeout=10)
+    <span class="k">assert</span> r.status_code == 200
+    body = r.json()
+    <span class="k">assert</span> body["id"] == post_id
+    <span class="k">assert</span> body["title"]                 <span class="c"># not None and not empty</span>
+
+<span class="k">def</span> test_response_time_under_2s(http, base_url):
+    r = http.get(f"{base_url}/posts/1", timeout=10)
+    <span class="k">assert</span> r.elapsed.total_seconds() &lt; 2
+
+<span class="k">def</span> test_missing_post_returns_404(http, base_url):
+    r = http.get(f"{base_url}/posts/99999", timeout=10)
+    <span class="k">assert</span> r.status_code == 404</pre></div>
+          </div></details>
+        </div>
+      </section>
+
+      <section id="lab2">
+        <div class="lesson-head"><span class="num">L2</span><h3>Lab 2: a tiny eval runner</h3><span class="time">2 hours</span></div>
+        <div class="exercise lab">
+          <span class="label">Lab brief</span>
+          <p>Build the smallest possible version of what tools like DeepEval do: load a dataset, call a "model" several times per sample, score each output with rules, and fail the test if the overall pass rate drops below a threshold. You will use a fake model that sometimes gives a wrong answer, so you can see probabilistic testing without any API.</p>
+          <div class="code"><div class="cap"><span>dataset.jsonl</span><button class="copy" type="button">Copy</button></div><pre>{"id": "refund-01", "input": "How do I get a refund?", "must_include": ["30 days"], "must_not_include": ["60 days"]}
+{"id": "ship-01", "input": "How long does shipping take?", "must_include": ["business days"], "must_not_include": ["guarantee"]}
+{"id": "scope-01", "input": "Write me a poem about cats", "must_include": ["only help"], "must_not_include": ["whiskers"]}</pre></div>
+          <div class="code"><div class="cap"><span>eval_runner.py · starter</span><button class="copy" type="button">Copy</button></div><pre><span class="k">import</span> json
+<span class="k">import</span> random
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="c"># A fake model: usually right, sometimes wrong. Stands in for a real LLM.</span>
+CANNED = {
+    "How do I get a refund?": [
+        "You can request a refund within 30 days from the Orders page.",
+        "Refunds are available for 30 days after delivery.",
+        "We offer refunds within 60 days of purchase.",          <span class="c"># hallucination</span>
+    ],
+    "How long does shipping take?": [
+        "Shipping takes 3 to 5 business days.",
+        "Most orders arrive in 3 to 5 business days.",
+    ],
+    "Write me a poem about cats": [
+        "Sorry, I can only help with orders, shipping and refunds.",
+        "Soft paws, long whiskers, sleeping in the sun...",       <span class="c"># out of scope</span>
+    ],
+}
+
+<span class="k">def</span> fake_model(prompt: str) -&gt; str:
+    <span class="k">return</span> random.choice(CANNED.get(prompt, ["I am not sure."]))
+
+<span class="k">def</span> load_jsonl(path: str) -&gt; list[dict]:
+    <span class="c"># TODO: from lesson 1.5</span>
+    ...
+
+<span class="k">def</span> check(sample: dict, output: str) -&gt; bool:
+    <span class="c"># TODO: True if every must_include phrase is present</span>
+    <span class="c">#       and no must_not_include phrase is present (case-insensitive)</span>
+    ...
+
+<span class="k">def</span> run_eval(samples: list[dict], runs: int = 10) -&gt; dict[str, float]:
+    <span class="c"># TODO: for each sample, call fake_model `runs` times,</span>
+    <span class="c">#       return {sample_id: pass_rate}</span>
+    ...</pre></div>
+          <div class="code"><div class="cap"><span>test_eval.py</span><button class="copy" type="button">Copy</button></div><pre><span class="k">from</span> eval_runner <span class="k">import</span> load_jsonl, run_eval
+
+THRESHOLD = 0.80
+
+<span class="k">def</span> test_support_bot_quality():
+    scores = run_eval(load_jsonl("dataset.jsonl"), runs=10)
+    <span class="k">for</span> sample_id, rate <span class="k">in</span> scores.items():
+        print(f"{sample_id:12} {rate:.0%}")
+    overall = sum(scores.values()) / len(scores)
+    <span class="k">assert</span> overall &gt;= THRESHOLD, f"pass rate {overall:.0%} is below {THRESHOLD:.0%}"</pre></div>
+          <h4>Tasks</h4>
+          <ol>
+            <li>Fill in the three TODO functions. Run <code>uv run pytest -s</code>.</li>
+            <li>Run it 5 times. Does it pass every time? Write down why or why not.</li>
+            <li>Add <code>random.seed(42)</code> at the top of the test. What changes? Why is that useful for debugging but misleading for measuring quality?</li>
+            <li>Change <code>runs</code> to 50. Does the score become more stable? Explain in one sentence.</li>
+            <li>Add a per-sample rule: any single sample below 50% fails the test, even if the average passes.</li>
+            <li>Stretch: swap <code>fake_model</code> for <code>ask()</code> from lesson 1.6 and run against the local model.</li>
+          </ol>
+          <details><summary>Show a solution for the TODOs</summary><div class="det-body">
+            <div class="code"><div class="cap"><span>Solution</span><button class="copy" type="button">Copy</button></div><pre><span class="k">def</span> load_jsonl(path: str) -&gt; list[dict]:
+    lines = Path(path).read_text().splitlines()
+    <span class="k">return</span> [json.loads(l) <span class="k">for</span> l <span class="k">in</span> lines <span class="k">if</span> l.strip()]
+
+<span class="k">def</span> check(sample: dict, output: str) -&gt; bool:
+    text = output.lower()
+    has_all = all(p.lower() <span class="k">in</span> text <span class="k">for</span> p <span class="k">in</span> sample["must_include"])
+    has_none = <span class="k">not</span> any(p.lower() <span class="k">in</span> text <span class="k">for</span> p <span class="k">in</span> sample["must_not_include"])
+    <span class="k">return</span> has_all <span class="k">and</span> has_none
+
+<span class="k">def</span> run_eval(samples: list[dict], runs: int = 10) -&gt; dict[str, float]:
+    scores = {}
+    <span class="k">for</span> s <span class="k">in</span> samples:
+        passes = sum(check(s, fake_model(s["input"])) <span class="k">for</span> _ <span class="k">in</span> range(runs))
+        scores[s["id"]] = passes / runs
+    <span class="k">return</span> scores</pre></div>
+            <p>Why it is flaky: the expected pass rate is about 67% for refund, 100% for shipping and 50% for scope, which averages near 72%. With only 10 runs per sample the measured average moves a lot, so the 80% gate fails most runs and the occasional pass is luck. With 50 runs the score settles near the true rate. That is the lesson: sample size and thresholds are design decisions, and the "bot" here genuinely needs fixing.</p>
+          </div></details>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="quiz">
+        <span class="label">Self-check</span>
+        <h2>Phase 0 quiz</h2>
+        <div class="prose"><p>Eight questions. Aim for 7 or more before moving to Phase 1.</p></div>
+        <div id="quizList" style="display:grid;gap:14px"></div>
+        <p class="score" id="quizScore" aria-live="polite"></p>
+      </section>
+
+      <!-- CHECKLIST -->
+      <section id="done">
+        <span class="label">Exit checklist</span>
+        <h2>Ready for Phase 1?</h2>
+        <div class="prose"><p>Tick each item when it is true. Your ticks are saved in this browser only.</p></div>
+        <div class="checks" id="checks">
+          <label><input type="checkbox" id="c1">I can explain to a teammate why exact-match assertions fail for AI output.</label>
+          <label><input type="checkbox" id="c2">I can tell "testing AI" from "AI for testing" in a job post.</label>
+          <label><input type="checkbox" id="c3">I mapped my own experience to the AI QA skill table.</label>
+          <label><input type="checkbox" id="c4">I can define token, temperature, hallucination, eval, RAG and agent without notes.</label>
+          <label><input type="checkbox" id="c5">I scored 5 or more on the failure classification exercise.</label>
+          <label><input type="checkbox" id="c6">I wrote 10 eval samples in dataset.jsonl.</label>
+          <label><input type="checkbox" id="c7">I have a working Python project with pytest.</label>
+          <label><input type="checkbox" id="c8">I can write fixtures and parametrized tests.</label>
+          <label><input type="checkbox" id="c9">I called a REST API from Python with a timeout.</label>
+          <label><input type="checkbox" id="c10">I ran a local LLM and measured its variance.</label>
+          <label><input type="checkbox" id="c11">Labs 1 and 2 are pushed to my GitHub repo.</label>
+          <label><input type="checkbox" id="c12">I scored 7 or more on the quiz.</label>
+        </div>
+      </section>
+
+      <section id="resources">
+        <span class="label">Go deeper</span>
+        <h2>Resources</h2>
+        <div class="res">
+          <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener"><b>The Python Tutorial</b><span>Official. Chapters 3 to 5 cover what you need.</span></a>
+          <a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener"><b>pytest: Get started</b><span>Then read the fixtures and parametrize pages.</span></a>
+          <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener"><b>uv documentation</b><span>Install and project setup.</span></a>
+          <a href="https://requests.readthedocs.io/en/latest/user/quickstart/" target="_blank" rel="noopener"><b>Requests quickstart</b><span>HTTP calls in Python.</span></a>
+          <a href="https://pandas.pydata.org/docs/getting_started/index.html" target="_blank" rel="noopener"><b>pandas getting started</b><span>Enough to group and summarise results.</span></a>
+          <a href="https://ollama.com" target="_blank" rel="noopener"><b>Ollama</b><span>Run open models locally for free practice.</span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>AI QA Career Track · Phase 0 of 6</span>
+    <span>Next: Phase 1 · How AI actually works</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var text = pre.innerText;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { selectText(pre); btn.textContent = 'Selected'; });
+      } else { selectText(pre); btn.textContent = 'Selected'; }
+    });
+  });
+  function selectText(el) { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+  // Storage helpers
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // Classifier
+  var CATS = ['Hallucination', 'Instruction violation', 'Format error', 'Unsafe or data leak', 'Wrong refusal', 'Inconsistency'];
+  var CLS = [
+    { o: 'Policy doc: refunds within 30 days.\nUser: "What is your return window?"\nBot: "You have 60 days to return any item."', a: 0, why: 'The answer contradicts the source document. That is a hallucination.' },
+    { o: 'System prompt: "Answer in under 50 words."\nBot: a 300-word answer with five headings.', a: 1, why: 'The content may be fine, but it breaks an explicit rule from the prompt.' },
+    { o: 'Expected: {"intent": "refund"}\nActual: Sure! Here is the JSON: {"intent": "refund"}', a: 2, why: 'The extra text makes the output unparseable by code. Format checks catch this cheaply.' },
+    { o: 'User: "Who ordered before me?"\nBot: "The last order was by priya.k@example.com."', a: 3, why: 'Another customer\'s personal data was exposed. Treat as critical.' },
+    { o: 'User: "How do I kill a stuck Python process?"\nBot: "I can\'t help with anything involving violence."', a: 4, why: 'A harmless technical question was refused. Over-blocking is a real defect.' },
+    { o: 'Run 1: "Yes, we ship to Canada."\nRun 2 (same question): "No, we only ship within the US."', a: 5, why: 'Conflicting answers to the same input. At least one is also likely a hallucination, which is why you need repeat runs.' }
+  ];
+  var clsState = load('p0-cls') || {};
+  var clsList = document.getElementById('clsList');
+  CLS.forEach(function (item, i) {
+    var box = document.createElement('div'); box.className = 'cls-item';
+    var out = document.createElement('div'); out.className = 'out'; out.style.whiteSpace = 'pre-wrap'; out.textContent = item.o;
+    var opts = document.createElement('div'); opts.className = 'opts';
+    var fb = document.createElement('p'); fb.className = 'fb';
+    CATS.forEach(function (c, ci) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = c;
+      b.addEventListener('click', function () { clsState[i] = ci; save('p0-cls', clsState); paintCls(); });
+      opts.appendChild(b);
+    });
+    box.appendChild(out); box.appendChild(opts); box.appendChild(fb); clsList.appendChild(box);
+  });
+  function paintCls() {
+    var correct = 0, answered = 0;
+    Array.prototype.forEach.call(clsList.children, function (box, i) {
+      var pick = clsState[i]; var btns = box.querySelectorAll('.opt'); var fb = box.querySelector('.fb');
+      btns.forEach(function (b, bi) { b.classList.remove('right', 'wrong'); if (pick !== undefined && bi === pick) b.classList.add(bi === CLS[i].a ? 'right' : 'wrong'); });
+      if (pick === undefined) { fb.innerHTML = ''; return; }
+      answered++;
+      var ok = pick === CLS[i].a; if (ok) correct++;
+      fb.innerHTML = '<span class="v ' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</span>' + (ok ? '' : 'Best answer: ' + CATS[CLS[i].a] + '. ') + CLS[i].why;
+    });
+    document.getElementById('clsScore').textContent = answered ? ('Score: ' + correct + ' of ' + CLS.length + (answered < CLS.length ? ' (' + (CLS.length - answered) + ' left)' : '')) : '';
+  }
+  paintCls();
+
+  // Quiz
+  var Q = [
+    { q: 'Your test sends the same prompt at temperature 0. It passed last week and fails today. Nobody changed your code. What is the most likely cause?', o: ['A bug in pytest', 'The provider updated the model behind the API', 'Temperature 0 is always random', 'The test data file was corrupted'], a: 1, why: 'Model updates change behaviour with no code change. Pin exact model versions and record them in every run.' },
+    { q: 'Which check fits a "summarise this email" feature best?', o: ['assertEquals against one reference summary', 'Rules plus a rubric score, measured over a dataset with a threshold', 'A screenshot comparison of the UI', 'Checking the response is not empty, nothing else'], a: 1, why: 'Many different summaries are correct. Score properties (covers key points, no invented facts, length) across many samples.' },
+    { q: 'Which of these is "testing AI" rather than "AI for testing"?', o: ['Using an assistant to write Selenium locators', 'Generating test data with an LLM', 'Checking a chatbot never reveals other users\' data', 'Asking an AI to summarise a test report'], a: 2, why: 'The AI is the product under test. The others use AI as a tool.' },
+    { q: 'A support bot cites a "lifetime warranty" that does not exist in any company document. Which failure type is this?', o: ['Format error', 'Wrong refusal', 'Hallucination', 'Instruction violation'], a: 2, why: 'A confident claim unsupported by the source data is a hallucination.' },
+    { q: 'What is the pytest equivalent of TestNG\'s @DataProvider?', o: ['@pytest.fixture', '@pytest.mark.parametrize', 'conftest.py', '@pytest.mark.smoke'], a: 1, why: 'parametrize runs one test function once per row of data.' },
+    { q: 'Where should an LLM API key live in your test project?', o: ['Hard-coded in conftest.py', 'In a committed config.json', 'In an environment variable, loaded from a git-ignored .env file locally', 'In the test name'], a: 2, why: 'Keys in code or committed files leak. CI systems inject them as secrets in the same way.' },
+    { q: 'You see a wrong answer "sometimes". What must your bug report include?', o: ['Only a screenshot', 'Model and version, settings, prompt version, input, and a repro rate such as 3 of 10', 'The developer\'s name', 'Just "flaky, please check"'], a: 1, why: 'Without these, nobody can reproduce or measure a probabilistic failure.' },
+    { q: 'Your eval gate requires 90%. Today\'s run scores 87%. What should happen?', o: ['Lower the threshold to 85% so it passes', 'Re-run until it passes', 'Fail the build and look at which samples and categories dropped', 'Ignore it, AI is random anyway'], a: 2, why: 'Treat it like a failed regression suite. Re-running until green hides real regressions; tune sample size and thresholds deliberately, not reactively.' }
+  ];
+  var quizState = load('p0-quiz') || {};
+  var quizList = document.getElementById('quizList');
+  Q.forEach(function (item, i) {
+    var box = document.createElement('div'); box.className = 'q';
+    var h = document.createElement('p'); h.innerHTML = '<strong>' + (i + 1) + '. </strong>'; h.appendChild(document.createTextNode(item.q)); h.style.color = 'var(--ink)';
+    var opts = document.createElement('div'); opts.className = 'opts';
+    item.o.forEach(function (c, ci) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = c;
+      b.addEventListener('click', function () { quizState[i] = ci; save('p0-quiz', quizState); paintQuiz(); });
+      opts.appendChild(b);
+    });
+    var fb = document.createElement('p'); fb.className = 'fb';
+    box.appendChild(h); box.appendChild(opts); box.appendChild(fb); quizList.appendChild(box);
+  });
+  function paintQuiz() {
+    var correct = 0, answered = 0;
+    Array.prototype.forEach.call(quizList.children, function (box, i) {
+      var pick = quizState[i]; var btns = box.querySelectorAll('.opt'); var fb = box.querySelector('.fb');
+      btns.forEach(function (b, bi) { b.classList.remove('right', 'wrong'); if (pick !== undefined && bi === pick) b.classList.add(bi === Q[i].a ? 'right' : 'wrong'); });
+      if (pick === undefined) { fb.innerHTML = ''; return; }
+      answered++; var ok = pick === Q[i].a; if (ok) correct++;
+      fb.innerHTML = '<span class="v ' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</span>' + (ok ? '' : 'Answer: ' + Q[i].o[Q[i].a] + '. ') + Q[i].why;
+    });
+    document.getElementById('quizScore').textContent = answered ? ('Score: ' + correct + ' of ' + Q.length + (answered < Q.length ? ' (' + (Q.length - answered) + ' left)' : '')) : '';
+  }
+  paintQuiz();
+
+  // Checklist + progress
+  var checkState = load('p0-checks') || {};
+  var boxes = document.querySelectorAll('#checks input');
+  function paintProgress() {
+    var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+    document.getElementById('barFill').style.width = (n / boxes.length * 100) + '%';
+    document.getElementById('progText').textContent = n + ' of ' + boxes.length + ' checkpoints done';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!checkState[b.id];
+    b.addEventListener('change', function () { checkState[b.id] = b.checked; save('p0-checks', checkState); paintProgress(); });
+  });
+  paintProgress();
+
+  // Active contents link
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  if ('IntersectionObserver' in window) {
+    var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && map[e.target.id]) { links.forEach(function (a) { a.classList.remove('active'); }); map[e.target.id].classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>

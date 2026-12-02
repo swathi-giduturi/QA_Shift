@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Career coach · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Career coach · used in M10</span>
+  <h1>Career coach (multi-agent)</h1>
+  <p style="max-width:72ch">An orchestrator hands your goal and progress to a planner agent, which builds a weekly plan. A reviewer agent checks the plan and can send it back. You see every handoff, the final plan and the review.</p>
+  <p class="muted" style="max-width:72ch">Plan rules: only real lesson ids, no completed lessons, lessons in course order, at most 6 lessons per week, at most 6 handoffs.</p>
+</div>
+<form class="card stack" data-testid="coach-form" style="max-width:900px">
+  <div class="field"><label for="coach-goal">Goal</label>
+    <input id="coach-goal" name="goal" type="text" maxlength="2000" value="Plan my next lessons, 4 lessons a week for 3 weeks" required data-testid="coach-goal"></div>
+  <div class="field"><label for="coach-bg">Background (optional)</label>
+    <textarea id="coach-bg" name="background" rows="3" maxlength="4000" data-testid="coach-background">Manual tester with 6 years of Selenium and Java.</textarea></div>
+  <div class="row"><button class="btn" type="submit" data-testid="coach-run">Run coach</button></div>
+</form>
+<section class="stack" data-testid="coach-results" style="margin-top:20px;max-width:900px"></section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Playground · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Prompt playground · used in M3 and M4</span>
+  <h1>Run a prompt many times and measure it</h1>
+  <p style="max-width:72ch">Same input, several runs. Watch how temperature, top_p, seed and max_tokens change the spread of answers, the token count and the latency. Current provider: <strong>{{ provider.name }}</strong> ({{ provider.model }}).
+  {% if provider.name == 'demo' %}The demo model imitates sampling behaviour offline; switch to Ollama or Claude for a real model (see the README).{% endif %}</p>
+</div>
+<div class="pg">
+  <form class="card stack" data-testid="pg-form">
+    <div class="field"><label for="pg-system">System prompt</label>
+      <textarea id="pg-system" name="system" rows="3">You are a helpful tutor for software testers. Answer briefly.</textarea></div>
+    <div class="field"><label for="pg-prompt">User prompt</label>
+      <textarea id="pg-prompt" name="prompt" rows="3" required>Why do AI outputs vary between runs?</textarea></div>
+    <div class="two">
+      <div class="field"><label for="pg-temp">Temperature</label><input id="pg-temp" name="temperature" type="number" min="0" max="2" step="0.1" value="0.8"><small>0 to 2. Blank = provider default.</small></div>
+      <div class="field"><label for="pg-topp">top_p</label><input id="pg-topp" name="top_p" type="number" min="0.01" max="1" step="0.05" placeholder="blank"><small>0.01 to 1.</small></div>
+      <div class="field"><label for="pg-max">max_tokens</label><input id="pg-max" name="max_tokens" type="number" min="1" max="4000" value="300"></div>
+      <div class="field"><label for="pg-seed">Seed</label><input id="pg-seed" name="seed" type="number" placeholder="blank"></div>
+    </div>
+    <div class="field"><label for="pg-runs">Runs</label><input id="pg-runs" name="runs" type="number" min="1" max="10" value="5"></div>
+    <button class="btn" type="submit" data-testid="pg-run">Run</button>
+  </form>
+  <div class="stack">
+    <section data-testid="pg-results"><p class="muted">Results appear here: each run's output, tokens and latency, plus how different the runs were.</p></section>
+    <section class="card stack">
+      <h3>Token estimator</h3>
+      <form class="stack" data-testid="tok-form">
+        <textarea name="text" rows="2" aria-label="Text to split into tokens">Hallucination testing requires repeated runs.</textarea>
+        <div><button class="btn ghost" type="submit">Split into pieces</button></div>
+      </form>
+      <div data-testid="tok-result"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

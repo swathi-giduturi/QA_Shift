@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} · QA Shift{% endblock %}
+{% block content %}
+{% if phase %}<div class="crumbs"><a href="/">Course</a> / <a href="/phases/{{ phase.id }}">Phase {{ phase.number }}</a> / <span>Quiz</span></div>{% endif %}
+<div class="stack" style="max-width:780px">
+  <span class="label">{{ module.code if module else '' }} quiz · pass mark {{ quiz.pass_mark }} of {{ quiz.questions|length }}</span>
+  <h1 data-testid="quiz-title">{{ quiz.title }}</h1>
+  <form class="stack" data-testid="quiz-form" data-module="{{ quiz.module_id }}">
+    {% for q in quiz.questions %}
+    <div class="card q" data-q="{{ q.id }}" data-testid="quiz-question">
+      <fieldset>
+        <legend><strong>{{ loop.index }}. {{ q.text }}</strong></legend>
+        {% for opt in q.options %}
+        <label><input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}"> <span>{{ opt }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <p class="why" hidden></p>
+    </div>
+    {% endfor %}
+    <p class="card" data-testid="quiz-score" hidden></p>
+    <div class="row"><button class="btn" type="submit" data-testid="quiz-submit">Check answers</button></div>
+  </form>
+</div>
+{% endblock %}

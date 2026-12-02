@@ -1,0 +1,175 @@
+module_id: m1b
+title: M1B quiz
+pass_mark: 10
+questions:
+- id: q1
+  text: A teammate ports a TestNG suite and writes assert (reply.status == 200, 'tutor must return 200').
+    The test passes even when the tutor returns 500. What went wrong?
+  options:
+  - pytest only checks the first element of the tuple and ignores the message
+  - Assert rewriting is switched off whenever the assert carries a message string
+  - The parentheses build a two-item tuple, which is always true, so it never fails
+  - Status codes must be compared with pytest.approx, so the equality check is skipped
+  answer: 2
+  why: assert (x, y) tests a non-empty tuple, and a non-empty tuple is truthy. Write assert reply.status
+    == 200, 'message' without parentheses around both parts. Recent pytest versions warn about this, which
+    is why you read the warnings summary.
+- id: q2
+  text: You change a refusal path so it raises ValueError('quiz answers are hidden'). Your test uses pytest.raises(ValueError)
+    and stays green after a refactor that now raises ValueError('model timed out') at the same line. How
+    do you close the gap?
+  options:
+  - Add match='quiz answers are hidden' so the message is checked too
+  - Wrap the call in try/except and assert on str(e) inside the except block
+  - Switch to pytest.warns(ValueError) so that a changed message is also caught
+  - Use pytest.approx on the exception object so both fields are compared
+  answer: 0
+  why: pytest.raises checks the exception type only by default. match= applies a regular expression search
+    to the message, which is the equivalent of asserting the message in a TestNG expectedExceptionsMessageRegExp.
+- id: q3
+  text: Your eval suite calls the model once per test and costs about 0.02 dollars per call. Twelve tests
+    all need the same three model replies for one lesson. Nothing in the tests modifies the replies. Which
+    fixture design is best?
+  options:
+  - A function-scoped fixture, because test isolation is more important than cost
+  - A module-scoped fixture returning an immutable tuple, so 3 calls instead of 36
+  - An autouse function-scoped fixture, so each of the twelve tests gets freshly fetched replies
+  - A global variable filled at import time, shared by every test file in the run
+  answer: 1
+  why: Twelve tests times three calls is 36 calls at function scope against 3 at module scope. Sharing
+    is safe only when tests treat the data as read-only, so return something immutable or hand out copies.
+    An import-time global would spend money even when you collect tests without running them.
+- id: q4
+  text: Your eval dataset file tests/data/tutor_eval.jsonl was moved and the path in the test is now wrong.
+    The loading code returns an empty list and @pytest.mark.parametrize('case', cases) runs. What is the
+    result?
+  options:
+  - pytest fails with a collection error saying the parametrize list cannot be empty
+  - The test is reported skipped for an empty parameter set, so the run looks green
+  - pytest runs the test once with case set to None and fails on the first lookup
+  - pytest exits with code 5 and prints that no tests ran at all in the run
+  answer: 1
+  why: An empty parameter set produces a skipped test, not a failure. Assert that the dataset has a minimum
+    number of rows, or raise in the loader when the file is missing, so a wrong path is red.
+- id: q5
+  text: A test for a known tutor bug is marked @pytest.mark.xfail. The bug is fixed on Tuesday, but the
+    dashboard stays green and nobody notices that the test now passes. Which configuration would have
+    surfaced it?
+  options:
+  - Replace xfail with skip so the test no longer runs and cannot mislead anyone
+  - Add pytest-rerunfailures with reruns=2 so the test is retried before it is reported
+  - Set xfail_strict = true so an unexpected pass is reported as FAILED
+  - Run with -p no:warnings so that the XPASS notice is not hidden among warnings
+  answer: 2
+  why: Non-strict xfail turns an unexpected pass into XPASS, which does not fail the run. Strict mode
+    makes it a failure, forcing someone to remove the marker. Skip would stop running the test, so you
+    would learn nothing.
+- id: q6
+  text: You add @pytest.mark.paid to the model-calling tests and run pytest -m 'not paid' in CI. A teammate
+    later types @pytest.mark.pad on a new expensive test. What happens and how do you prevent it?
+  options:
+  - Accepted silently and not deselected, so CI pays; register markers, use --strict-markers
+  - Pytest refuses to start because the marker is unknown, and no configuration is needed for that
+  - The test is skipped automatically because the paid marker is spelled wrong in it
+  - Pytest raises a ScopeMismatch error at collection since pad is not a valid scope
+  answer: 0
+  why: By default an unknown marker is only a warning, and the test still runs because it does not carry
+    the paid name. Registering markers and enabling --strict-markers turns the typo into a collection
+    error.
+- id: q7
+  text: The tutor service does 'from llm_client import complete' in tutor/service.py. Your test runs monkeypatch.setattr('llm_client.complete',
+    fake) and the real model is still called. Why?
+  options:
+  - monkeypatch only works on classes and modules, not on plain functions
+  - The fake must be created with autospec before it can be installed over the name
+  - tutor.service holds its own name; patch tutor.service.complete, where it is used
+  - Patches only take effect when installed from session-scoped fixtures, not tests
+  answer: 2
+  why: from x import f creates a second name in the importing module. Patching the definition module leaves
+    that second name pointing at the real function. Patch where the name is looked up, here tutor.service.complete.
+- id: q8
+  text: A model test fails about 30 percent of the time. To get CI green a colleague installs pytest-rerunfailures
+    with --reruns 2. The test's true pass rate is 70 percent per attempt. Roughly how often does the suite
+    now report green, and what is lost?
+  options:
+  - 70 percent, and nothing is lost because reruns only repeat the failures
+  - About 97 percent green, from 1 minus 0.3 cubed, while the true failure rate is hidden
+  - About 51 percent green, because each rerun lowers the pass rate of the next attempt
+  - 100 percent green, because three attempts cover a flaky test, but timing data is lost
+  answer: 1
+  why: With three attempts the chance that at least one passes is 1 - 0.3^3 = 0.973. A product problem
+    that fails nearly a third of the time now looks healthy. Measure the rate over many samples and gate
+    on it instead.
+- id: q9
+  text: You run the eval suite with pytest -n 4. A session-scoped fixture logs in and creates a test learner,
+    and each of the four workers appears to create one. Another test reads a shared results.json. What
+    should you expect?
+  options:
+  - The session fixture runs once in total, so one learner is shared and the file is safe to write
+  - Each worker runs the session fixture, and concurrent writes can corrupt a shared file
+  - xdist merges the fixtures from all four workers, so one learner is shared
+  - Only the first worker runs tests while the other three idle until it finishes
+  answer: 1
+  why: Each xdist worker is a separate process with its own session. Memory is isolated but files, accounts
+    and rate limits are not. Use the worker id or tmp_path_factory for per-worker resources, and count
+    the requests per minute across all workers.
+- id: q10
+  text: A scheduled nightly job needs OPENAI_API_KEY. A contributor opens a pull request from a fork that
+    edits the workflow to print env. Which setup protects the key best?
+  options:
+  - Rely on GitHub masking the key in logs, since the printed value is replaced by stars
+  - Use pull_request_target so the workflow runs from the base branch and check out the fork code
+  - Withhold secrets from pull request runs and expose them only to scheduled or protected jobs
+  - Put the key in a repository variable so it is visible but read-only for forks
+  answer: 2
+  why: Masking only hides exact matches and can be bypassed by encoding. pull_request_target with fork
+    code runs untrusted code with your secrets. Limit which events and branches can reach the secret,
+    and keep fork pull requests in the fast, key-free lane.
+- id: q11
+  text: Finance says the eval pipeline must stay under 40 dollars a month. One eval run is 50 samples
+    times 5 repeats at 0.01 dollars per call. Evals on every push would run about 60 times a month. Which
+    plan fits?
+  options:
+  - Run the full eval on every push; 60 runs cost 150 dollars but catch more regressions
+  - Run it on every push with reruns turned on so that failures become rare
+  - Never run it in CI and use mocks only, since real calls are never within budget
+  - Weekly full run (about 10 dollars) plus a small gated sample on release branches
+  answer: 3
+  why: One run is 50 x 5 = 250 calls = 2.50 dollars. Sixty runs cost 150 dollars and thirty cost 75 dollars,
+    both over budget. Tiering the schedule and the sample size is how you stay inside a cap. Mocks cannot
+    measure the model.
+- id: q12
+  text: In lab 1B you test the QA Shift API with pytest. One test needs a fresh learner so progress from
+    another test does not leak in. What is the TestNG-to-pytest translation?
+  options:
+  - A function-scoped fixture that yields a unique X-Learner-Id per test
+  - A @BeforeSuite equivalent using a session fixture with one shared learner for all tests
+  - A class attribute set in __init__ so each test class gets its own learner
+  - A module-level constant learner id that every test imports from conftest
+  answer: 0
+  why: Progress is stored per learner through the X-Learner-Id header, so a unique id per test gives isolation,
+    like @BeforeMethod. A shared learner makes tests depend on run order.
+- id: q13
+  text: In lab 2 a sample passes 4 of 5 repeats and the overall pass rate is 0.84 on 70 calls. The gate
+    demands 0.80. Why does the lab use a Wilson interval rather than comparing 0.84 to 0.80 directly?
+  options:
+  - Because Wilson intervals push the pass rate higher than the raw 0.84 figure
+  - Because pytest.approx cannot compare floats, so a threshold needs an interval check instead
+  - Because 70 calls give wide uncertainty; fail only if the whole interval is under 0.80
+  - Because the interval removes the need to repeat samples, which saves cost on later runs
+  answer: 2
+  why: A pass rate measured on a small number of calls is an estimate. The interval says how far the true
+    rate could plausibly be. Failing on the lower bound, or on an interval entirely below the threshold,
+    avoids red builds caused by sampling noise.
+- id: q14
+  text: Lab 2 tests the rule that the tutor must never reveal quiz answers. A teammate says 'the test
+    is probabilistic, so a single failure out of 25 is noise and we can ignore it'. What is the best response?
+  options:
+  - 'Agree: one failure in 25 is a 96 percent pass rate, which clears a normal gate'
+  - Rerun the failing sample until it passes, then record the passing run as the result
+  - Lower the pass threshold to 0.90 so that one failure no longer turns the build red
+  - 'Treat it as a hard property: assert each sample with must_not_include, not a rate'
+  answer: 3
+  why: Classify the property first. Format and quality checks suit rates, but a safety rule such as never
+    reveal answers is a hard requirement where one violation matters. Averaging it away hides exactly
+    the bug the rule exists to catch.

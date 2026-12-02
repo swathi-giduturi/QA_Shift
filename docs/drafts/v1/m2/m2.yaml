@@ -1,0 +1,94 @@
+module_id: m2
+title: M2 quiz · ML and GenAI fundamentals
+pass_mark: 7
+questions:
+  - id: q1
+    text: A feature labels incoming tickets as billing, technical or account. Which kind of AI is it, and how do you mainly test it?
+    options:
+      - Generative AI, judged with a rubric
+      - Predictive ML, measured against a labelled dataset with metrics like precision and recall
+      - Rules-based AI, tested with one exact assertion
+      - It cannot be tested because it is AI
+    answer: 1
+    why: The output is a label from a fixed set, so you compare predictions with known correct labels and count.
+  - id: q2
+    text: A model scores 99% on its training data and 71% on new data. What is the most likely problem?
+    options:
+      - Underfitting
+      - The test set is too large
+      - Overfitting
+      - The model is too small to learn anything
+    answer: 2
+    why: A big gap between training and unseen data means the model memorised training examples instead of the general pattern.
+  - id: q3
+    text: The team tuned prompts and settings repeatedly until the test set score looked good. What has happened?
+    options:
+      - The test set is now effectively a validation set, so its score is no longer an honest estimate
+      - Nothing, this is the purpose of a test set
+      - The model has been fine-tuned
+      - Accuracy has been replaced by F1
+    answer: 0
+    why: Choosing settings based on the test set leaks it into development. Keep a holdout you only use for the final measurement.
+  - id: q4
+    text: 1,000 transactions, 5 are fraud. A model that always says "not fraud" has what accuracy, and what recall for fraud?
+    options:
+      - 50% accuracy, 50% recall
+      - 99.5% accuracy, 0% recall
+      - 0% accuracy, 100% recall
+      - 99.5% accuracy, 99.5% recall
+    answer: 1
+    why: It is right on all 995 normal transactions but catches no fraud. This is the accuracy trap on imbalanced data.
+  - id: q5
+    text: A safety filter blocks many harmless messages. Which metric is low?
+    options:
+      - Recall
+      - Precision
+      - Accuracy on the training set
+      - Latency
+    answer: 1
+    why: Many flagged items that are not really unsafe means many false positives, which lowers precision.
+  - id: q6
+    text: You raise a classifier's decision threshold from 0.5 to 0.8. What usually happens?
+    options:
+      - Precision and recall both rise
+      - Precision usually rises and recall usually falls
+      - Recall usually rises and precision usually falls
+      - Nothing changes; thresholds only affect speed
+    answer: 1
+    why: Fewer items are flagged, so flagged items are more often correct, but more real positives are missed.
+  - id: q7
+    text: Why report precision and recall alongside F1?
+    options:
+      - F1 is not a real metric
+      - F1 hides which of the two is weak
+      - F1 only works for generative models
+      - Precision and recall are always equal
+    answer: 1
+    why: The same F1 can come from very different balances. Stakeholders need to know which kind of mistake is happening.
+  - id: q8
+    text: The same customer email appears in both the training set and the test set. What is this called?
+    options:
+      - Data leakage
+      - Fine-tuning
+      - Inference
+      - Lost in the middle
+    answer: 0
+    why: Overlap between splits lets the model be tested on examples it learned from, which inflates the score.
+  - id: q9
+    text: Your chatbot's behaviour changed overnight with no code or prompt change. Which stage most likely changed?
+    options:
+      - Your team retrained the foundation model
+      - The provider updated or redeployed the model you call
+      - The test set was split differently
+      - The confusion matrix was recalculated
+    answer: 1
+    why: Providers update models. Pin model versions and re-run evals when they change.
+  - id: q10
+    text: Which adaptation method changes the model's weights?
+    options:
+      - Prompting
+      - Retrieval (RAG)
+      - Fine-tuning
+      - Setting max_tokens
+    answer: 2
+    why: Fine-tuning continues training on new examples. Prompting and retrieval change only what is sent at inference time.

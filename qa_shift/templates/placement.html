@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Placement quiz · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:780px">
+  <span class="label">Placement quiz · {{ placement.questions|length }} questions</span>
+  <h1 data-testid="placement-title">{{ placement.title }}</h1>
+  <p class="muted">{{ placement.description }} Pass marks: {% for k, v in placement.pass_rules.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  {% if previous %}<p class="card" data-testid="placement-previous">Your last result: {% for k, r in previous.skills.items() %}{{ k }} {{ r.score }}/{{ r.total }}{{ ' (passed)' if r.passed }}{% if not loop.last %}, {% endif %}{% endfor %}. <a href="/paths#path-core">View your core path</a>.</p>{% endif %}
+  <form class="stack" data-testid="placement-form">
+    {% for q in placement.questions %}
+    <div class="card q" data-q="{{ q.id }}" data-testid="placement-question" data-skill="{{ q.skill }}">
+      <fieldset>
+        <legend><span class="chip">{{ q.skill }}</span> <strong>{{ loop.index }}. {{ q.text }}</strong></legend>
+        {% for opt in q.options %}
+        <label><input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}"> <span>{{ opt }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <p class="why" hidden></p>
+    </div>
+    {% endfor %}
+    <div class="card stack" data-testid="placement-result" hidden></div>
+    <div class="row"><button class="btn" type="submit" data-testid="placement-submit">Check answers</button></div>
+  </form>
+</div>
+{% endblock %}

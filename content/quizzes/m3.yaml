@@ -1,0 +1,142 @@
+module_id: m3
+title: M3 quiz · LLM internals for testers
+pass_mark: 9
+questions:
+- id: q1
+  text: A support form allows 4,000 characters and passes every test with English messages. After launch,
+    Hindi messages and pasted logs are answered only partly, with no error. What is the most likely cause,
+    and the best first test?
+  options:
+  - The model does not really support Hindi well, so remove that language from the product scope
+  - A character limit against a token budget; test at the limit in each language and with logs
+  - Temperature is too high for long messages, so lower it and rerun the English tests as well
+  - The output limit is too small, so double max_tokens and rerun the Hindi cases
+  answer: 1
+  why: Tokens per character vary by language and content type. A character limit only protects a token
+    budget if someone measured the worst case. Silent truncation of input is the bug to hunt.
+- id: q2
+  text: A chatbot's system prompt is 1,200 tokens and every turn adds about 310 tokens of history. A developer
+    adds 300 tokens of new rules to the system prompt. How does this affect cost?
+  options:
+  - It adds 300 tokens once per conversation, when the first message is sent
+  - No effect on cost, because system prompt tokens are cached and free
+  - It only affects output tokens, since the new rules change what the model writes back
+  - It adds 300 input tokens to every turn, since the prompt is resent on each call
+  answer: 3
+  why: The model is stateless, so the system prompt is sent with every request. Its cost multiplies by
+    the number of turns, on top of the history growth.
+- id: q3
+  text: An order-summary feature returns JSON with max_tokens 300. Large orders show a blank screen; the
+    trace shows the stop reason was the length limit. What is the defect, and which check would have caught
+    it?
+  options:
+  - Output cut off mid-JSON; check the stop reason and add long-input test cases
+  - The model hallucinated the order data, so an LLM judge should be added
+  - Temperature caused the failure, so it should be set to 0 for the summary
+  - The tokenizer is broken for numbers in large orders, so switch tokenizer
+  answer: 0
+  why: Hitting max_tokens stops generation mid-output, and truncated JSON does not parse. Checking the
+    stop reason is a hard, cheap check; long inputs belong in the dataset.
+- id: q4
+  text: A team runs its eval suite at temperature 0 "to remove flakiness" while production runs at 0.8,
+    and switches back to exact-match assertions. What is wrong?
+  options:
+  - 'Nothing is wrong: temperature 0 makes outputs identical, so exact match is safe to use here'
+  - Exact match is fine as long as a random seed is also set for the provider
+  - It tests a setting nobody ships, and even temperature 0 is not fully repeatable
+  - Temperature 0 is the most random setting, so the suite is now noisier
+  answer: 2
+  why: Test at production settings. Floating-point effects, batching, near ties and model updates still
+    change outputs at temperature 0; seeds are best effort.
+- id: q5
+  text: In 20 runs you saw no failures of a rule. Your manager asks for evidence that the failure rate
+    is below 1%. What can you honestly say?
+  options:
+  - The failure rate is 0 percent, because none of the 20 runs failed
+  - Below about 15 percent at 95 percent confidence; 1 percent needs ~300 clean runs
+  - Below 1 percent, because 20 runs without a failure is already a large sample
+  - Nothing at all can be said, because 20 runs of a random system prove nothing
+  answer: 1
+  why: The rule of three gives an upper bound of about 3/n after n clean runs. To bound a rate near 1%
+    you need roughly 300 clean runs.
+- id: q6
+  text: A user says the chatbot forgot their account number after a few questions. What do you check first?
+  options:
+  - The trace for that turn, to see whether the account number reached the model
+  - The embedding model version, since memory depends on the embedding vectors
+  - Whether temperature was above 1, which makes the model forget earlier details
+  - The model card's knowledge cutoff, which limits what it can remember in a chat
+  answer: 0
+  why: The model is stateless. If the fact was not sent (trimming, summarisation, storage bug), it is
+    an app bug; if it was sent and ignored, it is a model-use problem to measure as a rate. The trace
+    tells you which.
+- id: q7
+  text: A history trimmer removes the oldest message until the request fits. In long conversations the
+    bot stops following its rules. What is the most likely cause?
+  options:
+  - Persona drift that no test can catch, so the team should accept it
+  - The context window is too large, so the model loses track of its rules
+  - The system prompt sits first in the history, so the trimmer dropped it
+  - The provider changed the model alias, so behaviour shifted in long chats
+  answer: 2
+  why: Naive trimming can drop the system prompt or orphan replies. Protect the system prompt from trimming
+    and assert in tests that it is present at late turns.
+- id: q8
+  text: A web chat stores history in the browser and sends it with every request. What is the security-relevant
+    test?
+  options:
+  - Check that history is sent in alphabetical order by role and by message timestamp
+  - Send a history edited with a fake assistant message and check the server ignores it
+  - Check that the system prompt contains the API key so that the model can call tools
+  - Increase the temperature to see whether the model refuses more of the edited messages
+  answer: 1
+  why: Client-supplied history is user input, whatever role it claims. The model reads assistant turns
+    as its own, so forged turns can steer it. Roles and history ownership must be enforced by the app.
+- id: q9
+  text: An eval marks answers correct when embedding similarity to the reference is at least 0.85. The
+    reference says refunds are allowed within 30 days; a new answer says 60 days and passes. What should
+    change?
+  options:
+  - Raise the threshold to 0.99 so that only near-identical answers pass
+  - Nothing; a similarity of 0.85 or more means the answer is correct
+  - Switch to word-overlap similarity, which treats numbers and negations better than embeddings
+  - Add exact checks for numbers and negations, and calibrate on labelled near-misses
+  answer: 3
+  why: Embeddings capture topic and paraphrase, not small factual details. No threshold alone separates
+    near-miss errors from paraphrases; layer exact checks or a judge on top.
+- id: q10
+  text: After an embedding model upgrade, search returns near-random chunks with no errors. What is the
+    most likely cause?
+  options:
+  - The stored vectors were not re-embedded, so queries use a different model's space
+  - The chat model's temperature changed during the upgrade of the embedding model service
+  - The similarity threshold is too low, so unrelated chunks pass the cut-off
+  - The context window is too small to hold the retrieved chunks after the upgrade
+  answer: 0
+  why: Vectors from different models are not comparable, and if the dimensions match nothing crashes.
+    Store the model version with the index and assert it matches the query model.
+- id: q11
+  text: Your classifier endpoint uses schema-constrained structured output, and format errors dropped
+    to zero. A support bot built on it also calls a refund tool with model-chosen order IDs. Which statement
+    is correct?
+  options:
+  - Schema constraints guarantee correct category values, so content tests can be dropped
+  - The model runs the refund tool, so the provider is responsible for authorisation
+  - Constraints fix the shape, not the values; the app must check arguments and ownership
+  - Tool calls cannot hallucinate arguments when the schema is strict and fully specified
+  answer: 2
+  why: Structured output makes output well-formed, not true. In tool calling the model only proposes;
+    validation, authorisation and error handling live in the app.
+- id: q12
+  text: The tutor repeats a false statement. The trace shows that exact statement inside the lesson text
+    it was given. The team also calls the model by an alias, and pass rates fell from 92% to 82% on 50
+    cases this week. What is the best reading?
+  options:
+  - The model fabricated the statement, and the alias change proves the new model is worse
+  - Faithful to bad context, so fix the data; the 50-case drop may be noise, so inspect it
+  - Lower the temperature to stop the hallucination, then roll back the alias immediately
+  - A format error, and the ten-point drop on 50 cases proves a regression
+  answer: 1
+  why: Evidence in the context means a data fix, not a prompt or model fix. Aliases can move, so record
+    the exact model ID; 46/50 against 41/50 has overlapping confidence intervals, so investigate before
+    declaring a regression.

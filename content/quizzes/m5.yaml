@@ -1,0 +1,131 @@
+module_id: m5
+title: M5 quiz · Evaluation fundamentals
+pass_mark: 9
+questions:
+- id: q1
+  text: Your eval passes 5 of 5 samples. You restart the app with a planted wrong-fact bug and it still
+    passes 5 of 5. What is the most useful conclusion?
+  options:
+  - The eval cannot see this bug yet; add samples phrased to trigger it
+  - The planted bug did not apply, so restart the app once more and rerun the same five samples
+  - The tutor is correct here, since five passes out of five show the planted fact does not reach learners
+  - Raise the pass threshold to 100% so that any future wrong fact fails the run
+  answer: 0
+  why: An eval you have never seen fail has not shown it can. The lesson 5.1 example passed with the bug
+    on until a sample asked the question the bug affects.
+- id: q2
+  text: A judge-based eval jumps from 71% to 84% overnight with no product change. What do you check first?
+  options:
+  - The dataset got easier by chance, so rerun on a fresh random sample until the score settles
+  - Whether the judge model, prompt or rubric changed between the two runs
+  - Nothing yet; a 13-point rise is a real improvement, so record it as the new baseline
+  - Whether the sampling temperature was set to 0, because that alone explains a jump this size
+  answer: 1
+  why: A judge is part of the measuring instrument. Record and pin its version, and re-score old outputs
+    before comparing.
+- id: q3
+  text: Your 300-sample tutor dataset has 3 samples that test refusals. The overall pass rate is 94%.
+    What is the main problem?
+  options:
+  - The overall pass rate of 94% is too high to trust, so lower it by adding harder samples
+  - The refusal slice is too small to measure refusal behaviour
+  - Refusal samples measure safety rather than quality, so they belong in a separate suite
+  - 300 samples is too many to review, so cut the dataset to a hundred
+  answer: 1
+  why: Size per slice, not overall. Three samples cannot tell you how often refusals work.
+- id: q4
+  text: You split a dataset into main and holdout sets, then find that one holdout question is a punctuation-only
+    variant of a main-set question. What went wrong?
+  options:
+  - Nothing; punctuation variants add robustness, so keep the holdout as it is
+  - The split should have used random.shuffle instead of a hash of the question text
+  - Duplicates were not removed before the split, so the holdout leaks
+  - The holdout is too large; shrink it until near-duplicates drop out by chance
+  answer: 2
+  why: Deduplicate before you split. Otherwise tuning on the main set also tunes on the holdout.
+- id: q5
+  text: A wrong answer that flips the reference's meaning scores the highest ROUGE-1 F1 of four candidate
+    answers. Why?
+  options:
+  - ROUGE counts shared words, so reusing the reference's words scores well
+  - ROUGE penalises negation heavily, so the flipped answer should have scored lowest
+  - The reference was too short, so any candidate of normal length gets a high F1
+  - ROUGE is built for multilingual summaries and mis-scores single-sentence English answers
+  answer: 0
+  why: Overlap metrics measure wording, not truth. In lesson 5.3 the negation flip outscored a correct
+    paraphrase.
+- id: q6
+  text: Your team copied a 0.8 embedding-similarity threshold from a blog post, then changed embedding
+    model. What should happen next?
+  options:
+  - Keep 0.8; it is a widely quoted value that holds across embedding models
+  - Recalibrate the threshold on labelled examples, checking false passes and false fails
+  - Switch to 0.9 to be safe, since a stricter cut-off removes wrong passes and keeps correct ones
+  - Average the old and new model scores so that the threshold stays continuous
+  answer: 1
+  why: Similarity scales are model-specific. Thresholds must be calibrated per model against human labels.
+- id: q7
+  text: A pairwise judge picks the better answer correctly for a clear good-versus-bad pair in both orders.
+    Can you conclude it has no position bias?
+  options:
+  - Yes; a clear good-versus-bad pair in both orders is enough proof of no bias
+  - Yes, provided the judge is a large model, since large judges have no position bias
+  - No; position bias tends to tip close calls, so test near-identical pairs
+  - No, because a pairwise judge cannot be tested without a reference answer for each pair
+  answer: 2
+  why: In Lab 6 the planted position bias only affected close pairs. Bias tests need inputs that can trigger
+    the bias.
+- id: q8
+  text: You pad a top-scoring correct answer with filler. Its score stays at 5 with the verbosity bug
+    on. Why does this test miss the bias?
+  options:
+  - The answer already scores 5, the top of the scale, so padding has no room to raise it
+  - The verbosity bug only affects pairwise judging, so a single-answer score cannot show it
+  - A few filler sentences are too short to shift a judge that scores whole answers
+  - The judge ignores the answer field and scores the question text alone
+  answer: 0
+  why: 'A ceiling effect. Use a wrong or mid-scoring answer: a padded wrong answer that starts passing
+    exposes the bias.'
+- id: q9
+  text: Two raters agree on 97 of 100 items, but one of them labelled every item PASS. What does Cohen's
+    kappa say?
+  options:
+  - '0.97: the raters agree on 97 items out of 100, so they are highly reliable'
+  - '1.0: kappa removes the one rater''s constant label and reports perfect agreement'
+  - 'About 0: the agreement is what chance alone would produce'
+  - It cannot be computed, because one rater used a single label for every item
+  answer: 2
+  why: Chance agreement is 1.0 x 0.97 + 0 x 0.03 = 0.97, so kappa = (0.97 - 0.97) / (1 - 0.97) = 0.
+- id: q10
+  text: A new prompt beats the old one 9 to 5 on the samples where they disagree (82% versus 86% overall
+    on the same 100 samples). What is the honest summary?
+  options:
+  - A proven 4-point improvement, since the new prompt wins on both the total and the disagreements
+  - The new prompt is worse, because five samples regressed and regressions outweigh gains
+  - Run it again and again until the gap is significant, then report that run
+  - Not a clear difference (sign test p about 0.42); read the 5 regressions individually
+  answer: 3
+  why: Only disagreements carry information, and a 9-5 split is common by chance. Regressions matter even
+    when the total rises.
+- id: q11
+  text: A tutor answers each user once. Per-run pass probability is about 0.8. Which metric should you
+    report for k = 3 runs per sample?
+  options:
+  - pass@k (at least one run passes), about 0.99 here, because it is the most favourable view
+  - The best of the three runs for each sample, because users would retry a bad answer
+  - The average judge score of the longest of the three answers for each sample
+  - pass^k (all k runs pass), about 0.51 here
+  answer: 3
+  why: Users cannot pick the best of several tries, so every answer must be good. pass^k reflects that.
+- id: q12
+  text: A nightly gate needs 45 of 50 passes. It failed twice and passed on the third run. The team calls
+    it green. What is wrong?
+  options:
+  - Nothing; LLM outputs are flaky by nature, so a rerun that passes is a fair result for the nightly
+    gate
+  - The gate is too strict; lower it to 80% so that fewer runs need repeating
+  - Three runs is the accepted standard, so the third result replaces the first two
+  - Each rerun is another chance for luck; an 85% feature passes about half the time in three tries
+  answer: 3
+  why: Fix runs and thresholds before looking. With three tries, a true 85% feature passes a 90% gate
+    about 52% of the time.

@@ -1,0 +1,169 @@
+module_id: m1
+title: M1 quiz
+pass_mark: 10
+questions:
+- id: q1
+  text: A teammate's tests pass on their laptop but fail on yours with ModuleNotFoundError for a package
+    that is in pyproject.toml. Running pip list shows it missing. What is the most likely cause?
+  options:
+  - The package name is case sensitive on macOS only
+  - pytest caches imports and needs its cache folder deleted
+  - pyproject.toml is ignored by Python, so dependencies must be copied by hand
+  - Your tests run under a different Python than the project's virtual environment, so the packages were
+    installed somewhere else
+  answer: 3
+  why: A virtual environment holds its own packages. If the shell or IDE uses another interpreter, the
+    install went elsewhere. Check which Python is running first, then run uv sync or activate the right
+    environment.
+- id: q2
+  text: A test builds expected = baseline_row and then edits expected['score'] = 0.9 for one case. Later
+    tests that read baseline_row see 0.9. Why?
+  options:
+  - Python dictionaries are shared between test files by default
+  - Float values are always stored globally
+  - pytest reuses the dict because of fixture caching
+  - The assignment bound a second name to the same dict, so both names point at one object
+  answer: 3
+  why: Assignment never copies. Two names now refer to one dict, so the edit shows through both. Use dict(baseline_row)
+    or copy.deepcopy when nested values must stay independent.
+- id: q3
+  text: A scoring test asserts that 0.1 + 0.2 == 0.3 for an LLM judge average and fails intermittently
+    across inputs. What is the best fix?
+  options:
+  - Round both sides to 20 decimal places
+  - Convert the numbers to strings and compare them
+  - Compare with pytest.approx, or use Decimal when exact cents matter
+  - Retry the test until it passes
+  answer: 2
+  why: Binary floats cannot represent 0.1 exactly, so 0.1 + 0.2 is slightly above 0.3. pytest.approx compares
+    within a tolerance, and Decimal is the choice when exactness is a requirement.
+- id: q4
+  text: 'A helper keeps a list of the files it has checked: def run(case, seen=[]). After two tests call
+    it without the argument, the second test sees the first test''s entries. What is happening?'
+  options:
+  - The default list is created once when the function is defined and shared by every call that omits
+    it
+  - Default arguments are copied per thread
+  - The garbage collector delays freeing the list
+  - Each call gets a fresh list, but pytest reorders the tests
+  answer: 0
+  why: Defaults are evaluated at definition time. Use seen=None and create the list inside the function
+    so each call starts clean.
+- id: q5
+  text: A test file under tests/ does import ai_qa_labs.metrics and works with python -m pytest but fails
+    with ModuleNotFoundError when run as plain pytest. The project uses a src layout. What should you
+    check first?
+  options:
+  - Whether the tests use f-strings
+  - Whether the module has a main guard
+  - Whether the file names contain capital letters
+  - Whether the package is installed into the environment or pythonpath is set to src in the pytest configuration
+  answer: 3
+  why: python -m adds the current directory to sys.path, which hid the problem. With a src layout the
+    package must be installed (for example editable) or pythonpath must include src so that plain pytest
+    can import it.
+- id: q6
+  text: 'You add a dataclass with tags: list = [] for a test case. What happens, and what is the correct
+    form?'
+  options:
+  - It is converted to a tuple automatically
+  - It raises ValueError at class definition; use field(default_factory=list)
+  - It works, and each instance gets its own list
+  - It works, but only when frozen=True
+  answer: 1
+  why: A shared mutable default is the same trap as in functions. dataclass refuses it with ValueError
+    and tells you to use field(default_factory=list), which builds a new list per instance.
+- id: q7
+  text: A retry helper wraps a call in try/except Exception and retries on any error, including a ValidationError
+    raised because the model returned the wrong schema. What is the problem?
+  options:
+  - ValidationError is not a subclass of Exception, so the retry never runs
+  - Retries are never useful for LLM calls
+  - Exception cannot be caught in Python 3
+  - It retries errors that will never succeed, hides a real defect, and burns time and tokens; retry only
+    transient errors such as timeouts and 429
+  answer: 3
+  why: Retry transient failures only. A schema error is a finding about the model or the prompt, so it
+    should fail fast with its cause preserved.
+- id: q8
+  text: 'A test code path does try: load() except Exception: pass, and the suite is green while the data
+    never loaded. What is the best repair?'
+  options:
+  - Add a print call and keep the pass
+  - Catch the narrowest expected exception, and let anything else fail the test, or re-raise with raise
+    ... from err
+  - Wrap the same code in a second try block
+  - Catch BaseException so more is covered
+  answer: 1
+  why: A blanket except with pass turns every defect into a silent pass. Catch only what you expect and
+    let the rest fail, or translate it with raise ... from err so the original cause is kept.
+- id: q9
+  text: A results file written on Windows contains the word 'café', and on the CI machine the test sees
+    'cafÃ©'. What is the fix with the least surprise?
+  options:
+  - Replace every non-ASCII character with a question mark
+  - Open the file with encoding='utf-8' explicitly on both read and write
+  - Lowercase the text before comparing
+  - Read the file as bytes and compare with str
+  answer: 1
+  why: Without an explicit encoding Python uses the platform default, which differs between machines.
+    Naming utf-8 on both sides removes the guess and the mojibake.
+- id: q10
+  text: A JSONL results file has 5,000 lines and one line has a trailing comma. json.loads on the whole
+    file text fails with no useful location. How should the loader read it?
+  options:
+  - Convert the file to CSV first
+  - Read it line by line, parse each line, and raise an error that names the line number and the field
+  - Call json.loads on the full text and catch the error
+  - Delete any line that fails and carry on silently
+  answer: 1
+  why: JSONL is one object per line, so parse per line. Reporting the line number and field lets a person
+    fix the data, while silent deletion hides it.
+- id: q11
+  text: A test calls requests.get(url) against a slow staging service. The CI job hangs for 40 minutes
+    and is killed. What is the cause and the fix?
+  options:
+  - HTTP/2 must be enabled
+  - requests retries forever by design; set retries=0
+  - The server must be restarted
+  - requests has no default timeout, so set timeout=(connect, read) explicitly on every call
+  answer: 3
+  why: requests waits indefinitely unless a timeout is given. Set connect and read timeouts deliberately
+    and test what happens when they fire.
+- id: q12
+  text: 'The API replies 429 with the header Retry-After: 30. Your client retries after 1, 2 and 4 seconds.
+    What went wrong?'
+  options:
+  - It ignored the server's stated wait; it should sleep for the Retry-After value before retrying
+  - 429 means the request body is invalid, so no retry is needed
+  - Nothing; exponential backoff is always correct
+  - Retries must use a different URL
+  answer: 0
+  why: Retry-After tells the client how long to wait. Ignoring it spends more requests against the limit
+    and can make the provider tighten it.
+- id: q13
+  text: An async eval fires 200 requests with asyncio.gather and many return 429 or time out, while a
+    sequential run was fine. Which change addresses this best?
+  options:
+  - Cap concurrency with asyncio.Semaphore (for example 10), and add timeouts and return_exceptions=True
+    to keep partial results
+  - Run the same code in a loop with no limit
+  - Call time.sleep inside each coroutine
+  - Remove the await keywords to speed it up
+  answer: 0
+  why: Unbounded parallelism overwhelms the provider. A semaphore caps in-flight calls, timeouts bound
+    waiting, and return_exceptions=True keeps successes when some calls fail. time.sleep would block the
+    event loop.
+- id: q14
+  text: A test parses the model's reply as JSON and fails with JSONDecodeError. The HTTP status is 200,
+    and meta shows output_tokens equal to the max_tokens you set and stop_reason 'max_tokens'. What is
+    the real defect?
+  options:
+  - The trace id is missing
+  - JSON cannot be produced by a language model
+  - The answer was truncated at the token limit, so assert stop_reason before parsing and raise max_tokens
+    or fail the check as truncated
+  - The server returned the wrong content type
+  answer: 2
+  why: A cut-off answer is invalid JSON, so the failure looks like a parsing bug. Checking stop_reason
+    first shows it is truncation, which is a different fix.

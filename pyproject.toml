@@ -1,0 +1,68 @@
+[project]
+name = "qa-shift"
+version = "0.1.0"
+description = "QA Shift: a learning platform for moving from manual and automation QA to AI QA, with an AI tutor you also learn to test."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "markdown>=3.6",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.75"]
+# Tool labs (tool_labs/): open-source AI testing tools run against QA Shift with a local
+# Ollama judge. Versions verified together on Python 3.14; see tool_labs/README.md.
+# Phoenix runs as its own process (uvx) and promptfoo through npx, so neither is listed here.
+tools = [
+    "deepeval==4.3.6",
+    "ragas==0.4.4",
+    "pyrit==1.2.1; python_version < '3.15'",
+    "opentelemetry-proto==1.45.2",
+]
+
+# AI-for-testing labs (lessons 17.6 and 17.7): the official MCP SDK for tool_labs/mcp_lab/sdk_server.py,
+# and Playwright for tool_labs/browser_agent/. After `uv sync --extra browser` run
+# `uv run playwright install chromium` once. The hand-written MCP server needs neither extra.
+mcp = ["mcp>=2.0,<3"]
+browser = ["playwright==1.58.0"]
+# Multimodal and voice (Q9): faster-whisper for speech to text (models: run
+# `uv run python -m qa_shift.multimodal setup` once, about 215 MB) and Pillow for
+# scripts/make_multimodal_fixtures.py. Vision uses Ollama (`ollama pull moondream`), text to
+# speech and OCR use macOS built-ins (`say`, the Vision framework), so neither is listed here.
+# The app passes decoded WAV samples to faster-whisper, so PyAV's file decoding is never used.
+multimodal = [
+    "faster-whisper==1.2.1",
+    "pillow==13.0.0",
+]
+
+[project.scripts]
+qa-shift = "qa_shift.main:run"
+qa-shift-eval = "qa_shift.evalgate:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["qa_shift"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "content: checks on course content files",
+    "api: HTTP API tests",
+    "ai: tests of AI features (tutor, classifier, playground)",
+    "ollama: smoke tests against a real local model via Ollama (skipped when Ollama is not running)",
+    "labcheck: lab checkers run learner reference solutions against private app instances (slow)",
+    "tools: tool-lab tests for DeepEval, promptfoo, RAGAS, Phoenix and PyRIT (skipped when the tools extra, Node or Ollama is missing)",
+    "multimodal: multimodal features against real local models: faster-whisper, macOS say and Vision OCR, Ollama moondream (skipped when a model is missing)",
+]

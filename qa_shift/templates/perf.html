@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Performance · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Performance and cost · used in Phase 4</span>
+  <h1>Performance and cost</h1>
+  <p style="max-width:72ch">Stream a tutor answer and watch time to first token (TTFT) and tokens per second, measured in your browser. Ask the cached endpoint twice to see a cache miss then a hit, and check what your calls cost. Each learner may make {{ settings.rate_limit }} model calls per minute; above that the API returns 429 with <code>Retry-After</code>.</p>
+</div>
+<form class="card stack" data-testid="perf-form" style="max-width:900px">
+  <div class="row">
+    <div class="field" style="flex:1;min-width:220px"><label for="perf-lesson">Lesson</label>
+      <select id="perf-lesson" name="lesson_id" data-testid="perf-lesson">
+        {% for les in lessons %}<option value="{{ les.id }}" {{ 'selected' if les.id == 'm3-l3' }}>{{ les.num }} · {{ les.title }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="field"><label for="perf-question">Question</label>
+    <input id="perf-question" name="question" type="text" maxlength="2000" value="Why does temperature 0 still vary?" required data-testid="perf-question"></div>
+  <div class="row">
+    <button class="btn" type="submit" data-testid="perf-stream">Stream answer</button>
+    <button class="btn ghost" type="button" data-testid="perf-cached">Ask (cached endpoint)</button>
+    <button class="btn ghost" type="button" data-testid="perf-clear-cache">Clear cache</button>
+    <button class="btn ghost" type="button" data-testid="perf-usage">Refresh usage</button>
+  </div>
+</form>
+<section class="stack" style="margin-top:20px;max-width:900px">
+  <div class="row" data-testid="perf-stats">
+    <span class="chip" data-testid="perf-ttft">TTFT –</span>
+    <span class="chip" data-testid="perf-tps">tokens/s –</span>
+    <span class="chip" data-testid="perf-chunks">chunks –</span>
+    <span class="chip" data-testid="perf-total">total –</span>
+    <span class="chip" data-testid="perf-cache-status">cache –</span>
+  </div>
+  <div class="msg bot" data-testid="perf-answer"><span class="muted">The answer appears here.</span></div>
+  <h2>Usage by feature</h2>
+  <div data-testid="perf-usage-table"></div>
+</section>
+{% endblock %}

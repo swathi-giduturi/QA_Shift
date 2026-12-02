@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Monitor · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Observability and monitoring · used in Phase 5</span>
+  <h1>Production monitor</h1>
+  <p style="max-width:72ch">Every tutor, secure tutor, classifier, judge, grader, agent and coach request is traced as spans. Generate synthetic traffic, sample it with online evals, set a baseline and watch the dashboard and alerts. Simulated traffic is tagged <code>simulated</code>; clear it any time.</p>
+</div>
+<form class="card stack" data-testid="monitor-form" style="max-width:1100px">
+  <div class="row">
+    <div class="field"><label for="sim-profile">Profile</label>
+      <select id="sim-profile" data-testid="sim-profile">
+        <option value="normal">normal</option><option value="drift">drift</option>
+        <option value="attack">attack</option><option value="mixed">mixed</option>
+      </select></div>
+    <div class="field"><label for="sim-n">Requests</label><input id="sim-n" type="number" min="1" max="500" value="100" data-testid="sim-n"></div>
+    <div class="field"><label for="sim-seed">Seed</label><input id="sim-seed" type="number" value="7" data-testid="sim-seed"></div>
+    <div class="field"><label for="sim-spread">Spread over (min)</label><input id="sim-spread" type="number" min="0" max="1440" value="30" data-testid="sim-spread"></div>
+    <div class="field"><label for="mon-window">Window (min)</label><input id="mon-window" type="number" min="1" value="60" data-testid="mon-window"></div>
+    <div class="field"><label for="mon-bucket">Bucket (min)</label><input id="mon-bucket" type="number" min="1" value="5" data-testid="mon-bucket"></div>
+  </div>
+  <div class="row">
+    <button class="btn" type="submit" data-testid="sim-run">Simulate traffic</button>
+    <button class="btn ghost" type="button" data-testid="eval-run">Run online evals (20%)</button>
+    <button class="btn ghost" type="button" data-testid="baseline-set">Set baseline</button>
+    <button class="btn ghost" type="button" data-testid="mon-refresh">Refresh</button>
+    <button class="btn ghost" type="button" data-testid="sim-clear">Clear simulated data</button>
+  </div>
+  <div class="muted" data-testid="monitor-status"></div>
+</form>
+<section class="stack" style="margin-top:20px;max-width:1100px">
+  <h2>Alerts</h2>
+  <div data-testid="alerts"></div>
+  <h2>Totals</h2>
+  <div class="row" data-testid="totals"></div>
+  <h2>Over time</h2>
+  <div class="charts" data-testid="charts"></div>
+  <h2>Recent requests</h2>
+  <p class="muted">Open a request id from the simulator result or the tutor's answer bubble to see its span waterfall at <code>/requests/&lt;id&gt;</code>.</p>
+</section>
+{% endblock %}

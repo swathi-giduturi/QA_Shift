@@ -1,0 +1,103 @@
+module_id: m1b
+title: M1B quiz
+pass_mark: 7
+questions:
+  - id: q1
+    text: You need setup that opens one HTTP session for the whole test run and closes it at the end. Which fixture fits?
+    options:
+      - "@pytest.fixture with return session"
+      - "@pytest.fixture(scope=\"session\") that yields the session, then closes it"
+      - "@pytest.fixture(scope=\"function\") that yields the session"
+      - A module-level global variable
+    answer: 1
+    why: A session-scoped fixture runs once per run, and code after yield is the teardown, like @BeforeSuite and @AfterSuite together.
+
+  - id: q2
+    text: A session-scoped fixture asks for a function-scoped fixture. What happens?
+    options:
+      - It works, the function fixture is promoted
+      - pytest raises a ScopeMismatch error
+      - The test is skipped
+      - The function fixture runs once per test inside the session fixture
+    answer: 1
+    why: A fixture can only depend on fixtures with the same or wider scope.
+
+  - id: q3
+    text: Your code computes a similarity score of 0.7999999. The expected value is 0.8. Which assertion is right?
+    options:
+      - "assert score == 0.8"
+      - "assert round(score) == 1"
+      - "assert score == pytest.approx(0.8)"
+      - "assert str(score) == \"0.8\""
+    answer: 2
+    why: pytest.approx compares floats within a tolerance, which you can set with abs or rel.
+
+  - id: q4
+    text: Which is the pytest equivalent of a TestNG @DataProvider feeding eight cases from a JSONL file?
+    options:
+      - A for loop inside one test
+      - "@pytest.mark.parametrize with pytest.param rows and ids loaded from the file"
+      - Eight copies of the test function
+      - A fixture with autouse=True
+    answer: 1
+    why: Parametrize turns each row into its own test with its own id and result, so one failing case does not hide the others.
+
+  - id: q5
+    text: You have a known tutor bug, BUG-142. What is the best way to keep its test in the suite?
+    options:
+      - Delete the test until the bug is fixed
+      - "@pytest.mark.skip with no reason"
+      - "@pytest.mark.xfail(reason=\"BUG-142 ...\", strict=True)"
+      - Run it with --reruns 3
+    answer: 2
+    why: Strict xfail keeps the known failure visible and turns an unexpected pass into a failure, so you notice when the bug is fixed.
+
+  - id: q6
+    text: Your module does "from llm import call_model" and you want to replace call_model in a test. What do you patch?
+    options:
+      - llm.call_model
+      - your_module.call_model
+      - builtins.call_model
+      - Nothing, patching cannot work with from-imports
+    answer: 1
+    why: Patch the name where it is looked up. The from-import created a reference inside your module, so that is the one to replace.
+
+  - id: q7
+    text: A test mocks the model so it always returns the correct answer, then asserts the answer is correct. What does it prove?
+    options:
+      - The model is accurate
+      - The model does not hallucinate
+      - Only that your code passes the mocked text through; nothing about model quality
+      - The eval threshold is set correctly
+    answer: 2
+    why: Mocks test your code around the model. Model quality needs an eval against the real model.
+
+  - id: q8
+    text: A tutor answer is wrong 40 percent of the time. You run its test with --reruns 3. Roughly how often will the report show green?
+    options:
+      - About 60 percent of runs
+      - About 40 percent of runs
+      - About 97 percent of runs
+      - Never
+    answer: 2
+    why: All four attempts must fail for red, and 0.4 to the power 4 is about 2.6 percent, so retries hide a serious defect.
+
+  - id: q9
+    text: Which pyproject.toml setting turns a misspelled marker such as @pytest.mark.smok into an error?
+    options:
+      - "addopts = \"--strict-markers\""
+      - "xfail_strict = true"
+      - "testpaths = [\"tests\"]"
+      - "asyncio_mode = \"auto\""
+    answer: 0
+    why: With --strict-markers, any marker not registered in the markers list fails the run.
+
+  - id: q10
+    text: In GitHub Actions, why add "if always()" to the step that uploads the test report?
+    options:
+      - It makes the tests pass
+      - It uploads the report even when earlier steps failed, which is when you need it
+      - It runs the step on every branch
+      - It retries the upload on failure
+    answer: 1
+    why: By default steps after a failure are skipped. Failed runs are exactly the ones you need to inspect.

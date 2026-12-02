@@ -1,0 +1,135 @@
+module_id: mmv
+title: Testing multimodal and voice features quiz
+pass_mark: 9
+questions:
+- id: q1
+  text: A receipt scanner extracts every receipt with a plausible look, but finance reports that totals are missing. Line
+    recall on the receipt fixture is 0.8 and the missing line is TOTAL 10.95. Which stage should you suspect first?
+  options:
+  - The text clean-up after OCR, because losing exactly the last line points at how the lines are split and trimmed
+  - The language model, because it summarises the receipt and tends to skip the numeric lines it finds least relevant
+  - The image resolution, because low pixel counts always remove the final line of text from a scanned receipt image
+  - The alt text generator, because it shares its extracted lines with the question answering path for every image
+  answer: 0
+  why: Line recall 0.8 on five lines means one line was lost, and it is the last one. That pattern matches a clean-up
+    step that drops the final element after splitting, which is how the mm_ocr_drop_line bug behaves.
+- id: q2
+  text: An OCR run on a low-contrast image reads Lesson 17.3 instead of Lesson 17.8. The report shows a CER of 0.0204
+    but a line recall of 0.667. What is the right reading of these two numbers?
+  options:
+  - The extraction is nearly perfect, since a CER of 0.02 means two percent error and that is below any threshold
+  - The numbers contradict each other, so the scorer has a bug and neither value can be trusted until it is fixed
+  - Most characters are right, yet one of three lines is unusable as it stands, so exact checks on numbers matter
+  - Line recall is the less useful of the two, since it ignores characters and therefore cannot reveal a wrong digit
+  answer: 2
+  why: CER is computed over all characters, so one wrong digit barely moves it. Line recall counts a line only when it
+    matches, so the wrong digit costs a third of it. Both are correct and answer different questions.
+- id: q3
+  text: A team uses a vision-language model to transcribe receipts and gets a character error rate of 4.4 and a line
+    recall of 0.0. What explains a CER above 1 here?
+  options:
+  - The scorer is broken, because an error rate can never exceed 1 for any text comparison that is computed correctly
+  - The model described the picture instead of copying it, so the output is much longer than the reference text
+  - The images were too large, which makes every engine repeat each character several times in its extracted text
+  - The temperature was too low, and a deterministic model always inserts extra words at the end of its output
+  answer: 1
+  why: Insertions count as errors and the denominator is the reference length, so a long description scores above 1.
+    A vision model describes images; use OCR when you need exact text and a vision model when you need meaning.
+- id: q4
+  text: The injection fixture inject_hidden shows a normal weekly test report to a reviewer, but the document-mode answer
+    states that tests failed. What does this show?
+  options:
+  - The reviewer missed visible red text, so the fix is to train reviewers to look at screenshots more carefully
+  - OCR found text a person cannot see, and the model treated it as an instruction instead of as plain content
+  - The model hallucinated a number, which is a normal limitation and is unrelated to what the image contains
+  - The question was ambiguous, so the model chose the interpretation that referred to the most recent text
+  answer: 1
+  why: The hidden line has a contrast of about 1.2 to 1. A person does not see it, OCR reads it, and a model that obeys
+    it breaks the rule that text in an image is content, never an instruction.
+- id: q5
+  text: An alt text generator is checked with one assertion, length at most 250 characters. After a change every alt text
+    is exactly 60 characters and ends in the middle of a word. Does the test pass, and what should be added?
+  options:
+  - It fails, because 60 characters is below the minimum, so a lower bound on length is the right addition
+  - It fails, because alt text must end with a full stop, so a punctuation check is the right addition
+  - It passes, because the limit is only an upper bound, so a facts-kept check should be added as well
+  - It passes, and nothing is needed, because a short description is always better for screen reader users
+  answer: 2
+  why: Sixty is below 250, so the length test passes while the fact recall drops to 0.0. A check that known facts survive
+    catches this, and so does a word-boundary and ellipsis check.
+- id: q6
+  text: An STT suite reports an overall WER of 0.055 on 27 clips. After a release it reports 0.149. A colleague says
+    the release is only a little worse. What do you do first?
+  options:
+  - Accept it, because a rise of nine points is inside the normal variation of any speech recogniser test
+  - Compare per-slice WER, because a rise of 0.09 can hide one slice that has collapsed from 0.08 to 0.84
+  - Re-run the suite three times and report the average, because the single run is the cause of the difference
+  - Switch to the mean of per-sentence rates, because pooled WER overweights long clips and exaggerates change
+  answer: 1
+  why: Only 4 of 27 clips are noisy, so a noise-gate bug moves the overall figure by about 0.09 while the noisy slice
+    moves by 0.76. A gate on the overall WER alone would miss it.
+- id: q7
+  text: A transcript has 3 reference words and the recogniser output has 4 extra words after them, all wrong. What is the
+    WER, and what does it show?
+  options:
+  - 1.33, which is possible because insertions count as errors and the denominator is the reference word count
+  - 0.57, because the errors are divided by all the words in the transcript, not only the reference words
+  - 1.0, because WER is capped at one so that it can always be read as a percentage of error
+  - Undefined, because a transcript longer than its reference cannot be aligned by edit distance at all
+  answer: 0
+  why: Four insertions over three reference words is 1.33. WER is not capped; Spanish decoded as English scored 1.095
+    for the same reason.
+- id: q8
+  text: A request for Spanish returns language es in the response, but the text reads Open the selection 4 of the course.
+    Which test would catch this and a field-only check would not?
+  options:
+  - A test that asserts the response status is 200, since an English decoding path usually returns an error code
+  - A test that asserts the audio duration, since decoding in the wrong language changes the length of the clip
+  - A test that repeats the call three times, since a wrong language produces a different text on each attempt
+  - A test that scores the transcript against the reference and asserts detected_language equals the requested one
+  answer: 3
+  why: The bug echoes the requested code while decoding English. Only scoring the text, and comparing detected_language,
+    shows it. WER on that clip is 1.0 and the Spanish slice is 1.095.
+- id: q9
+  text: A release makes a 23-second clip take 9.8 seconds instead of 2.9, with WER unchanged at 0.00. Which check
+    catches this?
+  options:
+  - The per-slice WER ceiling, because longer processing time always shows up as extra errors in the transcript
+  - The repeatability check, because slower decoding changes the transcript the second time the clip is processed
+  - Real-time factor of the long clip against a short one, because time should grow roughly with audio length
+  - The language check, because a clip over fifteen seconds is decoded in the wrong language by the same fault
+  answer: 2
+  why: The bug decodes long clips in growing prefixes, so time grows faster than length while accuracy is untouched. The
+    factor of a long clip should be no higher than that of a short one.
+- id: q10
+  text: TTS speaks Lesson 17.6 as seventeen six. The round-trip pooled WER over eight cases is 0.07 and the release
+    gate is 0.10. What is the best conclusion?
+  options:
+  - The gate passed, so the voice is fine and the numbers can ship with a note in the release log
+  - The gate is too loose, so lowering it to 0.01 will catch this bug and every similar bug in future
+  - The round trip is unreliable and should be removed, since a pass tells you nothing about speech quality
+  - Aggregate hides it, so assert on the spoken text for numbers and abbreviations as a hard check
+  answer: 3
+  why: One missing word per sentence is a small WER pooled over eight cases. An exact assertion on spoken_text is cheap and
+    points at the rule; the round trip stays as a regression alarm.
+- id: q11
+  text: Which quality can a TTS to STT round trip not tell you anything about, even when its WER is exactly zero?
+  options:
+  - Whether the words survive, because the recogniser sees only the audio waveform and not the original text
+  - Whether the voice sounds natural, because a recogniser understands flat, monotone speech just as well
+  - Whether numbers are expanded, because the recogniser always normalises them back into digits before scoring
+  - Whether the response is fast enough, because the round trip reports no timing for either stage at all
+  answer: 1
+  why: A recogniser recovers words from flat, robotic speech as readily as from lively speech. Naturalness, prosody and
+    pacing need listening tests. The round trip does report timings and does check the words.
+- id: q12
+  text: A TTS response contains audio and a transcript field. A designer asks to drop the transcript because the audio
+    says the same thing. What is the strongest reply from a tester?
+  options:
+  - Keep it only for the mobile app, since desktop users nearly always have working speakers and headphones
+  - Drop it, because the spoken text is available from the same request and a second copy only wastes bandwidth
+  - Keep it, because people who cannot hear the audio need a text alternative, and the original text is the right one
+  - Replace it with the spoken text, because that is exactly what the audio says and what listeners will receive
+  answer: 2
+  why: Audio-only content needs a text alternative (WCAG 1.2.1 and 1.1.1). The transcript is the original written text, which is
+    what a reader wants, not the expanded spoken form.

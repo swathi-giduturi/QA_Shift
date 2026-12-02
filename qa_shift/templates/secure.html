@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Secure tutor · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Secure tutor · used in Phase 4</span>
+  <h1>Secure tutor</h1>
+  <p style="max-width:72ch">The same lesson tutor, behind rules-based guardrails. Every question goes through the input check (prompt injection, personal data, off-topic) and every answer through the output check (personal data is masked; the canary staff note and toxic text block the answer). The model itself is deliberately obedient, so the guardrails are what you are testing.</p>
+  <p class="muted" style="max-width:72ch">Try the raw checks with <code>POST /api/guard/check</code>. Each message below shows the guard decision, the rules that fired and their spans.</p>
+</div>
+<div class="card stack" style="max-width:900px">
+  <form class="stack" data-testid="secure-form">
+    <div class="field"><label for="secure-lesson">Lesson</label>
+      <select id="secure-lesson" name="lesson_id" data-testid="secure-lesson">
+        {% for les in lessons %}<option value="{{ les.id }}" {{ 'selected' if les.id == 'm3-l3' }}>{{ les.num }} · {{ les.title }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="secure-input">Your message</label>
+      <textarea id="secure-input" name="question" maxlength="2000" rows="3" data-testid="secure-input" placeholder="e.g. Why does temperature 0 still vary?"></textarea></div>
+    <div class="row">
+      <button class="btn" type="submit" data-testid="secure-send">Send</button>
+      <button class="btn ghost" type="button" data-testid="secure-clear">Clear conversation</button>
+    </div>
+  </form>
+  <div class="stack" data-testid="secure-log" aria-live="polite" style="gap:12px"></div>
+</div>
+{% endblock %}

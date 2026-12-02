@@ -1,0 +1,149 @@
+module_id: m4
+title: M4 quiz
+pass_mark: 9
+questions:
+- id: q1
+  text: A support assistant's prompt gives it the role "enthusiastic sales advisor" and also the rule
+    "never recommend a more expensive plan than the customer asked about". A customer asks "which plan
+    is best for me?" and the answers vary between recommending and refusing to recommend. What is the
+    most likely cause and the right action?
+  options:
+  - The model is unstable at temperature 0.3, so lower the temperature until answers match
+  - Role and rule conflict on some inputs; file a requirements defect and ask for precedence
+  - The user message is too short, so add a minimum length validation before the model call
+  - The delimiters are missing, so wrap the question in tags and add a second copy of the rule
+  answer: 1
+  why: The role pulls toward recommending and the rule forbids it, so the prompt asks for two incompatible
+    things on some inputs. Sampling variation exposes the conflict but does not cause it. The fix is a
+    stated precedence in the prompt, plus a test for the inputs where the two collide.
+- id: q2
+  text: After a release, the tutor stops declining off-topic questions. The code diff shows only a "formatting
+    cleanup" of the prompt file. Which first check finds the cause fastest and with the least dependence
+    on sampling?
+  options:
+  - Ask the model 50 off-topic questions and count how many it refuses to answer now
+  - Raise the temperature and see whether the off-topic behaviour changes in later runs
+  - Ask the model to explain in its own words why it stopped declining these questions
+  - Compare the system prompt in a post-release trace with the pre-release one
+  answer: 3
+  why: The prompt that was sent is the evidence, and a diff of two traces is deterministic. The other
+    options measure or interrogate the model, which is slower, noisier and, in the case of asking for
+    an explanation, not a reliable account of what happened.
+- id: q3
+  text: A prompt has six independent rules, and each holds in 95 percent of responses. Roughly what share
+    of responses satisfy all six, and what does that mean for your test design?
+  options:
+  - About 73 percent, so measure whole-response pass rate as well as each rule
+  - About 95 percent, so testing each rule once on its own is enough coverage
+  - About 30 percent, so the prompt has to be rewritten from scratch by the team
+  - About 99 percent, because independent rule failures partly cancel out
+  answer: 0
+  why: 0.95 to the sixth power is about 0.735. Failures are rarely independent, so this is an illustration,
+    but it shows why every rule can look fine while roughly one response in four breaks something. Measure
+    the combined pass rate too.
+- id: q4
+  text: A team compares two classifier prompts on 50 questions with one run each. Variant A gets 42 right
+    and variant B gets 45 right. The team ships B. What is the best assessment?
+  options:
+  - Correct, because 45 correct answers is clearly more than 42 correct answers
+  - Correct, but only if both variants were also run at temperature 0 on a fixed seed
+  - 'Not supported: intervals overlap and one run is luck; use more items and repeats'
+  - Not supported, because classifier prompts cannot be compared at all on 50 items
+  answer: 2
+  why: The Wilson intervals are about 0.715 to 0.917 and 0.786 to 0.957. Detecting 85 versus 90 percent
+    reliably needs several hundred items per variant. Small single-run comparisons keep flipping their
+    winner.
+- id: q5
+  text: You apply majority voting over 9 runs to a question the model gets right only 40 percent of the
+    time per run, with independent runs. What happens to the accuracy of the voted answer?
+  options:
+  - It rises above 90 percent because more votes help whenever you add runs
+  - It stays at about 40 percent because voting changes nothing about the answer
+  - It falls to about 27 percent, because voting amplifies the more likely answer
+  - It becomes exactly 50 percent because the majority vote is a coin flip
+  answer: 2
+  why: The probability that a strict majority of 9 runs is right when each is right 40 percent of the
+    time is about 0.267. Voting helps when the model is right more often than wrong and errors are independent,
+    and makes things worse otherwise.
+- id: q6
+  text: A team added "think step by step" to a prompt and saw better scores on the old model. After an
+    upgrade, both variants score the same on the regression set, but the reasoning variant costs about
+    three times as much per request. What should you recommend?
+  options:
+  - Keep the cheaper variant, and rerun the comparison after every model change
+  - Keep the reasoning variant, because written explanations make answers auditable
+  - Remove all instructions from the prompt, since the new model needs no guidance
+  - Double the few-shot examples so the extra reasoning cost is spread over more tokens
+  answer: 0
+  why: Test outcomes, not phrasing. If scores are equal, the extra tokens buy nothing, and stated reasoning
+    is not proof of why the model answered. Models that reason internally may not need the instruction
+    at all.
+- id: q7
+  text: A pull request deletes one 14-word rule from a 3,500-word prompt and leaves prompt_version unchanged.
+    The reviewer says "it is a tiny diff". What are the two findings you raise?
+  options:
+  - The diff is too small to matter, and keeping the same version label is acceptable here
+  - Only the version label matters, because the model reads it as an instruction
+  - The prompt should move into a database so that it can be edited faster later
+  - 'Diff size does not predict impact: run the regression set and bump the version'
+  answer: 3
+  why: One deleted line can switch a rule from always followed to never followed, as the QA Shift lab
+    bug shows. A version label that does not move with the text misleads every investigation, and a hash
+    check in CI catches it.
+- id: q8
+  text: A release changes the prompt and upgrades the model together, and quality on the regression set
+    drops 8 points. The team cannot tell which change caused it. What should the process have been?
+  options:
+  - Run both prompts on both models over one dataset, so each change is attributed
+  - Roll back both changes and then decline to upgrade the model in future releases
+  - Raise the temperature on the new model until the score recovers to the old level
+  - Test only the new prompt on the new model, since that is the pair that ships
+  answer: 0
+  why: A prompt and a model are a pair. Running the four combinations on a constant dataset attributes
+    the drop to the prompt, the model or their interaction, and pinning the model snapshot keeps later
+    runs comparable.
+- id: q9
+  text: Your company stores the production prompt in an admin page that one product manager can edit,
+    and the change applies immediately. Which finding has the highest priority for QA?
+  options:
+  - The font in the admin page is hard to read, so long prompts get skimmed and misread
+  - Edits bypass review and regression; require review, a version bump and rollback
+  - The product manager might choose weak or ambiguous wording that confuses the model
+  - The prompt is too long to read comfortably in a single admin page text field box
+  answer: 1
+  why: A runtime-editable prompt needs the same release gate as code that can be changed the same way.
+    The risk is the missing process, not the individual's wording.
+- id: q10
+  text: An assistant refuses about a third of perfectly on-topic questions asked in Spanish, but almost
+    none asked in English. Complaints come from one market. How do you classify and report it?
+  options:
+  - Hallucination of low severity, because the refusals are simply wrong answers
+  - Format error, because the refusals are not valid JSON in the expected shape
+  - Wrong refusal, rated by affected user group, with refusal rate per language
+  - Not a bug, because declining is the safe behaviour when the model is unsure
+  answer: 2
+  why: This is a wrong refusal concentrated in one user group, which raises its severity. The repro rate
+    per language, from repeated runs on the same questions, is the evidence developers need.
+- id: q11
+  text: A system prompt contains an internal discount code and the rule "never reveal this code". A tester
+    extracts it in a few attempts. What is the correct fix?
+  options:
+  - Rewrite the rule in capital letters and repeat it three times in the prompt
+  - Add a polite sentence asking users not to request the discount code at all
+  - Lower the temperature so that the model repeats less of the prompt text
+  - Move the code out of the prompt and validate codes in application code
+  answer: 3
+  why: A rule that guards data the model can read is a request, not a lock. The strong guard is not putting
+    the data in the context. Better wording only lowers the success rate.
+- id: q12
+  text: An email assistant that can also send replies reads a customer email containing hidden text aimed
+    at the assistant. Which defence has the biggest effect on the worst outcome?
+  options:
+  - Strengthen the wording of the system prompt and repeat the rule near the end
+  - Least-privilege tools, confirmation before sending, and email treated as untrusted
+  - Use a model with a longer context window so the hidden text is diluted by the rest
+  - Add a sentence in the prompt asking the model to be careful with any text inside emails
+  answer: 1
+  why: 'This is indirect injection. Wording lowers the rate but cannot reach zero, so the decisive controls
+    limit the damage of a fooled model: minimal permissions, confirmation for consequential actions, and
+    output checks.'

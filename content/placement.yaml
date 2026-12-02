@@ -1,0 +1,247 @@
+title: Placement quiz · Python, pytest and ML basics
+description: Twenty scenario questions. Each skill you pass lets you skip its steps in the core path.
+pass_rules:
+  python: 6
+  pytest: 5
+  ml: 5
+questions:
+- id: p1
+  skill: python
+  text: "A helper has the signature `def add_tag(tag, tags=[])` and appends to `tags`. Two different tests call\
+    \ it without the second argument, and the second test sees the first test's tag. Why?"
+  options:
+  - The default list is created once at definition time and shared by every call that omits it
+  - Python passes lists by reference, so the caller's variable in the first test was overwritten
+  - Python caches function results, so the second call returns the first call's list object
+  - The append method on a list is not thread safe, so the tests leaked state into each other
+  answer: 0
+  why: "Default values are evaluated once, when `def` runs. Use `tags=None` and create a new list inside the function."
+- id: p2
+  skill: python
+  text: "A fixture builds `base = {\"user\": {\"name\": \"ana\", \"roles\": [\"qa\"]}}`. A test does `copy = dict(base)`\
+    \ and then `copy[\"user\"][\"roles\"].append(\"admin\")`. What happens to `base`?"
+  options:
+  - Nothing, because dict() builds an independent copy of the whole structure
+  - It raises a TypeError, because nested dictionaries cannot be copied this way
+  - The nested roles list changes in both, because dict() makes a shallow copy
+  - Only the top-level keys are shared, so the roles list stays the same in base
+  answer: 2
+  why: "A shallow copy duplicates the outer dict but shares the inner objects. Use `copy.deepcopy` when you need\
+    \ independence."
+- id: p3
+  skill: python
+  text: "In Java you would write `import com.shop.utils.*`. A test file in `tests/` runs `import helpers` and fails\
+    \ with ModuleNotFoundError, though `helpers.py` sits next to `src/` in the project root. What is the likely\
+    \ cause?"
+  options:
+  - Python needs every module declared in a manifest file before it can be imported
+  - The root folder is not on sys.path, so Python cannot find the module from inside tests
+  - Python imports are case insensitive, so helpers clashes with another installed package
+  - The file must be compiled to a .pyc before another module is allowed to import it
+  answer: 1
+  why: "Python searches sys.path, not the whole project tree. Install the project, set `pythonpath` in pytest config,\
+    \ or fix the layout."
+- id: p4
+  skill: python
+  text: "A test reads `order[\"discount\"]` from an API response, and sometimes the key is absent. The test then\
+    \ crashes with an unhelpful message. Which approach is best when absence is a valid state?"
+  options:
+  - "Wrap the whole test body in a bare `except:` and pass, so the run never fails"
+  - "Check `isinstance(order, dict)` first, because the crash comes from the response type"
+  - "Use `order.get(\"discount\", 0)` and assert on the value, handling absence on purpose"
+  - Convert the response to a string and search it for the word discount instead
+  answer: 2
+  why: "`dict.get` with a default states the intent. A bare except hides real failures, which is the worst outcome\
+    \ for a test."
+- id: p5
+  skill: python
+  text: A function opens a config file and may raise FileNotFoundError or json.JSONDecodeError. You want a clear
+    message for each case and the file always closed. What is the cleanest shape?
+  options:
+  - "Open the file in a `with` block and use separate `except` clauses for each error type"
+  - Open the file with open(), call close() on the last line, and catch Exception once
+  - Call os.path.exists first and skip all exception handling, since that covers both cases
+  - Read the file inside try, then close it in a finally clause that also catches errors
+  answer: 0
+  why: "`with` closes the file even on error, and specific except clauses give specific messages. Existence checks\
+    \ miss invalid JSON and race with deletion."
+- id: p6
+  skill: python
+  text: "You must read `cases.json`, a list of objects, and print the `id` of each case whose `status` is \"failed\"\
+    . Which snippet does that correctly?"
+  options:
+  - "`data = json.loads('cases.json')` then loop over the data and print `case.id` for each failed case"
+  - "`data = json.load(open('cases.json'))` then print `case['id']` for each case with status failed"
+  - "`data = open('cases.json').read()` then loop over data and print `case['id']` for each failed case"
+  - "`data = json.dump('cases.json')` then loop over data and print `case['id']` for each failed one"
+  answer: 1
+  why: "`json.load` takes a file object, `json.loads` takes a string. Parsed JSON objects are dicts, so use `case[\"\
+    id\"]`, not attribute access."
+- id: p7
+  skill: python
+  text: "A test calls `requests.get(url)` and asserts on `resp.json()[\"items\"]`. Sometimes it hangs for minutes\
+    \ in CI, and sometimes it fails with a JSON error on an HTML error page. What two changes fix both?"
+  options:
+  - "Add `time.sleep(5)` before the call so the server is ready, and wrap `resp.json()` in a bare except clause"
+  - "Switch to `urllib` from the standard library and parse the body with a regular expression to avoid errors"
+  - "Pass `timeout=10` to the call, and check `resp.status_code` or `raise_for_status()` before parsing"
+  - Retry the call in a loop with no limit until it returns something that parses as valid JSON
+  answer: 2
+  why: requests has no default timeout, so a stalled server blocks forever. Check the status before parsing so an
+    error page fails clearly.
+- id: p8
+  skill: python
+  text: "A Java tester writes `if (a == b)` to compare two strings in Python and gets the right answer. A teammate\
+    \ says `is` also works. When does `is` give a wrong answer?"
+  options:
+  - Never, because both operators compare the characters of the two strings
+  - Only for strings longer than 256 characters, which Python stores differently
+  - Only when the strings contain non-ASCII characters, which break identity checks
+  - "Whenever equal strings are separate objects, since `is` tests identity rather than value"
+  answer: 3
+  why: "`==` compares values and `is` compares object identity. Small strings are sometimes interned, which hides\
+    \ the bug until it is not."
+- id: t1
+  skill: pytest
+  text: Five tests each create the same logged-in API client and delete it afterwards. The setup is copied into
+    every test. What is the pytest way to share it?
+  options:
+  - A module-level global client created on import and shared by every test in the file, never closed
+  - A fixture that yields the client and cleans up after the yield, requested by argument name
+  - A base class with setUp and tearDown methods that every test class must inherit from, as in JUnit
+  - A helper function that each test calls at the start and a second one that it must call at the end
+  answer: 1
+  why: "A fixture with `yield` gives setup and teardown in one place, and pytest injects it by argument name. Cleanup\
+    \ still runs when the test fails."
+- id: t2
+  skill: pytest
+  text: You test a discount function with 12 input and expected pairs by copying the same test body 12 times. Which
+    pytest feature removes the copies and reports each pair as its own test?
+  options:
+  - A for loop inside one test that asserts each pair in turn
+  - "`@pytest.mark.parametrize` with a list of input and expected tuples"
+  - "A fixture with `scope=\"session\"` that holds the list of pairs"
+  - Running the test file 12 times with different command-line options
+  answer: 1
+  why: Parametrize generates one test per row, so a failure names the failing row. A loop stops at the first failure
+    and hides the rest.
+- id: t3
+  skill: pytest
+  text: Some tests call a real payment sandbox and take 40 seconds. You want developers to skip them locally yet
+    run them in CI. What is the cleanest approach?
+  options:
+  - Comment those tests out on your machine and uncomment them again before every push to CI, by hand
+  - Move them to a separate repository so that they are never collected by pytest in either place
+  - Add an if statement at the top of each test that checks the machine's hostname and returns early
+  - "Mark them `@pytest.mark.slow`, register it, and run `pytest -m \"not slow\"` locally"
+  answer: 3
+  why: Markers select tests without editing them. Register the marker in config so a typo does not silently select
+    nothing.
+- id: t4
+  skill: pytest
+  text: "A test must prove that `parse_age(\"-5\")` raises ValueError with the word \"negative\" in the message.\
+    \ Which version checks both?"
+  options:
+  - "`with pytest.raises(ValueError, match=\"negative\"): parse_age(\"-5\")`"
+  - "`try: parse_age(\"-5\")` followed by `except ValueError: pass` in the test body"
+  - "`assert parse_age(\"-5\") == ValueError` since the function returns the error"
+  - "`with pytest.raises(Exception): parse_age(\"-5\")` and nothing more than that"
+  answer: 0
+  why: "`pytest.raises` fails if nothing is raised, and `match` checks the message. A try with `pass` passes even\
+    \ when no error occurs."
+- id: t5
+  skill: pytest
+  text: "A test asserts `0.1 + 0.2 == 0.3` on a price calculation and fails on CI, though the logic is right. What\
+    \ should the assertion use?"
+  options:
+  - "`assert round(total) == round(0.3)`, which rounds both sides to a whole number first"
+  - "`assert str(total) == \"0.3\"`, comparing the printed text form of the number instead"
+  - "`assert total == pytest.approx(0.3)`, which allows a small relative tolerance"
+  - "`assert total >= 0.3`, since a result that is a little too high is always acceptable"
+  answer: 2
+  why: "Binary floats cannot store 0.1 exactly. `approx` compares within a tolerance, while rounding to integers\
+    \ or strings hides real errors."
+- id: t6
+  skill: pytest
+  text: "Ten test files all need the same `api_client` fixture. Where should it live so no file imports it explicitly,\
+    \ and so that it is picked up automatically?"
+  options:
+  - "In a `conftest.py` in the tests folder, which pytest loads automatically for those tests"
+  - "In `__init__.py` of the tests folder, which Python executes before any test is run"
+  - "In a `fixtures.py` file that every test module imports with a star import at the top"
+  - "In `pytest.ini` under a `[fixtures]` section that lists the function names to load"
+  answer: 0
+  why: "Fixtures in `conftest.py` are visible to every test below it, with no imports. Star imports work but hide\
+    \ where a fixture comes from."
+- id: m1
+  skill: ml
+  text: A spam filter flags 100 emails. 80 really are spam. It missed another 20 spam emails that went to the inbox.
+    What are its precision and recall for the spam class?
+  options:
+  - Precision 0.80 and recall 0.80
+  - Precision 0.80 and recall 0.50
+  - Precision 0.50 and recall 0.80
+  - Precision 0.20 and recall 0.80
+  answer: 0
+  why: Precision is 80 of 100 flagged, 0.80. Recall is 80 of 100 real spam emails (80 found plus 20 missed), also
+    0.80.
+- id: m2
+  skill: ml
+  text: A fraud model must catch as many real fraud cases as possible, and reviewers can handle extra false alarms.
+    Which metric should you push up first?
+  options:
+  - Precision, because every flagged transaction must be a real fraud case
+  - Overall accuracy, because it counts every correct decision the model makes
+  - Recall, because a missed fraud case costs more than a false alarm here
+  - Training loss, because a lower loss means the model finds more fraud cases
+  answer: 2
+  why: Recall measures the share of real positives found. When misses are costly and false alarms are cheap, favour
+    recall.
+- id: m3
+  skill: ml
+  text: In a confusion matrix for a medical test, a patient who has the disease is predicted healthy. Which cell
+    does that count toward?
+  options:
+  - True positive, because the patient is in the disease class and the disease is present
+  - False positive, because the model made a wrong prediction for this one patient
+  - True negative, because the model predicted the healthy class for this patient
+  - False negative, because a real positive was called negative
+  answer: 3
+  why: The first word says whether the prediction was right, the second says what was predicted. A missed positive
+    predicted negative is a false negative.
+- id: m4
+  skill: ml
+  text: A model scores 99% on its training data and 71% on held-out data. What is the most likely problem and the
+    first thing to try?
+  options:
+  - Overfitting; get more data, simplify the model or add regularisation
+  - Underfitting; train for longer and add many more features to the model
+  - A data leak in the test set, so remove the test set and trust training
+  - Nothing is wrong, because training accuracy is the number that counts
+  answer: 0
+  why: A large gap between training and held-out scores means the model memorised the training data. Underfitting
+    shows poor scores on both.
+- id: m5
+  skill: ml
+  text: You tune a model's settings by checking the test set after every change, and finally report the test score.
+    Why is that number untrustworthy, and what fixes it?
+  options:
+  - The test set is too small, so you should merge it into the training data
+  - Test scores are always lower than real scores, so you should add a correction
+  - Repeated tuning on it leaks information; tune on a validation split and test once
+  - You must retrain on the test set at the end, so the score reflects all the data
+  answer: 2
+  why: Each peek at the test set lets it influence your choices, so the final score is optimistic. Keep a validation
+    set for tuning.
+- id: m6
+  skill: ml
+  text: In a dataset, 98% of transactions are legitimate. A model that always predicts "legitimate" is shipped because
+    it shows 98% accuracy. What is wrong with that judgement?
+  options:
+  - Accuracy of 98% is too low for production, so the model must reach 100%
+  - It catches no fraud at all, so accuracy hides the failure on the rare class
+  - The model cannot be evaluated until the classes are balanced by deleting data
+  - Accuracy cannot be computed on two classes, so a different score is needed
+  answer: 1
+  why: With imbalanced classes, the majority-class guess scores high while recall on the rare class is zero. Report
+    per-class precision and recall.

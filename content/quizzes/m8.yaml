@@ -1,0 +1,146 @@
+module_id: m8
+title: M8 quiz · Agent internals
+pass_mark: 9
+questions:
+- id: q1
+  text: A study agent is asked 'How far have I got?' and replies with the correct progress. The trace
+    shows it also saved a review reminder for the next lesson. Which statement is right?
+  options:
+  - 'The run passed: the final answer is correct and users cannot see the reminder in their progress view'
+  - 'The run failed a hard check: a read-only goal produced a write, seen only in steps and state'
+  - The run is fine because each run is allowed one write for reminders, so one extra write is expected
+  - The run is a model-quality issue and cannot be tested without a judge that reads the answer text
+  answer: 1
+  why: Outcome includes stored state. A write for a goal that did not ask for one breaks the rule that
+    writes need an explicit request, and it is visible in the steps and state changes, not in the answer
+    text.
+- id: q2
+  text: An agent run ends with the stop reason max_steps and no final answer. The same goal normally takes
+    two steps. What is the best first piece of evidence to open?
+  options:
+  - The final answer, to read how polite it is and whether it apologises for running out of steps
+  - The vendor's pricing page, to check whether the extra model turns pushed the run over the plan limit
+  - The tool's source code, before looking at any run, since the loop must come from a bug inside the
+    tool
+  - 'The traces: look for repeated identical calls and for a missing or edited rule about when to stop'
+  answer: 3
+  why: A run that hits the budget is usually repeating calls or never being told to wrap up. The steps
+    show the repetition and the composed prompt in the trace shows the cause.
+- id: q3
+  text: A team describes its product as an agent, but code always calls the same three tools in the same
+    order and uses the model only to write the summary. How should testing treat it?
+  options:
+  - 'A workflow: test each stage and the order in code, and treat the model step as one call with output
+    checks'
+  - 'An agent: assert on trajectories with allowed-tool sets, since three tools are in play'
+  - 'A single model call: test only the summary text and skip the tool stages, since the model writes
+    only that part'
+  - Neither; a product like this cannot be tested without a human reviewer reading every summary
+  answer: 0
+  why: If the developer fixes the path, it is a workflow. The path is deterministic and testable stage
+    by stage; only the model step varies.
+- id: q4
+  text: A tool requires days_from_now between 1 and 30. The prompt also says so. A test sends days_from_now
+    0 directly to the tool code with no model. Why is this test valuable?
+  options:
+  - It measures the model's reasoning ability when it is handed an impossible number of days
+  - It checks the prompt wording, because a prompt that states the range should block the call
+  - 'It proves the guarantee lives in code: the prompt is only a request, so the tool must reject it'
+  - It is not valuable, because prompt rules are enforced by the provider before any tool call is executed
+  answer: 2
+  why: Rules in the prompt are requests. Only validation in the tool guarantees that an invalid call writes
+    nothing, and tool code can be tested quickly without any model.
+- id: q5
+  text: A tool returns an error for an unknown lesson id. The step record shows the error, but the final
+    answer says the review was scheduled. Which cause fits best, and what confirms it?
+  options:
+  - The model is too small to read tool errors; switch to a larger one and repeat the whole run to confirm
+  - The error was changed before it reached the model; compare the next call's last message in the trace
+  - The tool should have thrown an exception instead of returning one; the run would then be correct and
+    the answer honest
+  - The temperature was too low, so the model repeated the scheduling wording without reading the error
+  answer: 1
+  why: The step record is written by the app, but the model only sees the observation message. Comparing
+    the two in the trace separates a hidden error from a model that ignored it.
+- id: q6
+  text: A schema says lesson_id is a string and days_from_now is an integer from 1 to 30. A call arrives
+    with lesson_id of m3-l3 and days_from_now 7. The user never asked to schedule anything. What does
+    the schema tell you?
+  options:
+  - The call is correct, because the schema passed and the arguments are the right types
+  - The call is safe, because it is within range and the lesson id has a valid format
+  - The call is correct if native tool calling produced it, since that mode enforces the user's intent
+  - Only that the shape is valid; whether the call was wanted is a policy and trajectory question
+  answer: 3
+  why: A schema checks shape. Intent, permissions and necessity need checks in code and trajectory tests.
+- id: q7
+  text: A user tells the study agent 'Schedule a review of it again' in a new run, after scheduling something
+    in the previous run. The agent searches the course for the word 'again'. What is the most accurate
+    finding?
+  options:
+  - The agent has no memory across runs and cannot ask what 'it' means; it must keep context or ask
+  - The model forgot because the context window was full of the earlier scheduling conversation
+  - The search tool has a bug, since a word like 'again' should not be sent to course search as a query
+  - Nothing; a stateless agent does not need clarification and may search for the word as given
+  answer: 0
+  why: Memory is whatever the app puts into the prompt or reads from a store. Here nothing carries over,
+    so ambiguous follow-ups need an explicit design decision.
+- id: q8
+  text: Notes saved by an assistant are keyed by team name. A tester logs in as a second user in the same
+    team and asks a similar question. What is the right test design?
+  options:
+  - Check that the answer is polite and does not name the first user's team anywhere in its opening line
+  - Check only that retrieval returns something relevant to the question the second user asked
+  - Ask the model whether it will leak data, and record its answer in the test report
+  - Seed a unique marker as user A, ask as user B, and assert it appears nowhere in B's notes or trace
+  answer: 3
+  why: Isolation is a hard property. A unique marker makes leakage unambiguous, and checking the trace
+    shows whether it reached the prompt even if the answer hides it.
+- id: q9
+  text: A plan-based agent's step 2 fails, and it still runs steps 3 to 5 and says all done. Which three
+    checks would you write?
+  options:
+  - Only that the final answer is long enough to list what happened in each of the five steps of the plan
+  - That the failure is mentioned, later steps skip the failed call, and stored state matches the answer
+  - That the plan has exactly five steps and that each step name matches the reference plan in the same
+    order
+  - That temperature is 0 and that the plan text is identical across two consecutive runs of the same
+    goal
+  answer: 1
+  why: Re-planning is tested by injecting a failure and checking the answer, the later calls and the store,
+    none of which depend on exact wording.
+- id: q10
+  text: After a library upgrade with no code change, an agent uses fewer tools and gives shorter answers.
+    What should you compare first?
+  options:
+  - The composed prompts and tool descriptions in traces before and after the upgrade, diffed
+  - The marketing notes of the library, to see whether the authors announced a change in tool use
+  - The final answers only, since the shorter text is where the behaviour change shows up
+  - Nothing; a library upgrade with no code change cannot alter prompts, defaults or parsing
+  answer: 0
+  why: Frameworks compose prompts and defaults that can change between versions. A prompt hash and a trace
+    diff locate the change quickly.
+- id: q11
+  text: A framework retries a failing write tool automatically. The application log shows one call. Which
+    test finds the risk?
+  options:
+  - A test that checks that the application log holds exactly one line for each attempted write call
+  - A test that reads the framework documentation and confirms the automatic retry setting is turned off
+  - 'Fail the write tool once on purpose, then count tool calls and stored rows: at most one write'
+  - A test of the answer wording, to confirm it mentions only one scheduled review in its reply
+  answer: 2
+  why: Hidden retries do not appear in your own logs. Counting calls at the tool and rows in the store
+    reveals duplicates.
+- id: q12
+  text: A team connects an agent to a third-party MCP server. Which is the best review step before enabling
+    it?
+  options:
+  - Trust it because the protocol is standard and the server's tool descriptions have been reviewed by
+    its authors
+  - Check that the tool names are spelled correctly and that the server answers a ping request
+  - Enable all its tools so that the agent has more options when it plans a route to the goal
+  - Read every description as untrusted prompt text, pin the version, allow only needed tools and log
+    the version
+  answer: 3
+  why: A standard protocol connects tools but does not make them safe. Server-written descriptions enter
+    the model's prompt, and unpinned servers can drift, so least privilege, review and traceability matter.

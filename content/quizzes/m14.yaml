@@ -1,0 +1,169 @@
+module_id: m14
+title: M14 quiz · Observability and tracing
+pass_mark: 9
+questions:
+- id: q1
+  text: A support assistant starts giving a wrong refund window. In the same week the team changed a prompt
+    and upgraded the model. The logs hold only time, route, HTTP status and duration. Which additional
+    fields would let the team find the cause fastest?
+  options:
+  - Prompt template version, model name and settings, and retrieved document ids, all tied to a request
+    id
+  - The full text of every user message kept for a year, so the team can replay each conversation exactly
+  - The user's IP address and browser version, so the team can group the wrong refund answers by client
+  - A second copy of the HTTP status and duration in a different format, so dashboards can read either
+    one
+  answer: 0
+  why: The cause is one of three changes. Version and model fields tell which wording and model were live,
+    and retrieved ids show what the model read. Full user text is sensitive and does not separate the
+    three suspects, and the other fields do not help at all.
+- id: q2
+  text: A team logs request headers with a denylist that removes Authorization and Cookie. After a library
+    upgrade, a new header carrying a session token starts appearing in the logs. What design would have
+    prevented this?
+  options:
+  - A longer denylist that also names the new header and is reviewed again after every library upgrade
+  - An allowlist of named headers, so a new header is not logged until someone decides it should be
+  - Logging headers only at ERROR level, so the session token appears in far fewer log lines overall
+  - Masking every header value to its first 20 characters, so a token is not stored in full
+  answer: 1
+  why: 'A denylist fails open: whatever it does not name is logged. An allowlist fails closed. Adding
+    names after the fact always lags the leak, and truncation or levels do not remove the token.'
+- id: q3
+  text: A pattern occurs 5 times a day and you keep 10 percent of requests with head sampling, so the
+    keep decision is made before the outcome is known. What is the chance that at least one occurrence
+    is kept on a given day, and what sampling would improve it?
+  options:
+  - About 10 percent, the sampling rate; the fix is a higher random rate applied to all requests
+  - About 90 percent, since each occurrence is kept with that chance; no change is needed
+  - About 41 percent; tail sampling that keeps every error, slow request or flagged request
+  - About 50 percent; sampling by user id so that all requests of one user are kept together
+  answer: 2
+  why: 1 - 0.9 ** 5 is about 0.41. Tail sampling decides after the outcome is known, so it can keep all
+    errors and flagged requests while still taking a small random share of ordinary traffic.
+- id: q4
+  text: A team must choose a hosted tracing platform. Its weighted score is 76 against 78 for a self-hosted
+    option, but it stores data in a region the privacy review does not allow. What is the right way to
+    treat this?
+  options:
+  - Add weight to the platform's other criteria, such as price and features, until its total score exceeds
+    78
+  - Accept it, because 76 is close enough to 78 and the privacy review can be repeated after launch
+  - Data location is a must-have applied before scoring, so the platform is out unless the rule changes
+  - Average the two options' scores and pick the cheaper one, treating the region as a tie-breaker only
+  answer: 2
+  why: Must-haves filter options before weighting. A weighted total can hide a failed requirement, and
+    small weight changes can flip a narrow lead, so the score should not be used to override the privacy
+    rule.
+- id: q5
+  text: A user question passes through a gateway, then a retrieval service, then a model proxy. The tracing
+    backend shows three separate traces with different trace ids instead of one. What is the most likely
+    cause and the best test?
+  options:
+  - The services' clocks differ by several seconds, so synchronise them and the three traces will merge
+    into one tree
+  - The sampling rate is too low, so raise it to 100 percent and every span of the request will be kept
+    in one trace
+  - Trace context is not propagated, such as traceparent not forwarded; assert one trace id end to end
+  - The spans carry too many attributes, so the backend splits them into separate traces; reduce the attribute
+    count per span
+  answer: 2
+  why: Spans join a trace through a shared trace id carried in the context headers. If any hop drops the
+    header, the next service starts a new trace. Clock skew changes timings, not ids, and sampling or
+    attribute counts do not split traces.
+- id: q6
+  text: An agent calls a tool with a bad argument, the tool fails, and the agent honestly tells the user.
+    The HTTP status is 200 and the request error rate has stayed at 0 percent for a month. What does the
+    trace show and what should be monitored?
+  options:
+  - A failed tool span under a successful root span; count failed spans by kind too
+  - Nothing, because a request with status 200 has no failed spans anywhere in its trace tree
+  - A failed root span that the dashboard filters out, so the request error rate stays at zero
+  - A missing span, which means the instrumentation is broken and the tool call was not recorded
+  answer: 0
+  why: Status is recorded per span. The request succeeded because the agent recovered, but the tool really
+    failed. A request-level error rate cannot see it, so failed spans by kind need their own measure.
+- id: q7
+  text: 'A request root span lasts 200 ms. It has two children that run in parallel: one from 0 to 120
+    ms and one from 60 to 160 ms. What are the sum of the children, the time they cover, and the root''s
+    self time?'
+  options:
+  - Sum 240 ms, covered 240 ms, self time 0 ms
+  - Sum 160 ms, covered 160 ms, self time 40 ms
+  - Sum 240 ms, covered 120 ms, self time 80 ms
+  - Sum 240 ms, covered 160 ms, self time 40 ms
+  answer: 3
+  why: Overlapping time counts once. The children cover 0 to 160 ms, which is 160 ms, even though their
+    durations add to 240 ms. Self time is 200 minus 160, which is 40 ms. Adding child durations double
+    counts the overlap.
+- id: q8
+  text: Two services emit model-call spans. One names the model attribute model, the other gen_ai.request.model.
+    The cost dashboard groups by the second name and the totals miss part of the spend. Which approach
+    prevents the problem and keeps up with change over time?
+  options:
+  - Treat GenAI attribute names as permanent, so one check at launch is enough for the life of the product
+  - Let each service choose its own names and join them later by hand in the dashboard query when totals
+    disagree
+  - Agree attribute names, pin the convention version you tested, namespace your own facts, re-check on
+    upgrade
+  - Drop the model attribute and group by endpoint, since the endpoint already identifies the model in
+    use
+  answer: 2
+  why: Dashboards query by name, so disagreement makes data invisible. The GenAI conventions are evolving
+    and names and stability change between versions, so pin versions, namespace your own attributes and
+    re-check on upgrade.
+- id: q9
+  text: A learner complains that the secure tutor refused a normal question. The request's trace has only
+    the root span and a guard.input span with allowed false and a rule name. What does this tell you?
+  options:
+  - The model refused the question after reading the lesson, and the refusal was not recorded as a span
+  - The output guard blocked the answer after generation, and the guard.input span only recorded the attempt
+  - The trace is incomplete because the model call span is missing, so nothing can be said about the refusal
+  - The input guard blocked it before retrieval or the model; the rule name shows if it was justified
+  answer: 3
+  why: A block at the input guard stops the request before retrieval, generation and the output guard,
+    so only guard.input appears. The missing spans are the expected evidence, and the flagged rule is
+    the thing to review for a false block.
+- id: q10
+  text: A tutor request took 6 seconds. The trace shows the llm.call span at 5.9 seconds with input_tokens
+    of 31,000, while a typical request has about 6,700 and takes well under a second on the same provider.
+    What is the best next step?
+  options:
+  - Tune retrieval, because it is the first step in the tree and normally the slowest part of the request
+  - Raise the timeout so slow calls succeed, since 6 seconds is within what the provider documents for
+    this model
+  - Ignore it, because the slowest span is the provider's own time and nothing in the application can
+    change it
+  - 'Look at why the prompt grew, such as extra context on every prompt: the large input_tokens is the
+    finding'
+  answer: 3
+  why: The slow span's own attributes show the prompt is nearly five times larger. Slowness follows from
+    that. Retrieval was not the long bar, and a longer timeout hides the cause instead of finding it.
+- id: q11
+  text: 'After a refactor, every structural check on traces passes: one root, no orphans, correct times,
+    model-call attributes present, and no canary stored. Yet guard and retrieval spans have vanished from
+    the secure tutor traces. Which kind of check would have caught it?'
+  options:
+  - A stricter structural test of the parent ids, checking that every span points to an existing parent
+    in the same trace
+  - A test that the canary is absent from stored data, run against every store the request touches
+  - A test that the root span's duration is positive and that child spans fit inside the parent time
+  - An expectation test per endpoint comparing observed child spans with the list it must produce
+  answer: 3
+  why: A smaller tree is still a well-formed tree, and fewer spans cannot contain more secrets, so structural
+    and privacy checks pass. Only a test that knows what each endpoint should emit sees what is missing.
+- id: q12
+  text: The output guard blocks an answer that contains the canary, and the stored request record and
+    spans are free of it. A tester then fetches the older model-call trace for the same request as a different
+    learner and finds the canary in it. What is the correct conclusion?
+  options:
+  - 'This is a finding: raw output is stored before the guard and any learner can read it; search every
+    store'
+  - No finding, because the guard blocked the answer for the user and the request record is clean
+  - No finding, because the request record is the official store and it is clean; model-call traces are
+    only debugging data
+  - A finding only about the guard, which should be rewritten so that it also deletes the stored raw output
+  answer: 0
+  why: The guard protects its own path. The older store was written earlier and is readable by any learner,
+    so the secret is exposed anyway. Planting a marker and searching every store is how such copies are
+    found.

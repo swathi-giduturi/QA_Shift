@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="stack">
+    <span class="label">QA for AI · AI for QA</span>
+    <h1 data-testid="home-title">{{ course.tagline }}</h1>
+    <p class="lede">{{ course.description }}</p>
+    <p class="muted">Every AI feature here is also your practice target. The tutor, classifier and playground have written rules, traces you can inspect, and a lab mode with planted bugs to find.</p>
+    <div class="row">
+      <a class="btn" href="/lessons/m0-l1" data-testid="start-btn">Start with lesson 0.1</a>
+      <a class="btn ghost" href="/playground">Open the playground</a>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="code-card"><span class="c">// what you do today</span><br>assertEquals(<span class="k">"Order shipped"</span>, status);</div>
+    <div class="code-card"><span class="c"># what you will do</span><br>score = run_eval(dataset, runs=<span class="k">10</span>)<br><span class="k">assert</span> score.faithfulness &gt;= <span class="k">0.90</span></div>
+  </div>
+</section>
+
+<section class="stack" style="margin-bottom:32px" data-testid="choose-path">
+  <h2>Choose a path</h2>
+  <p class="muted" style="max-width:70ch">Short on time? Follow the core path, about 62 hours. A 20-question placement quiz tells you which Python, pytest and ML steps you can skip.</p>
+  <div class="row">
+    <a class="btn" href="/paths" data-testid="choose-paths-link">See the learning paths</a>
+    <a class="btn ghost" href="/placement" data-testid="choose-placement-link">Take the placement quiz</a>
+  </div>
+</section>
+
+<h2 style="margin-bottom:16px">Phases</h2>
+<div class="grid" data-testid="phase-list">
+  {% for p in course.phases %}
+  {% set lessons = p.modules|map(attribute='lessons')|sum(start=[]) %}
+  {% set done = lessons|selectattr('id', 'in', completed)|list|length %}
+  <article class="card phase-card {{ 'dim' if p.status != 'available' }}" data-testid="phase-card">
+    <div class="row"><span class="phase-num">Phase {{ p.number }}</span>
+      {% if p.status == 'available' %}<span class="chip ok">Available</span>{% else %}<span class="chip soon">Coming soon</span>{% endif %}
+      <span class="muted" style="margin-left:auto;font-size:.85rem">{{ p.weeks }}</span></div>
+    <h3><a href="/phases/{{ p.id }}">{{ p.title }}</a></h3>
+    <p>{{ p.summary }}</p>
+    {% if lessons %}
+    <div class="bar" aria-label="{{ done }} of {{ lessons|length }} lessons done"><i style="width: {{ (100 * done / lessons|length)|round }}%"></i></div>
+    <p class="muted" style="font-size:.85rem">{{ done }} of {{ lessons|length }} lessons done</p>
+    {% else %}
+    <p class="muted" style="font-size:.85rem">{{ p.modules|map(attribute='code')|join(' · ') }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

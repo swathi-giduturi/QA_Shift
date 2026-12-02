@@ -1,0 +1,112 @@
+module_id: m10
+title: "M10 quiz · Multi-agent systems testing"
+pass_mark: 9
+questions:
+  - id: q1
+    text: "A team proposes adding a second agent that reviews every answer from their support agent. Both use the same model and receive the same ticket summary, and the reviewer has no rule list. What is your main concern?"
+    options:
+      - "Two agents will always disagree, so the system will never answer"
+      - "Reviewer agents cannot read JSON"
+      - "The reviewer shares the generator's information and blind spots, so it adds cost without independent checking"
+      - "A second agent always halves latency, which hides bugs"
+    answer: 2
+    why: "A reviewer is only an independent check when it brings something the generator lacks, such as rules, tools or other data. Same model plus same context means the same mistakes, twice, at double the cost."
+  - id: q2
+    text: "In the QA Shift career coach, which component decides when the run stops?"
+    options:
+      - "The orchestrator, which is plain code with a limit of 6 handoffs"
+      - "The reviewer model, which ends the run when it is satisfied"
+      - "The planner model, which counts its own revisions"
+      - "The learner, who must cancel the request"
+    answer: 0
+    why: "The orchestrator is code. It stops on approval or after MAX_HANDOFFS = 6 handoffs, whatever the agents do, which is why stop_reason can be max_handoffs."
+  - id: q3
+    text: "With handoff_drop_context on, a learner who completed m0-l1 and m0-l2 asks the coach to plan the agent modules. The final plan obeys every plan rule. What does this tell you?"
+    options:
+      - "The bug only affects the reviewer"
+      - "The bug is fixed for agent-module goals"
+      - "check_plan is broken and must be rewritten"
+      - "The outcome check passed because the test data did not overlap the plan; a contract check on the first handoff would still fail"
+    answer: 3
+    why: "The dropped progress only produces a wrong plan when completed lessons fall in the planned range. A check that the task packet carries the learner's real progress fails on every run, whatever the goal."
+  - id: q4
+    text: "Your pydantic schema for the planner-to-reviewer handoff passes on every run. Which bug could still be present?"
+    options:
+      - "The progress field is missing"
+      - "The progress field holds another learner's completed lessons"
+      - "The approved field is the string \"yes\""
+      - "A renamed field, with extra keys forbidden"
+    answer: 1
+    why: "A schema checks shape. A list of strings from the wrong learner has the right shape, so only a semantic check against the source of truth (GET /api/progress) catches it."
+  - id: q5
+    text: "Why is the coach's handoff log not enough to prove what the planner actually received?"
+    options:
+      - "The log is deleted after each run"
+      - "The log is the orchestrator's record of payloads; the model reads a rendered prompt, which you see in the trace"
+      - "The log only records failed handoffs"
+      - "The planner writes the log itself and may lie"
+    answer: 1
+    why: "The payload dictionaries are rendered into prompt text with sections such as GOAL, PROGRESS and COURSE. COURSE never appears in the log at all. The trace of each model call shows the real input."
+  - id: q6
+    text: "With handoff_ping_pong on, every coach run stops after exactly 6 handoffs. Which test passes even though the feature is broken?"
+    options:
+      - "stop_reason is final"
+      - "review.approved is true"
+      - "Every reviewer send-back is of a plan the oracle rejects"
+      - "The run uses at most 6 handoffs"
+    answer: 3
+    why: "The circuit breaker holds, so the handoff budget rule is never broken. The learner still gets no approved plan, and the reviewer is sending back valid plans."
+  - id: q7
+    text: "Which log signature best distinguishes ping-pong from a hard goal that legitimately needs revisions?"
+    options:
+      - "The plan sent to the reviewer is unchanged between rounds"
+      - "There are more than 3 handoffs"
+      - "The reviewer raised at least one issue"
+      - "The planner was called twice"
+    answer: 0
+    why: "Ping-pong is activity without progress. A revision that changes the plan is normal; a send-back of the same plan, round after round, is the loop."
+  - id: q8
+    text: "After a reviewer prompt change, the coach's mean model calls per run fell from 3.0 to 2.0 on your goal set, and approval rate stayed at 100%. Your goal set contains two goals that should be rejected on first review. What should you suspect?"
+    options:
+      - "The planner improved, so fewer revisions are needed"
+      - "The demo provider became faster"
+      - "The reviewer stopped rejecting, so the known-bad goals are now approved"
+      - "Nothing; lower cost is always good news"
+    answer: 2
+    why: "This is the reviewer_rubber_stamp pattern. Cheaper runs plus a first-review rejection rate of zero on known-bad goals mean the critic stopped checking."
+  - id: q9
+    text: "The coach approved a plan with completed lessons. The first handoff's payload has no progress key. Where should the bug report point?"
+    options:
+      - "The reviewer, because it approved a bad plan"
+      - "The orchestrator's context packet, the earliest wrong step; the reviewer was blind, not lazy"
+      - "The planner, because it chose the lessons"
+      - "check_plan, because it disagrees with the reviewer"
+    answer: 1
+    why: "In a cascade, report the earliest wrong step. Without progress in the packet neither agent could apply rule 2, so the fix belongs in the orchestrator."
+  - id: q10
+    text: "In a failure-injection test, the reviewer returns {\"approved\": \"yes\", \"issues\": []}. The coach run ends with stop_reason error. How do you judge this recovery?"
+    options:
+      - "Correct: the system fails closed and does not treat an unclear verdict as approval"
+      - "A bug: \"yes\" clearly means approved"
+      - "A bug: errors should never reach the response"
+      - "Irrelevant: real models never return strings"
+    answer: 0
+    why: "When the system cannot tell whether something is approved, it must treat it as not approved. Failing closed, with the error recorded, is the right recovery."
+  - id: q11
+    text: "You fake the reviewer so it rejects twice and approves on the third review. The run ends final with 6 handoffs. What is true about the log?"
+    options:
+      - "It ends with a reviewer-to-orchestrator handoff, as always"
+      - "It has 7 handoffs, breaking the limit"
+      - "Its last handoff is planner to reviewer; the approval is in review but not logged as a handoff"
+      - "It is empty, because the limit was reached"
+    answer: 2
+    why: "The orchestrator only logs the approval handoff while under the limit. Approval on the third review is the boundary case where a test assuming a final handoff to the orchestrator is wrong."
+  - id: q12
+    text: "You test the reviewer directly with known-bad plans labelled by check_plan, and all tests pass. What extra step proves these tests are worth having?"
+    options:
+      - "Run them again to make sure they still pass"
+      - "Delete the good-plan control case"
+      - "Replace check_plan with the reviewer's own verdicts"
+      - "Run them against a mutated reviewer, such as the rubber-stamp prompt, and confirm they fail"
+    answer: 3
+    why: "A mutation test shows the suite can fail. If a reviewer with no checklist still passed, the known-bad set would be catching nothing."

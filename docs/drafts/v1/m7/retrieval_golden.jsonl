@@ -1,0 +1,25 @@
+{"id": "assert-equals-ai", "query": "why can't I just use assertEquals to test chatbot answers", "relevant_lessons": ["m0-l1"]}
+{"id": "testing-ai-vs-ai-testing", "query": "difference between testing AI and using AI for testing", "relevant_lessons": ["m0-l2"]}
+{"id": "skill-map", "query": "how do my selenium and manual testing skills map to AI QA", "relevant_lessons": ["m0-l3"]}
+{"id": "ai-bug-report", "query": "what fields should an AI bug report have, like repro rate", "relevant_lessons": ["m0-l5"]}
+{"id": "eval-sample-fields", "query": "what goes into an eval sample, must_include and rubric", "relevant_lessons": ["m0-l6"]}
+{"id": "uv-setup", "query": "how do I set up a python project with uv or venv", "relevant_lessons": ["m1-l01"]}
+{"id": "dataclass-pydantic", "query": "dataclass vs pydantic for validating json", "relevant_lessons": ["m1-l06"]}
+{"id": "retry-logging", "query": "how to retry a flaky call and log instead of print", "relevant_lessons": ["m1-l07"]}
+{"id": "read-jsonl", "query": "read a jsonl file line by line in python", "relevant_lessons": ["m1-l08"]}
+{"id": "async-gather", "query": "send many llm requests in parallel with asyncio gather", "relevant_lessons": ["m1-l10"]}
+{"id": "fixture-yield", "query": "what does yield do inside a pytest fixture", "relevant_lessons": ["m1b-l13"]}
+{"id": "parametrize-ids", "query": "data driven tests with parametrize like TestNG dataprovider", "relevant_lessons": ["m1b-l14"]}
+{"id": "xfail-known-bug", "query": "mark a known bug with xfail or skip a test", "relevant_lessons": ["m1b-l15"]}
+{"id": "mock-llm-api", "query": "fake the llm http api in tests with respx", "relevant_lessons": ["m1b-l16"]}
+{"id": "ci-github-actions", "query": "run pytest in github actions on every push", "relevant_lessons": ["m1b-l18"]}
+{"id": "confusion-matrix", "query": "precision recall and the confusion matrix explained", "relevant_lessons": ["m2-l3"]}
+{"id": "overfitting", "query": "what is overfitting and data leakage between train and test", "relevant_lessons": ["m2-l2"]}
+{"id": "tokens-cost", "query": "how are tokens counted and why do they affect cost", "relevant_lessons": ["m3-l1"]}
+{"id": "lost-middle", "query": "context window limit and lost in the middle problem", "relevant_lessons": ["m3-l2"]}
+{"id": "temperature-zero", "query": "does temperature 0 guarantee the same answer every time", "relevant_lessons": ["m3-l3"]}
+{"id": "cosine-embeddings", "query": "embeddings and cosine similarity for comparing answers", "relevant_lessons": ["m3-l5"]}
+{"id": "why-hallucinate", "query": "why do language models hallucinate and how do model versions matter", "relevant_lessons": ["m3-l7"]}
+{"id": "few-shot", "query": "few-shot examples versus zero-shot prompts", "relevant_lessons": ["m4-l2"]}
+{"id": "no-answer-kubernetes", "query": "how do I deploy my app to a kubernetes cluster with helm", "relevant_lessons": []}
+{"id": "no-answer-salary", "query": "what salary should I negotiate in Bangalore", "relevant_lessons": []}

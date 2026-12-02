@@ -1,0 +1,94 @@
+module_id: m5
+title: M5 quiz · Evaluation fundamentals
+pass_mark: 7
+questions:
+  - id: q1
+    text: Your eval reports 92% overall, but only 3 of 250 samples test refusals. What is the main problem?
+    options:
+      - The overall pass rate is too high to trust
+      - The dataset cannot measure refusal behaviour with only 3 samples
+      - Refusals should not be tested
+      - The runner is too slow
+    answer: 1
+    why: Coverage must be checked per tag. Three samples cannot tell you how often refusals work.
+  - id: q2
+    text: A teammate pastes 20 eval questions into the prompt as few-shot examples and scores jump. What has happened?
+    options:
+      - The model improved
+      - The judge became lenient
+      - The eval set is contaminated, so scores on those questions no longer measure generalisation
+      - The confidence interval narrowed
+    answer: 2
+    why: The system has seen the test samples. Keep a holdout set nobody tunes against to detect this.
+  - id: q3
+    text: Which scorer is the cheapest reliable check that a classifier returned the right fields and types?
+    options:
+      - An LLM judge
+      - ROUGE against a reference
+      - Schema validation, for example with pydantic
+      - Embedding similarity
+    answer: 2
+    why: Structure is checked exactly and for free by a schema. Judges and similarity are for meaning.
+  - id: q4
+    text: A wrong answer that reuses many words from the reference scores higher on ROUGE than a correct paraphrase. Why?
+    options:
+      - ROUGE measures word overlap, not truth
+      - ROUGE is broken
+      - The reference was too long
+      - ROUGE only works in other languages
+    answer: 0
+    why: Overlap metrics reward wording. Use them as weak signals and pair them with stronger scorers.
+  - id: q5
+    text: A pairwise judge picks answer A, then picks the new answer A after you swap the order. What does this suggest?
+    options:
+      - Verbosity bias
+      - Position bias
+      - Leniency
+      - Contamination
+    answer: 1
+    why: The verdict followed the slot, not the answer. Judge both orders and only count consistent wins.
+  - id: q6
+    text: Two labellers agree on 80% of items. Each labels 70% PASS and 30% FAIL. What is Cohen's kappa?
+    options:
+      - "0.80"
+      - "0.58"
+      - About 0.52
+      - About 0.22
+    answer: 2
+    why: Chance agreement is 0.7 x 0.7 + 0.3 x 0.3 = 0.58, so kappa = (0.80 - 0.58) / (1 - 0.58), about 0.52.
+  - id: q7
+    text: Which is the honest metric for a user-facing tutor where every user gets one answer?
+    options:
+      - pass@k, at least one of k runs passes
+      - pass^k, all k runs pass
+      - Best single run
+      - Average judge score of the longest answer
+    answer: 1
+    why: Users cannot pick the best of several tries, so every answer must be good. pass^k reflects that.
+  - id: q8
+    text: "18 of 20 samples pass (90%). What is the best way to report it?"
+    options:
+      - "90%, the sample is enough"
+      - 90% with a confidence interval, which here spans roughly 70% to 97%
+      - Round up to 100% because the failures were borderline
+      - Re-run until it reaches 100%
+    answer: 1
+    why: Small samples give wide intervals. Report the interval so nobody over-trusts the number.
+  - id: q9
+    text: Comparing two prompt versions on the same 100 samples, which samples tell you which version is better?
+    options:
+      - Samples where both versions pass
+      - Samples where both versions fail
+      - Samples where only one version passes
+      - All samples equally
+    answer: 2
+    why: Only the disagreements carry information about the difference. Read the regressions individually too.
+  - id: q10
+    text: Before letting a judge model gate releases, what should you do first?
+    options:
+      - Choose the largest model available
+      - Measure its agreement with human labels and test it for known biases
+      - Set its threshold to the average score
+      - Run it once on the happy-path samples
+    answer: 1
+    why: A judge is a scorer with an error rate. Calibrate it against people and test its biases before trusting it.

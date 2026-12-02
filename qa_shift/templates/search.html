@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Ask the course · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Course search and tutor · used in M7</span>
+  <h1>Ask the whole course</h1>
+  <p style="max-width:72ch">This is a small RAG system. Your question is matched against {{ index.chunks }} chunks from {{ index.lessons }} lessons (about {{ index.chunk_words }} words each, keyword search). The top chunks are given to the model as contexts. You can see every context, so you can check whether the answer is faithful to them.</p>
+</div>
+<form class="card stack" data-testid="rag-form" style="max-width:900px">
+  <div class="field"><label for="rag-q">Question</label>
+    <input id="rag-q" name="question" type="text" maxlength="2000" value="What does a fixture with yield do?" required></div>
+  <div class="row">
+    <div class="field" style="width:120px"><label for="rag-k">Top k</label><input id="rag-k" name="k" type="number" min="1" max="10" value="4"></div>
+    <button class="btn" type="submit" data-testid="rag-ask">Ask</button>
+    <button class="btn ghost" type="button" data-testid="rag-search">Search only</button>
+  </div>
+</form>
+<section class="stack" data-testid="rag-results" style="margin-top:20px;max-width:900px"></section>
+{% endblock %}

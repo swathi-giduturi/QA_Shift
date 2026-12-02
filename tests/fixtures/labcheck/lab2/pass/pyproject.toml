@@ -1,0 +1,3 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = ["live: needs a running app", "llm: calls a model", "eval: statistical eval"]

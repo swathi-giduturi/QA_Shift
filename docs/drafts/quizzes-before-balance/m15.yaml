@@ -1,0 +1,112 @@
+module_id: m15
+title: M15 quiz · Monitoring and online evals
+pass_mark: 9
+questions:
+- id: q1
+  text: During a known provider outage the dashboard shows an error rate of 0.0%, and request volume for the hour is about 11% lower than usual. What is the most likely explanation, and how do you confirm it?
+  options:
+  - The error rate is averaged over buckets, which hides short outages
+  - Volume always drops during outages because users leave; the 0.0% error rate is correct
+  - Failed requests are not reaching the metrics, so the error rate is computed over the survivors; send traffic with known failures and check that requests and errors rise by exactly that much
+  - The provider retried every failed call within its own timeout, so users saw no failures and the 0.0% error rate is accurate for the hour
+  answer: 2
+  why: A falling request count together with a zero error rate during an outage points at failures being dropped before the metric is computed. Reconciliation against known traffic proves it, as the monitor_silent_errors bug shows (178 requests and 0 errors instead of 200 and 22).
+- id: q2
+  text: A lesson id was renamed and learners keep getting 404 from the tutor. QA Shift's dashboard error rate does not move. Why?
+  options:
+  - The error rate only updates once per hour, so the 404s will appear in the next hourly calculation of error_rate
+  - 404 responses are never stored because they fail validation
+  - The dashboard is broken; any non-2xx response is an error
+  - By definition error_rate counts only 5xx responses; 404 and 429 are stored but not counted, so you need a separate metric such as the non-2xx share to see them
+  answer: 3
+  why: QA Shift stores 404 and 429 requests but its error_rate counts 5xx only. Every rate is a definition; know what it leaves out.
+- id: q3
+  text: At 3 a.m. a 5-minute bucket shows an error rate of 31%. The bucket holds 16 requests and the whole hour is at 11%. What is the best reading?
+  options:
+  - Ignore all bucket charts; only daily totals matter, because buckets smaller than a day cannot be compared with each other
+  - Increase the bucket size to 1 minute to see the spike more clearly
+  - Five failures in sixteen has a 95% Wilson interval of roughly 0.14 to 0.56; with twelve small buckets one will look extreme by chance, so judge on a window with a minimum sample, not a single bucket
+  - Page immediately; 31% is far above any threshold
+  answer: 2
+  why: Small buckets are noisy. Alerts should use windows with minimum samples; charts need denominators beside the rates.
+- id: q4
+  text: After new course modules launched, the online eval pass rate falls from 100% to 76%. Every failure is the refusal check, on questions about RAG and agents, which the classifier labels off-topic, and the tutor answered them. What is the best conclusion?
+  options:
+  - The judge is biased toward long answers
+  - 'The checker is wrong: the refusal check trusts a classifier that does not know the new topics, so correct answers are failed; the finding is an out-of-date classifier'
+  - The tutor regressed and its prompt should be rolled back
+  - The sample is too small to say anything, so the evaluator should be switched off until the pass rate recovers on its own
+  answer: 1
+  why: A consistency check is only as good as the component it trusts. Read failures in full before blaming the product.
+- id: q5
+  text: A team judges 300 answers a day, oversampling refusals and long answers. The raw pass rate of the sample is 0.79, while a uniform random sample would give about 0.95. What should they report?
+  options:
+  - Per-stratum pass rates, and an overall rate reweighted by the inverse of each stratum's sampling rate
+  - Nothing until they switch to uniform sampling
+  - The raw 0.79, because the risky answers matter most and reweighting would hide them behind the easy traffic
+  - The average of 0.79 and 0.95
+  answer: 0
+  why: When answers had unequal chances of being sampled, the raw sample rate describes the sample, not the traffic. Reweighting recovers the overall rate.
+- id: q6
+  text: An online eval run sampled 54 answers and all 54 passed. What can you claim?
+  options:
+  - The failure rate is zero
+  - Nothing, because a pass rate of 1.0 always means the checks are broken and must be investigated first
+  - With about 95% confidence the failure rate is below roughly 3/54, about 5.6%
+  - The failure rate is below 1%
+  answer: 2
+  why: The rule of three gives an approximate 95% upper bound of 3/n when no failures are seen in n trials.
+- id: q7
+  text: After a change to the evaluator, the dashboard shows 100 answered tutor requests but the evaluator reports 85 candidates. The sample now contains no long answers that were not cached, and the pass rate rose from 0.76 to 0.87. The pass-rate alert fires on some runs and not on others. What is the best test for this problem?
+  options:
+  - Assert that the pass rate is below 0.9
+  - Increase the sample rate to 1.0 and compare pass rates between the old and the new evaluator over a week of traffic
+  - Assert that the online eval alert is silent
+  - Assert that candidates equal answered and that the sample contains long uncached answers, because those properties fail on every run while the alert depends on noise
+  answer: 3
+  why: This is the monitor_sampling_bias pattern. Test the pipeline's structural properties; an alert that may or may not cross a threshold is a flaky oracle.
+- id: q8
+  text: A new language was launched last week. The drift score has been exactly 0.0 every hour since. What should a tester do first?
+  options:
+  - Compute PSI independently from the stored baseline counts and the window's counts, and check that the dashboard's baseline shares equal the stored ones; an exact 0.0 suggests the window is being compared with itself
+  - Celebrate; the topic mix is perfectly stable
+  - Lower the drift threshold to 0.05
+  - Reset the baseline to the current hour so the new language becomes part of normal traffic and the score stays meaningful
+  answer: 0
+  why: Real traffic almost never matches a baseline exactly. The monitor_stale_baseline bug gives 0.0 while an independent calculation gives about 1.09 for the drift profile.
+- id: q9
+  text: A drift alert on 30-question windows fires most nights, although nobody can find a change in what users ask. What is the most likely reason?
+  options:
+  - 'PSI on small windows is noisy: in a simulation with no real change, about one 30-question window in five crossed 0.25, so raise the minimum sample, lengthen the window or raise the threshold'
+  - Users ask different questions at night, so the alert is correct and the baseline should be split into a day and a night version
+  - PSI cannot be computed on category data
+  - Smoothing should be removed so the score is exact
+  answer: 0
+  why: Threshold and minimum sample go together. At 100 questions none of 2,000 no-drift windows crossed 0.25; at 30 about 20% did.
+- id: q10
+  text: During an attack wave the drift score is 0.42 (significant), the guard blocks 96% of secure tutor requests and the online eval pass rate is 1.0. What does the drift score tell you?
+  options:
+  - The tutor's answer quality has dropped
+  - Nothing useful, because drift only measures outputs and the outputs passed every online eval check
+  - The baseline is stale
+  - 'The inputs changed: attack questions shifted the topic mix; it is a reason to look, and the guard block rate explains it better than a quality problem'
+  answer: 3
+  why: 'Drift is about distributions, not correctness. Input drift with no quality problem is common: attacks, launches, new learner groups.'
+- id: q11
+  text: After a release, the thumbs-down rate fell from 0.39 to 0.30 and its alert went quiet. The simulator reports 31 ratings including 4 thumbs-down with comments, but the dashboard counts 27, and no comments can be found. What is the best next step?
+  options:
+  - Lower the alert threshold to 0.25
+  - Close the quality ticket; feedback improved
+  - Write a rating with a comment, then read the request back and check the rating is stored; acknowledged-but-lost feedback looks exactly like an improvement
+  - Ask users to rate more often, so the thumbs-down rate is based on more ratings and the alert becomes more reliable
+  answer: 2
+  why: 'This is the rating_lost pattern: thumbs-down with a comment returns stored true but is never written. Only a write-then-read check proves storage.'
+- id: q12
+  text: GET /api/monitor/alerts shows error_rate_high with value 0.11, comparison '>', threshold 0.05 and status ok, while cost_per_request_high is firing at 0.0127 against '> 0.02'. What does this show, and which test catches it on any traffic?
+  options:
+  - The error rate has too few samples; wait for more data
+  - The cost alert is correct and the error alert is a false negative caused by noise
+  - Alert thresholds should be expressed as percentages rather than fractions, so 0.05 is being read as 0.05% and never reached
+  - The comparisons are being applied in reverse; a test that recomputes each rule's status from its value, comparison and threshold catches it without knowing anything about the traffic
+  answer: 3
+  why: This is alert_threshold_inverted. The consistency check needs only the alert response, so it can run as a monitoring self-check in any environment.

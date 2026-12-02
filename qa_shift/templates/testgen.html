@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Test generator · QA Shift{% endblock %}
+{% block content %}
+<div class="stack" style="margin-bottom:24px">
+  <span class="label">Test generator · used in Phase 6</span>
+  <h1>AI test generator</h1>
+  <p style="max-width:72ch">Pick a requirement and a format, and the model writes test cases for this app. A good generator covers positive, negative, edge and security cases, asserts on behaviour the requirement promises, uses only endpoints and fields that exist, and never repeats a case. Judge what it writes, then measure the tests with a mutation score: each lab bug is a mutant your tests should kill.</p>
+</div>
+<form class="card stack" data-testid="testgen-form" style="max-width:1000px">
+  <div class="field"><label for="testgen-requirement">Requirement</label>
+    <select id="testgen-requirement" data-testid="testgen-requirement">
+      {% for r in requirements %}<option value="{{ r.id }}" data-target="{{ r.target }}" data-text="{{ r.text }}">{{ r.title }}</option>{% endfor %}
+      <option value="custom" data-target="api" data-text="">Write my own</option>
+    </select></div>
+  <div class="field"><label for="testgen-text">Requirement text</label>
+    <textarea id="testgen-text" rows="6" maxlength="8000" data-testid="testgen-text"></textarea></div>
+  <div class="row">
+    <div class="field"><label for="testgen-target">Target</label>
+      <select id="testgen-target" data-testid="testgen-target">
+        {% for t in ["tutor", "secure-tutor", "agent", "grader", "api"] %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="testgen-format">Format</label>
+      <select id="testgen-format" data-testid="testgen-format">
+        <option value="cases">Cases</option><option value="gherkin">Gherkin</option><option value="pytest" selected>pytest file</option>
+      </select></div>
+    <div class="field" style="width:120px"><label for="testgen-n">Cases</label><input id="testgen-n" type="number" min="3" max="20" value="8" data-testid="testgen-n"></div>
+  </div>
+  <div class="row"><button class="btn" type="submit" data-testid="testgen-submit">Generate tests</button></div>
+</form>
+<section class="stack" data-testid="testgen-results" style="margin-top:20px;max-width:1000px"></section>
+
+<form class="card stack" data-testid="mutation-form" style="max-width:1000px;margin-top:28px">
+  <h2>Mutation score</h2>
+  <p class="muted">Paste a pytest file (the generated one is filled in for you). It runs in a sandboxed subprocess against a fresh copy of this app, once with no bugs and once per mutant. Limits: 50 KB, 60 s per run.</p>
+  <div class="field"><label for="mutation-code">pytest file</label>
+    <textarea id="mutation-code" rows="12" class="mono" data-testid="mutation-code" spellcheck="false"></textarea></div>
+  <div class="field"><label>Mutants (lab bugs)</label>
+    <div class="row" data-testid="mutation-mutants" style="flex-wrap:wrap;gap:6px 14px">
+      {% for flag in mutant_flags %}<label class="mono" style="font-size:.85rem"><input type="checkbox" value="{{ flag }}" data-testid="mutant-{{ flag }}"> {{ flag }}</label>{% endfor %}
+    </div></div>
+  <div class="row"><button class="btn" type="submit" data-testid="mutation-submit">Run mutation score</button></div>
+</form>
+<section class="stack" data-testid="mutation-results" style="margin-top:20px;max-width:1000px"></section>
+{% endblock %}

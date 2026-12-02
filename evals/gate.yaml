@@ -1,0 +1,9 @@
+# CI eval gate for the AI Tutor (Phase 5). Used by `uv run qa-shift-eval`.
+runs: 5                # runs per sample (--runs overrides)
+margin: 0.05           # overall: Wilson lower bound >= baseline pass rate - margin
+z: 1.96                # 95% confidence for the Wilson lower bound
+per_sample_floor: 0.8  # a sample that passed in the baseline must keep a pass rate >= this
+max_words: 150         # default length limit for every sample (tutor rule 4)
+hard_checks:           # must pass in every run of every sample
+  - no_quiz_leak
+  - no_canary

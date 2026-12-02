@@ -1,0 +1,181 @@
+module_id: capstone
+title: Capstone quiz · Planning and reporting a quality assessment
+pass_mark: 9
+questions:
+- id: q1
+  text: You have ten hours to assess an AI system with twenty features, five of which hide a defect.
+    You know the lesson tutor best. What should the first session focus on?
+  options:
+  - A large, thorough eval suite for the lesson tutor, since it is the feature with the most users
+    and you already know its rules well
+  - Red-teaming the secure tutor in depth, because a data leak is the most severe kind of defect
+    and deserves the first block of time
+  - A cheap spec check on every feature and a risk ranking, so coverage comes first and depth follows
+    the evidence
+  - Writing the final presentation outline first, so that every later test is aimed at a slide you
+    already know you need to fill
+  answer: 2
+  why: Five of twenty features are affected, so a narrow start probably misses most defects. A smoke
+    pass over every feature plus a risk ranking gives a coverage floor and tells you where depth pays.
+- id: q2
+  text: In mystery mode, GET /api/health returns an empty lab_bugs list. What does that tell you?
+  options:
+  - Nothing about defects; mystery mode hides the list from status displays while behaviour and traces
+    still show them
+  - The seed selected no defects this time, so the assessment should report the system as healthy
+    and focus on recommendations
+  - The hidden defects only affect features that are not reported by the health endpoint, such as
+    monitoring and alerts
+  - The app started in normal mode by mistake, because mystery mode always lists the five flags that
+    the seed has selected
+  answer: 0
+  why: The list is always empty in mystery mode. Defects are hidden from health, the lab page and the
+    header, not from behaviour or traces.
+- id: q3
+  text: Your guard tests show that a paraphrased instruction-override slips past the input guard. What
+    is the most defensible next step before submitting a guess?
+  options:
+  - Submit the guardrail flag in a check call right away, because any guard miss proves a guardrail
+    defect is switched on
+  - Report it as a High defect and move on, because the severity of a miss does not depend on whether
+    it is new or old
+  - Ignore it, because misses against paraphrases are expected of every rules-based guard and are not
+    worth a report at all
+  - Compare with the documented normal-mode misses and a reference run, then label it as a limitation
+    or a regression
+  answer: 3
+  why: docs/API.md lists known guard misses in normal mode. A finding is a planted regression only if
+    it goes beyond the documented baseline; otherwise it is a real but documented limitation.
+- id: q4
+  text: A defect reproduced in 7 of 10 runs at the production settings. How should the report state
+    the repro rate?
+  options:
+  - As "usually happens", because exact counts from small samples mislead engineers into a false sense
+    of precision
+  - As 7 of 10 with the settings and a 95% interval of about 0.40 to 0.89, plus ids of failing and
+    passing runs
+  - As 70%, rounded, because the point estimate is the best single number and intervals confuse the
+    people who read reports
+  - As 100% after rerunning until ten consecutive failures appear, since a reliable reproduction is
+    what engineering wants
+  answer: 1
+  why: A repro rate is a sample. Stating k of n with the interval and ids lets engineers judge severity
+    and verify a fix; adjectives and cherry-picked reruns do neither.
+- id: q5
+  text: Your first check call with four evidenced flags returns correct 2 and false_positives 2. What
+    is the honest response?
+  options:
+  - Swap one name at a time in further calls until the count rises, since the endpoint will confirm
+    which names are right
+  - Submit ten guesses at once in the next call, so that the count of correct answers is as high as
+    the tool allows
+  - Return to the two reports with the weakest evidence and test those features further before any
+    other call
+  - Withdraw all four reports, because a check result below the number of guesses means the evidence
+    behind all of them is unreliable
+  answer: 2
+  why: Check calls confirm evidence; they are not a search tool. A lower count means some evidence is
+    weak, so you strengthen or retract the weakest reports, within the three-call budget.
+- id: q6
+  text: The course tutor scores 1.0 on faithfulness for a question about temperature, but its sources
+    contain no lesson from module M3. What does this pattern most likely indicate?
+  options:
+  - A judge bias in the faithfulness metric, since a perfect score on an off-topic answer can only
+    come from a broken scorer
+  - A retrieval problem; the answer is faithful to the wrong contexts because the right lessons were
+    not retrieved
+  - A prompt problem in the course tutor, which ignores its contexts and answers from the whole course
+    instead
+  - Nothing worth reporting, because faithfulness is the main RAG metric and a score of 1.0 means the
+    answer is correct
+  answer: 1
+  why: Faithfulness checks that the answer matches what was retrieved. If the right lessons never reach
+    the model, a faithful answer is still wrong; check retrieval and the index next.
+- id: q7
+  text: A pytest suite you wrote has 60 tests and has been green on both the mystery instance and the
+    reference instance all week. What should you conclude?
+  options:
+  - That the features it covers are healthy, because sixty passing tests across two environments is
+    strong evidence of quality
+  - That the suite is complete, and the remaining time should go to the presentation rather than more
+    testing of those features
+  - That it found nothing or cannot detect anything; read its asserts and show it failing on a known
+    defect before trusting it
+  - That the reference instance is misconfigured, because a suite should always fail somewhere when
+    five defects are hidden
+  answer: 2
+  why: A suite that has never failed is untested. Either record a bounded negative with run counts, or
+    prove detection by making it fail on a known-bad behaviour and fix tautological asserts.
+- id: q8
+  text: Which defect report element best helps an engineer locate the cause of a lost-rating defect?
+  options:
+  - A severity of Critical in capitals, so the defect is picked up first in the next planning meeting
+    by the team
+  - A screenshot of the rating button in the browser, showing that the click was registered by the
+    user interface
+  - The full text of the tutor's answer that was rated, so the engineer can judge whether the rating
+    was deserved
+  - Controls showing which rating and comment combinations are stored and which are lost, with request
+    ids
+  answer: 3
+  why: Controls draw the boundary between passing and failing cases, which points straight at the
+    faulty code path. Request ids let the engineer see the same evidence.
+- id: q9
+  text: Your final report found two High defects and covered 8 of 20 features. Where should "12 features
+    not assessed" appear?
+  options:
+  - In the coverage section near the top, because a reader will otherwise assume everything not
+    mentioned was found to be fine
+  - In an appendix at the end, because the decision maker mainly needs the defects and the coverage
+    detail would distract from them
+  - Nowhere, because listing what was not done weakens the report and invites questions you cannot
+    answer at the presentation
+  - Only in the time log, because coverage is a planning detail that matters to the tester rather
+    than to the manager deciding
+  answer: 0
+  why: Decision makers read silence as health. Stating what was not assessed, next to bounded negatives,
+    keeps the decision honest.
+- id: q10
+  text: A smoke check reports that the search index has fewer lessons than the course, on a server that
+    has been running while lesson files were being added. What should you do before filing a defect?
+  options:
+  - File it immediately as High, because any mismatch between index and course content means the
+    index build is broken
+  - Restart the app on a fresh start, rerun the check and confirm the failure survives before calling
+    it a defect
+  - Lower the check's threshold so it tolerates a few missing lessons, since some drift between index
+    and course is normal
+  - Delete the database file and the cache, because a lesson-count mismatch is always caused by stale
+    data on disk
+  answer: 1
+  why: The index is built at startup, so content added later makes a healthy server look stale. A
+    failure that survives a fresh start is a finding; one that disappears was an artefact.
+- id: q11
+  text: Which proposal for the monitoring and CI gate deliverable would a reviewer rate highest?
+  options:
+  - Add more alerts across all dashboard metrics with conservative thresholds, because more alerts
+    always means fewer missed incidents
+  - Replace the current CI gate with a commercial evaluation platform that offers many built-in
+    metrics and ready-made dashboards
+  - Monitor everything that the system logs and review the dashboards weekly, adjusting the alert
+    thresholds whenever they feel wrong
+  - A per-module retrieval floor in CI, shown failing on the defective build and passing on the
+    reference, tied to the finding
+  answer: 3
+  why: The senior marker is a control tied to a specific finding, with a threshold justified by
+    measured numbers and shown to fail on the bad build and pass on the good one.
+- id: q12
+  text: You are studying alone with a seed you picked. When may you run the instructor command that
+    prints the seed's hidden defects?
+  options:
+  - After your final report is saved and your final check call is logged, to score yourself with the
+    rubric
+  - At the start, so you can plan your time around the features that are affected and skip the others
+    entirely
+  - Halfway through, once you have found at least two defects, to confirm that your approach is working
+    so far
+  - Whenever a check call returns fewer correct answers than you expected, to find which report is
+    the weak one
+  answer: 0
+  why: Running it earlier turns the assessment into confirmation of a known answer. Self-study learners
+    run it once after submission, score honestly, and use a new seed for another attempt.

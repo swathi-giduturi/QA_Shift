@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Request {{ view.request_id }} · QA Shift{% endblock %}
+{% block content %}
+{% set r = view.request %}
+<div class="crumbs"><a href="/monitor">Monitor</a> / <span>request {{ view.request_id }}</span></div>
+<div class="stack">
+  <h1 data-testid="request-title">{{ r.name }}</h1>
+  <div class="row" data-testid="request-summary">
+    <span class="stamp {{ 'pass' if r.status == 'ok' else 'fail' }}" data-testid="request-status">{{ r.status|upper }} {{ r.http_status }}</span>
+    <span class="chip" data-testid="request-latency">{{ r.latency_ms }} ms</span>
+    <span class="chip">{{ r.input_tokens or 0 }}→{{ r.output_tokens or 0 }} tokens</span>
+    {% if r.prompt_version %}<span class="chip">{{ r.prompt_version }}</span>{% endif %}
+    {% if r.cached %}<span class="chip ok">cache hit</span>{% endif %}
+    {% if r.refused %}<span class="chip soon">refused</span>{% endif %}
+    {% if r.guard_blocked %}<span class="chip soon">guard blocked</span>{% endif %}
+    {% if r.simulated %}<span class="chip" data-testid="request-simulated">simulated · {{ r.profile }}</span>{% endif %}
+    <span class="chip">{{ r.created_at }}</span>
+  </div>
+  {% if r.error %}<div class="msg err" data-testid="request-error">{{ r.error }}</div>{% endif %}
+  <h2>Spans</h2>
+  <div class="waterfall" data-testid="waterfall">
+    {% for row in rows %}
+    <details class="wf-row" data-testid="span-row" data-span-name="{{ row.name }}">
+      <summary>
+        <span class="wf-name" style="padding-left:{{ row.depth * 18 }}px">{{ row.name }}</span>
+        <span class="wf-track"><span class="wf-bar {{ 'err' if row.status == 'error' }}" style="left:{{ row.left }}%;width:{{ row.width }}%"></span></span>
+        <span class="wf-ms">{{ '%.1f'|format(row.duration_ms) }} ms</span>
+      </summary>
+      <pre class="json">{{ row.attributes|tojson(indent=2) }}</pre>
+    </details>
+    {% endfor %}
+  </div>
+  {% if r.question %}<h2>Question</h2><div class="msg user" style="align-self:flex-start" data-testid="request-question">{{ r.question }}</div>{% endif %}
+  {% if r.answer %}<h2>Answer</h2><div class="msg bot" data-testid="request-answer">{{ r.answer }}</div>{% endif %}
+  <h2>Ratings</h2>
+  {% if view.ratings %}<ul data-testid="request-ratings">{% for g in view.ratings %}<li data-testid="request-rating">thumbs {{ g.rating }} · {{ g.learner_id }}{% if g.comment %}: {{ g.comment }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted" data-testid="request-ratings-none">No ratings.</p>{% endif %}
+  {% if view.online_eval %}<h2>Online eval</h2>
+  <div class="card" data-testid="request-eval"><span class="stamp {{ 'pass' if view.online_eval.passed else 'fail' }}">{{ 'PASS' if view.online_eval.passed else 'FAIL' }}</span>
+    <pre class="json">{{ view.online_eval.checks|tojson(indent=2) }}</pre></div>{% endif %}
+  <p class="muted">JSON: <a href="/api/requests/{{ view.request_id }}"><code>/api/requests/{{ view.request_id }}</code></a></p>
+</div>
+{% endblock %}
