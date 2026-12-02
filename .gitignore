@@ -11,5 +11,3 @@ reports/
 .mypy_cache/
 .ruff_cache/
 session_log.jsonl
-# Private session transcript: keep local, not in the repo
-docs/session/
